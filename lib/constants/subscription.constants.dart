@@ -13,12 +13,15 @@ class SubscriptionConstants {
   /// Play Store) and their corresponding entitlements. When adding new
   /// products or entitlements, update this map accordingly.
   static const Map<String, String> productToEntitlement = <String, String>{
-    // Test Store & App Store (iOS) products - Premium
-    // (App Store uses the same store identifiers as the Test Store)
+    // App Store fr.trainer.app
+    'fr.trainer.app.premium_monthly': 'Premium',
+    'fr.trainer.app.premium_annual': 'Premium',
+    'fr.trainer.app.basic_monthly': 'Basic',
+    'fr.trainer.app.basic_annual': 'Basic',
+
+    // Test Store and App Store fr.trainer.test
     'premium_monthly_subscription': 'Premium',
     'premium_annual_subscription': 'Premium',
-
-    // Test Store & App Store (iOS) products - Basic
     'basic_monthly_subscription': 'Basic',
     'basic_annual_subscription': 'Basic',
 

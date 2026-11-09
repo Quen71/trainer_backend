@@ -286,7 +286,13 @@ This file contains `SubscriptionConstants.productToEntitlement`, a static map th
 
 ```dart
 static const Map<String, String> productToEntitlement = <String, String>{
-  // Test Store & App Store (iOS)
+  // App Store fr.trainer.app
+  'fr.trainer.app.premium_monthly': 'Premium',
+  'fr.trainer.app.premium_annual': 'Premium',
+  'fr.trainer.app.basic_monthly': 'Basic',
+  'fr.trainer.app.basic_annual': 'Basic',
+
+  // Test Store and App Store fr.trainer.test
   'premium_monthly_subscription': 'Premium',
   'premium_annual_subscription': 'Premium',
   'basic_monthly_subscription': 'Basic',
@@ -306,7 +312,7 @@ static const Map<String, String> productToEntitlement = <String, String>{
 2. **Create or attach the product** in the RevenueCat dashboard, linking it to the appropriate entitlement (`Premium`, `Basic`, etc.).
 3. **Add a new entry** in `productToEntitlement` using the exact product identifier from RevenueCat as the key and the entitlement lookup key as the value.
 4. **Note on identifiers**:
-   - iOS / Test Store products use flat identifiers (e.g., `premium_monthly_subscription`).
+   - The published App Store app uses `fr.trainer.app.premium_monthly`. The Test Store and `fr.trainer.test` keep `premium_monthly_subscription`.
    - Android (Play Store) products use the `product:basePlan` format (e.g., `premium_monthly:pm`).
 5. **Publish** a new version of the package so the consuming app picks up the mapping.
 
