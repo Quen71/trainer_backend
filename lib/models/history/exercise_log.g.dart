@@ -206,6 +206,8 @@ abstract class _$AmrapExerciseLogCWProxy {
 
   AmrapExerciseLog weight(double weight);
 
+  AmrapExerciseLog isSkipped(bool isSkipped);
+
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `AmrapExerciseLog(...).copyWith.fieldName(value)`.
   ///
@@ -220,6 +222,7 @@ abstract class _$AmrapExerciseLogCWProxy {
     int orderInRoundLog,
     int repsNumber,
     double weight,
+    bool isSkipped,
   });
 }
 
@@ -252,6 +255,9 @@ class _$AmrapExerciseLogCWProxyImpl implements _$AmrapExerciseLogCWProxy {
   AmrapExerciseLog weight(double weight) => call(weight: weight);
 
   @override
+  AmrapExerciseLog isSkipped(bool isSkipped) => call(isSkipped: isSkipped);
+
+  @override
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `AmrapExerciseLog(...).copyWith.fieldName(value)`.
   ///
@@ -266,6 +272,7 @@ class _$AmrapExerciseLogCWProxyImpl implements _$AmrapExerciseLogCWProxy {
     Object? orderInRoundLog = const $CopyWithPlaceholder(),
     Object? repsNumber = const $CopyWithPlaceholder(),
     Object? weight = const $CopyWithPlaceholder(),
+    Object? isSkipped = const $CopyWithPlaceholder(),
   }) {
     return AmrapExerciseLog(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -298,6 +305,10 @@ class _$AmrapExerciseLogCWProxyImpl implements _$AmrapExerciseLogCWProxy {
           ? _value.weight
           // ignore: cast_nullable_to_non_nullable
           : weight as double,
+      isSkipped: isSkipped == const $CopyWithPlaceholder() || isSkipped == null
+          ? _value.isSkipped
+          // ignore: cast_nullable_to_non_nullable
+          : isSkipped as bool,
     );
   }
 }
@@ -324,6 +335,8 @@ abstract class _$EmomExerciseLogCWProxy {
 
   EmomExerciseLog weight(double weight);
 
+  EmomExerciseLog isSkipped(bool isSkipped);
+
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `EmomExerciseLog(...).copyWith.fieldName(value)`.
   ///
@@ -339,6 +352,7 @@ abstract class _$EmomExerciseLogCWProxy {
     Duration duration,
     int repsNumber,
     double weight,
+    bool isSkipped,
   });
 }
 
@@ -374,6 +388,9 @@ class _$EmomExerciseLogCWProxyImpl implements _$EmomExerciseLogCWProxy {
   EmomExerciseLog weight(double weight) => call(weight: weight);
 
   @override
+  EmomExerciseLog isSkipped(bool isSkipped) => call(isSkipped: isSkipped);
+
+  @override
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `EmomExerciseLog(...).copyWith.fieldName(value)`.
   ///
@@ -389,6 +406,7 @@ class _$EmomExerciseLogCWProxyImpl implements _$EmomExerciseLogCWProxy {
     Object? duration = const $CopyWithPlaceholder(),
     Object? repsNumber = const $CopyWithPlaceholder(),
     Object? weight = const $CopyWithPlaceholder(),
+    Object? isSkipped = const $CopyWithPlaceholder(),
   }) {
     return EmomExerciseLog(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -425,6 +443,10 @@ class _$EmomExerciseLogCWProxyImpl implements _$EmomExerciseLogCWProxy {
           ? _value.weight
           // ignore: cast_nullable_to_non_nullable
           : weight as double,
+      isSkipped: isSkipped == const $CopyWithPlaceholder() || isSkipped == null
+          ? _value.isSkipped
+          // ignore: cast_nullable_to_non_nullable
+          : isSkipped as bool,
     );
   }
 }
@@ -451,6 +473,8 @@ abstract class _$HiitExerciseLogCWProxy {
 
   HiitExerciseLog weight(double weight);
 
+  HiitExerciseLog isSkipped(bool isSkipped);
+
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `HiitExerciseLog(...).copyWith.fieldName(value)`.
   ///
@@ -466,6 +490,7 @@ abstract class _$HiitExerciseLogCWProxy {
     Duration effortDuration,
     Duration restDuration,
     double weight,
+    bool isSkipped,
   });
 }
 
@@ -503,6 +528,9 @@ class _$HiitExerciseLogCWProxyImpl implements _$HiitExerciseLogCWProxy {
   HiitExerciseLog weight(double weight) => call(weight: weight);
 
   @override
+  HiitExerciseLog isSkipped(bool isSkipped) => call(isSkipped: isSkipped);
+
+  @override
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `HiitExerciseLog(...).copyWith.fieldName(value)`.
   ///
@@ -518,6 +546,7 @@ class _$HiitExerciseLogCWProxyImpl implements _$HiitExerciseLogCWProxy {
     Object? effortDuration = const $CopyWithPlaceholder(),
     Object? restDuration = const $CopyWithPlaceholder(),
     Object? weight = const $CopyWithPlaceholder(),
+    Object? isSkipped = const $CopyWithPlaceholder(),
   }) {
     return HiitExerciseLog(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -556,6 +585,10 @@ class _$HiitExerciseLogCWProxyImpl implements _$HiitExerciseLogCWProxy {
           ? _value.weight
           // ignore: cast_nullable_to_non_nullable
           : weight as double,
+      isSkipped: isSkipped == const $CopyWithPlaceholder() || isSkipped == null
+          ? _value.isSkipped
+          // ignore: cast_nullable_to_non_nullable
+          : isSkipped as bool,
     );
   }
 }
@@ -615,6 +648,7 @@ AmrapExerciseLog _$AmrapExerciseLogFromJson(Map<String, dynamic> json) =>
       orderInRoundLog: (json['order_in_round_log'] as num).toInt(),
       repsNumber: (json['reps_number'] as num).toInt(),
       weight: (json['weight'] as num).toDouble(),
+      isSkipped: json['is_skipped'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$AmrapExerciseLogToJson(AmrapExerciseLog instance) =>
@@ -625,6 +659,7 @@ Map<String, dynamic> _$AmrapExerciseLogToJson(AmrapExerciseLog instance) =>
       'order_in_round_log': instance.orderInRoundLog,
       'reps_number': instance.repsNumber,
       'weight': instance.weight,
+      'is_skipped': instance.isSkipped,
     };
 
 EmomExerciseLog _$EmomExerciseLogFromJson(Map<String, dynamic> json) =>
@@ -638,6 +673,7 @@ EmomExerciseLog _$EmomExerciseLogFromJson(Map<String, dynamic> json) =>
       ),
       repsNumber: (json['reps_number'] as num).toInt(),
       weight: (json['weight'] as num).toDouble(),
+      isSkipped: json['is_skipped'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$EmomExerciseLogToJson(EmomExerciseLog instance) =>
@@ -649,6 +685,7 @@ Map<String, dynamic> _$EmomExerciseLogToJson(EmomExerciseLog instance) =>
       'duration': const DurationConverter().toJson(instance.duration),
       'reps_number': instance.repsNumber,
       'weight': instance.weight,
+      'is_skipped': instance.isSkipped,
     };
 
 HiitExerciseLog _$HiitExerciseLogFromJson(Map<String, dynamic> json) =>
@@ -664,6 +701,7 @@ HiitExerciseLog _$HiitExerciseLogFromJson(Map<String, dynamic> json) =>
         (json['rest_duration'] as num).toInt(),
       ),
       weight: (json['weight'] as num).toDouble(),
+      isSkipped: json['is_skipped'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$HiitExerciseLogToJson(
@@ -676,4 +714,5 @@ Map<String, dynamic> _$HiitExerciseLogToJson(
   'effort_duration': const DurationConverter().toJson(instance.effortDuration),
   'rest_duration': const DurationConverter().toJson(instance.restDuration),
   'weight': instance.weight,
+  'is_skipped': instance.isSkipped,
 };

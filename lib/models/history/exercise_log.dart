@@ -144,6 +144,7 @@ class AmrapExerciseLog extends ExerciseLog {
     required super.orderInRoundLog,
     required this.repsNumber,
     required this.weight,
+    this.isSkipped = false,
   });
 
   /// A factory for creating an [AmrapExerciseLog] for insertion into the db.
@@ -174,6 +175,12 @@ class AmrapExerciseLog extends ExerciseLog {
   /// The weight used, in kilograms.
   final double weight;
 
+  /// Whether the athlete skipped this exercise: it then holds no performance (0/0, or 0 s).
+  ///
+  /// Absent from older logs, which read as performed.
+  @JsonKey(defaultValue: false)
+  final bool isSkipped;
+
   @override
   Map<String, dynamic> toJson() => _$AmrapExerciseLogToJson(this);
 }
@@ -191,6 +198,7 @@ class EmomExerciseLog extends ExerciseLog {
     required this.duration,
     required this.repsNumber,
     required this.weight,
+    this.isSkipped = false,
   });
 
   /// A factory for creating an [EmomExerciseLog] for insertion into the db.
@@ -227,6 +235,12 @@ class EmomExerciseLog extends ExerciseLog {
   /// The weight used, in kilograms.
   final double weight;
 
+  /// Whether the athlete skipped this exercise: it then holds no performance (0/0, or 0 s).
+  ///
+  /// Absent from older logs, which read as performed.
+  @JsonKey(defaultValue: false)
+  final bool isSkipped;
+
   @override
   Map<String, dynamic> toJson() => _$EmomExerciseLogToJson(this);
 }
@@ -244,6 +258,7 @@ class HiitExerciseLog extends ExerciseLog {
     required this.effortDuration,
     required this.restDuration,
     required this.weight,
+    this.isSkipped = false,
   });
 
   /// A factory for creating a [HiitExerciseLog] for insertion into the db.
@@ -280,6 +295,12 @@ class HiitExerciseLog extends ExerciseLog {
 
   /// The weight used, in kilograms.
   final double weight;
+
+  /// Whether the athlete skipped this exercise: it then holds no performance (0/0, or 0 s).
+  ///
+  /// Absent from older logs, which read as performed.
+  @JsonKey(defaultValue: false)
+  final bool isSkipped;
 
   @override
   Map<String, dynamic> toJson() => _$HiitExerciseLogToJson(this);
