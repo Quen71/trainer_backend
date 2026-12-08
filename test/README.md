@@ -230,7 +230,26 @@ flutter test test/integration/subscriptions/free_plan_limits_test.dart
 
 # Single test by name
 flutter test test/integration/subscriptions/free_plan_limits_test.dart --name "should create 1 program successfully"
+
+# Manual dev: seed programs + sessions + exercises for long-list QA (Premium)
+fvm flutter test test/tools/seed_pagination_programs_test.dart
+# Optional overrides:
+# SEED_PAGINATION_PROGRAM_COUNT=10 \
+# SEED_PAGINATION_SESSIONS_PER_PROGRAM=30 \
+# SEED_PAGINATION_EXERCISES_PER_SESSION=30 \
+# fvm flutter test test/tools/seed_pagination_programs_test.dart
 ```
+
+See `test/tools/seed_pagination_programs_test.dart`. Signs in as `TEST_PREMIUM_EMAIL` without wiping the account; only replaces programs whose name starts with `Pagination seed`. Defaults: 25 programs, each with 25 classic sessions and 25 exercises per session.
+
+```bash
+# Manual dev: wipe the Premium account, then seed store-screenshot data
+# (realistic programs of every type, plus 4 pages of history).
+# This deletes pagination seeds and anything else on that account.
+fvm flutter test test/tools/seed_store_screenshots_test.dart
+```
+
+See `test/tools/seed_store_screenshots_test.dart`. Signs in as `TEST_PREMIUM_EMAIL`, deletes that user's programs, session logs and custom exercises, then creates the catalog in `test/fixtures/store_screenshot_programs.dart`. The integration suite uses the same account and will wipe this data if you run it afterwards.
 
 ## What each suite covers
 
