@@ -468,7 +468,7 @@ Map<String, dynamic> _$ClassicSessionToJson(ClassicSession instance) =>
 const _$SessionStyleEnumMap = {
   SessionStyle.bodyweight: 'bodyweight',
   SessionStyle.weights: 'weights',
-  SessionStyle.stretchingMobility: 'stretchingMobility',
+  SessionStyle.stretchingMobility: 'stretching_mobility',
 };
 
 AmrapSession _$AmrapSessionFromJson(Map<String, dynamic> json) => AmrapSession(
