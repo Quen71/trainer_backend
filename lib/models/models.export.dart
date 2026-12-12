@@ -1,6 +1,8 @@
 export 'api/session_api_response.dart';
+export 'auth/enums/session_measures_consent_status.dart';
 export 'auth/enums/user_role.dart';
 export 'auth/profile.dart';
+export 'auth/session_measures_consent.dart';
 export 'auth/state/app_auth_state.dart';
 export 'history/exercise_log.dart';
 export 'history/round_log.dart';
