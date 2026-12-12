@@ -78,6 +78,29 @@ class _ProfileTestScreenState extends State<ProfileTestScreen> {
     }
   }
 
+  /// Records the athlete's answer to the session measures consent.
+  /// Withdrawing erases every session measure kept on the account.
+  Future<void> _answerMeasuresConsent(String answer) async {
+    const String policyVersion = '2026-12-01';
+    try {
+      final SessionMeasuresConsent consent = switch (answer) {
+        'grant' => await ProfileService.grantSessionMeasuresConsent(policyVersion: policyVersion),
+        'refuse' => await ProfileService.refuseSessionMeasuresConsent(policyVersion: policyVersion),
+        _ => await ProfileService.withdrawSessionMeasuresConsent(policyVersion: policyVersion),
+      };
+      if (!mounted) return;
+      setState(() {
+        _profile = _profile?.copyWith(sessionMeasuresConsent: consent);
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Measures consent ${consent.status.name} at ${consent.answeredAt}')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+    }
+  }
+
   void _onProgramsScroll() {
     if (_programsScrollController.position.pixels >= _programsScrollController.position.maxScrollExtent * 0.9 &&
         !_isLoadingMorePrograms &&
@@ -156,6 +179,18 @@ class _ProfileTestScreenState extends State<ProfileTestScreen> {
         child: Scaffold(
           appBar: AppBar(
             title: Text(_profile?.username ?? 'Profile Test'),
+            actions: <Widget>[
+              PopupMenuButton<String>(
+                tooltip: 'Measures consent: ${_profile?.sessionMeasuresConsent?.status.name ?? 'not answered'}',
+                icon: const Icon(Icons.monitor_heart),
+                onSelected: _answerMeasuresConsent,
+                itemBuilder: (BuildContext context) => const <PopupMenuEntry<String>>[
+                  PopupMenuItem<String>(value: 'grant', child: Text('Grant measures consent')),
+                  PopupMenuItem<String>(value: 'refuse', child: Text('Refuse measures consent')),
+                  PopupMenuItem<String>(value: 'withdraw', child: Text('Withdraw measures consent')),
+                ],
+              ),
+            ],
             bottom: const TabBar(
               tabs: <Widget>[
                 Tab(icon: Icon(Icons.fitness_center), text: 'Programs'),

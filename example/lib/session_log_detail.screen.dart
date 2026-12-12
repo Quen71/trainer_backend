@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 import 'package:trainer_backend/models/history/exercise_log.dart';
 import 'package:trainer_backend/models/history/round_log.dart';
 import 'package:trainer_backend/models/history/session_log.dart';
+import 'package:trainer_backend/models/history/session_measures.dart';
+import 'package:trainer_backend/services/history.service.dart';
 
 class SessionLogDetailScreen extends StatelessWidget {
   const SessionLogDetailScreen({required this.log, super.key});
@@ -50,16 +52,68 @@ class SessionLogDetailScreen extends StatelessWidget {
           ],
         ),
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _setSampleMeasures(context),
+        icon: const Icon(Icons.favorite),
+        label: const Text('Set sample measures'),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
           _buildInfoCard(type, durationStr, rounds.length),
           const SizedBox(height: 16),
+          if (log.measures != null) ...<Widget>[
+            _buildMeasuresCard(log.measures!),
+            const SizedBox(height: 16),
+          ],
           ...sortedRounds.map((RoundLog round) => _buildRoundCard(context, round)),
         ],
       ),
     );
   }
+
+  /// Completes this log with sample watch measures, as the app does once the
+  /// watch summary arrives. Needs a granted measures consent.
+  Future<void> _setSampleMeasures(BuildContext context) async {
+    try {
+      final SessionLog updated = await HistoryService.setSessionLogMeasures(
+        sessionLogId: log.id,
+        measures: const SessionMeasures(
+          activeKcal: 312,
+          totalKcal: 405,
+          avgHeartRate: 128,
+          maxHeartRate: 171,
+          heartRateCurve: <int?>[96, 104, null, 131, 171],
+        ),
+      );
+      if (!context.mounted) return;
+      await Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (BuildContext context) => SessionLogDetailScreen(log: updated),
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+    }
+  }
+
+  Widget _buildMeasuresCard(SessionMeasures measures) => Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              if (measures.activeKcal != null) _InfoRow(label: 'Active kcal', value: '${measures.activeKcal}'),
+              if (measures.totalKcal != null) _InfoRow(label: 'Total kcal', value: '${measures.totalKcal}'),
+              if (measures.avgHeartRate != null) _InfoRow(label: 'Avg ♥', value: '${measures.avgHeartRate} bpm'),
+              if (measures.maxHeartRate != null) _InfoRow(label: 'Max ♥', value: '${measures.maxHeartRate} bpm'),
+              if (measures.heartRateCurve != null)
+                _InfoRow(label: '♥ curve', value: '${measures.heartRateCurve!.length} points'),
+            ],
+          ),
+        ),
+      );
 
   Widget _buildInfoCard(String type, String duration, int roundCount) => Card(
         child: Padding(

@@ -108,6 +108,22 @@ class TestSetup {
     return TrainerAPI.client;
   }
 
+  /// Signs in with the given test account and keeps its data.
+  ///
+  /// Use it to switch between athletes within one test, where
+  /// [signInAndCleanup] would erase what the test just created.
+  static Future<void> signIn(
+    SupabaseClient supabase,
+    TestAccount account,
+  ) async {
+    if (supabase.auth.currentUser?.email == account.email) return;
+    await supabase.auth.signInWithPassword(
+      email: account.email,
+      password: account.password,
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+
   /// Signs in with the given test account and cleans up existing user data.
   ///
   /// Skips sign-in if already authenticated with the same account.

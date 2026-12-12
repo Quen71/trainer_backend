@@ -23,6 +23,10 @@ abstract class _$ProfileCWProxy {
 
   Profile sessionLogs(List<SessionLog> sessionLogs);
 
+  Profile sessionMeasuresConsent(
+    SessionMeasuresConsent? sessionMeasuresConsent,
+  );
+
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `Profile(...).copyWith.fieldName(value)`.
   ///
@@ -39,6 +43,7 @@ abstract class _$ProfileCWProxy {
     UserRole role,
     List<Program> programs,
     List<SessionLog> sessionLogs,
+    SessionMeasuresConsent? sessionMeasuresConsent,
   });
 }
 
@@ -75,6 +80,11 @@ class _$ProfileCWProxyImpl implements _$ProfileCWProxy {
       call(sessionLogs: sessionLogs);
 
   @override
+  Profile sessionMeasuresConsent(
+    SessionMeasuresConsent? sessionMeasuresConsent,
+  ) => call(sessionMeasuresConsent: sessionMeasuresConsent);
+
+  @override
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `Profile(...).copyWith.fieldName(value)`.
   ///
@@ -91,6 +101,7 @@ class _$ProfileCWProxyImpl implements _$ProfileCWProxy {
     Object? role = const $CopyWithPlaceholder(),
     Object? programs = const $CopyWithPlaceholder(),
     Object? sessionLogs = const $CopyWithPlaceholder(),
+    Object? sessionMeasuresConsent = const $CopyWithPlaceholder(),
   }) {
     return Profile(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -126,6 +137,11 @@ class _$ProfileCWProxyImpl implements _$ProfileCWProxy {
           ? _value.sessionLogs
           // ignore: cast_nullable_to_non_nullable
           : sessionLogs as List<SessionLog>,
+      sessionMeasuresConsent:
+          sessionMeasuresConsent == const $CopyWithPlaceholder()
+          ? _value.sessionMeasuresConsent
+          // ignore: cast_nullable_to_non_nullable
+          : sessionMeasuresConsent as SessionMeasuresConsent?,
     );
   }
 }
@@ -159,6 +175,11 @@ Profile _$ProfileFromJson(Map<String, dynamic> json) => Profile(
           ?.map((e) => SessionLog.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const <SessionLog>[],
+  sessionMeasuresConsent: json['session_measures_consent'] == null
+      ? null
+      : SessionMeasuresConsent.fromJson(
+          json['session_measures_consent'] as Map<String, dynamic>,
+        ),
 );
 
 Map<String, dynamic> _$ProfileToJson(Profile instance) => <String, dynamic>{
@@ -170,6 +191,7 @@ Map<String, dynamic> _$ProfileToJson(Profile instance) => <String, dynamic>{
   'updated_at': instance.updatedAt.toIso8601String(),
   'programs': instance.programs,
   'session_logs': instance.sessionLogs,
+  'session_measures_consent': instance.sessionMeasuresConsent,
 };
 
 const _$UserRoleEnumMap = {

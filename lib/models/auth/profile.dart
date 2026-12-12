@@ -1,6 +1,7 @@
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:trainer_backend/models/auth/enums/user_role.dart';
+import 'package:trainer_backend/models/auth/session_measures_consent.dart';
 import 'package:trainer_backend/models/history/session_log.dart';
 import 'package:trainer_backend/models/training/program.dart';
 
@@ -23,6 +24,7 @@ class Profile {
     this.role = UserRole.standard,
     this.programs = const <Program>[],
     this.sessionLogs = const <SessionLog>[],
+    this.sessionMeasuresConsent,
   });
 
   /// Creates a [Profile] from a JSON object.
@@ -57,6 +59,12 @@ class Profile {
   /// A list of recent session logs associated with the user.
   @JsonKey(name: 'session_logs')
   final List<SessionLog> sessionLogs;
+
+  /// The athlete's answer to the session measures consent.
+  ///
+  /// `null` while the athlete has not answered yet.
+  @JsonKey(name: 'session_measures_consent')
+  final SessionMeasuresConsent? sessionMeasuresConsent;
 
   /// Converts this [Profile] to a JSON object.
   Map<String, dynamic> toJson() => _$ProfileToJson(this);

@@ -49,7 +49,8 @@ test/
 │   ├── test_session_logs.dart   # Session logs (history)
 │   └── README.md                # Fixtures documentation
 ├── helpers/
-│   └── cleanup_helper.dart      # Test data cleanup
+│   ├── cleanup_helper.dart      # Test data cleanup
+│   └── session_log_helper.dart  # Program + recorded session for the signed-in athlete
 ├── integration/
 │   ├── test_setup.dart          # Supabase init + sign-in / cleanup
 │   ├── programs/
@@ -57,7 +58,10 @@ test/
 │   ├── sessions/
 │   │   └── sessions_service_test.dart    # SessionsService
 │   ├── history/
-│   │   └── history_service_test.dart     # HistoryService
+│   │   ├── history_service_test.dart     # HistoryService
+│   │   └── session_measures_test.dart    # setSessionLogMeasures + measures in history
+│   ├── profile/
+│   │   └── profile_service_test.dart     # ProfileService (measures consent)
 │   └── subscriptions/
 │       ├── subscriptions_service_test.dart  # getUserSubscriptionSummary (Supabase)
 │       ├── free_plan_limits_test.dart
@@ -73,6 +77,8 @@ test/
 | `integration/programs/programs_service_test.dart` | `ProgramsService` | `createFullProgram`, `fetchUserPrograms`, `updateFullProgram`, `addSessionToProgram`, `deleteSession`, `deleteProgram`, favorites — Classic, AMRAP, EMOM, HIIT session types |
 | `integration/sessions/sessions_service_test.dart` | `SessionsService` (+ creation via `ProgramsService`) | `updateFullSession` for all four session types |
 | `integration/history/history_service_test.dart` | `HistoryService` | `createSessionLog`, `fetchUserSessionsLogs` for all four log types |
+| `integration/history/session_measures_test.dart` | `HistoryService`, `AuthService` | `setSessionLogMeasures` (with / without consent, another athlete's log, partial measures, frozen once written), measures in `fetchUserSessionsLogs` and the profile's logs. Premium account, Free as the other athlete |
+| `integration/profile/profile_service_test.dart` | `ProfileService` | Measures consent granted / refused with date and policy version; every answer in the consent journal; withdrawal erases the account's measures and not another athlete's. Basic account, Free as the other athlete |
 | `integration/subscriptions/subscriptions_service_test.dart` | `SubscriptionsService` | `getUserSubscriptionSummary` (Free, Basic, Premium) |
 | `integration/subscriptions/*_plan_limits_test.dart` | `ProgramsService`, `SubscriptionsService` | Per-plan caps (programs, sessions, exercises, counters) |
 
@@ -222,6 +228,7 @@ flutter test test/integration/
 flutter test test/integration/programs/
 flutter test test/integration/sessions/
 flutter test test/integration/history/
+flutter test test/integration/profile/
 flutter test test/integration/subscriptions/
 
 # Individual files (examples)

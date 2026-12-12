@@ -3,6 +3,7 @@ import 'package:trainer_backend/clients/trainer.api.dart';
 import 'package:trainer_backend/exceptions/exceptions.export.dart';
 import 'package:trainer_backend/models/api/create_session_log_response.dart';
 import 'package:trainer_backend/models/history/session_log.dart';
+import 'package:trainer_backend/models/history/session_measures.dart';
 import 'package:trainer_backend/utils/rpc.guard.dart';
 
 /// A service class for managing user training history.
@@ -35,7 +36,9 @@ class HistoryService {
   /// not found or access denied).
   /// Throws a [TrainerBackendNetworkException] on network failure.
   /// Throws a [TrainerBackendUnknownException] for any other error.
-  static Future<CreateSessionLogResponse> createSessionLog(SessionLog sessionLog) => RpcGuard.run(
+  static Future<CreateSessionLogResponse> createSessionLog(
+    SessionLog sessionLog,
+  ) => RpcGuard.run(
     operation: 'createSessionLog',
     body: () async {
       final dynamic data = await _client.rpc(
@@ -43,6 +46,53 @@ class HistoryService {
         params: <String, dynamic>{'session_log_data': sessionLog.toJson()},
       );
       return CreateSessionLogResponse.fromJson(data as Map<String, dynamic>);
+    },
+  );
+
+  /// Completes a recorded session log with its session measures, after the
+  /// fact.
+  ///
+  /// The call carries the whole set of measures: a measure left `null` in
+  /// [measures] is stored as `null` (an iPhone without a watch sends
+  /// [SessionMeasures.activeKcal] only).
+  ///
+  /// Measures are frozen once written: if the log already has measures, they
+  /// are kept unchanged and the log is returned as stored, so a retry or a
+  /// late catch-up is harmless. A log whose measures were erased by a consent
+  /// withdrawal can be written again.
+  ///
+  /// - [sessionLogId]: The ID of a session log of the signed-in athlete.
+  /// - [measures]: The measures to keep with the log.
+  ///
+  /// Returns the [SessionLog] as stored, carrying its [SessionLog.measures].
+  ///
+  /// Throws a [TrainerBackendSessionMeasuresException] with
+  /// [TrainerBackendSessionMeasuresErrorCode.consentRequired] when the
+  /// athlete's measures consent is not granted, or
+  /// [TrainerBackendSessionMeasuresErrorCode.sessionLogNotFound] when the log
+  /// does not exist or belongs to another athlete.
+  /// Throws a [TrainerBackendRpcException] if the RPC call fails otherwise.
+  /// Throws a [TrainerBackendNetworkException] on network failure.
+  /// Throws a [TrainerBackendUnknownException] for any other error.
+  static Future<SessionLog> setSessionLogMeasures({
+    required int sessionLogId,
+    required SessionMeasures measures,
+  }) => RpcGuard.run(
+    operation: 'setSessionLogMeasures',
+    body: () async {
+      final dynamic data = await _client.rpc(
+        'set_session_log_measures',
+        params: <String, dynamic>{
+          'p_session_log_id': sessionLogId,
+          'p_active_kcal': measures.activeKcal,
+          'p_total_kcal': measures.totalKcal,
+          'p_avg_heart_rate': measures.avgHeartRate,
+          'p_max_heart_rate': measures.maxHeartRate,
+          'p_heart_rate_curve': measures.heartRateCurve,
+          'p_health_workout_uuid': measures.healthWorkoutUuid,
+        },
+      );
+      return SessionLog.fromJson(data as Map<String, dynamic>);
     },
   );
 
@@ -57,7 +107,10 @@ class HistoryService {
   /// Throws a [TrainerBackendRpcException] if the RPC call fails.
   /// Throws a [TrainerBackendNetworkException] on network failure.
   /// Throws a [TrainerBackendUnknownException] for any other error.
-  static Future<List<SessionLog>> fetchUserSessionsLogs({required int page, int pageSize = 5}) => RpcGuard.run(
+  static Future<List<SessionLog>> fetchUserSessionsLogs({
+    required int page,
+    int pageSize = 5,
+  }) => RpcGuard.run(
     operation: 'fetchUserSessionsLogs',
     body: () async {
       final dynamic response = await _client.rpc(
@@ -67,7 +120,9 @@ class HistoryService {
 
       if (response == null) return <SessionLog>[];
 
-      return (response as List<dynamic>).map((dynamic l) => SessionLog.fromJson(l as Map<String, dynamic>)).toList();
+      return (response as List<dynamic>)
+          .map((dynamic l) => SessionLog.fromJson(l as Map<String, dynamic>))
+          .toList();
     },
   );
 }
