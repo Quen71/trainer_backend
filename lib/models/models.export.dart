@@ -7,6 +7,7 @@ export 'auth/state/app_auth_state.dart';
 export 'history/exercise_log.dart';
 export 'history/round_log.dart';
 export 'history/session_log.dart';
+export 'history/session_measures.dart';
 export 'subscriptions/converters/subscription_status_converter.dart';
 export 'subscriptions/customer_info.dart';
 export 'subscriptions/entitlement.dart';

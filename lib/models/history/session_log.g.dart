@@ -21,6 +21,8 @@ abstract class _$ClassicSessionLogCWProxy {
 
   ClassicSessionLog rounds(List<RoundLog<ClassicExerciseLog>> rounds);
 
+  ClassicSessionLog measures(SessionMeasures? measures);
+
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `ClassicSessionLog(...).copyWith.fieldName(value)`.
   ///
@@ -36,6 +38,7 @@ abstract class _$ClassicSessionLogCWProxy {
     DateTime startedAt,
     DateTime endedAt,
     List<RoundLog<ClassicExerciseLog>> rounds,
+    SessionMeasures? measures,
   });
 }
 
@@ -70,6 +73,10 @@ class _$ClassicSessionLogCWProxyImpl implements _$ClassicSessionLogCWProxy {
       call(rounds: rounds);
 
   @override
+  ClassicSessionLog measures(SessionMeasures? measures) =>
+      call(measures: measures);
+
+  @override
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `ClassicSessionLog(...).copyWith.fieldName(value)`.
   ///
@@ -85,6 +92,7 @@ class _$ClassicSessionLogCWProxyImpl implements _$ClassicSessionLogCWProxy {
     Object? startedAt = const $CopyWithPlaceholder(),
     Object? endedAt = const $CopyWithPlaceholder(),
     Object? rounds = const $CopyWithPlaceholder(),
+    Object? measures = const $CopyWithPlaceholder(),
   }) {
     return ClassicSessionLog(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -116,6 +124,10 @@ class _$ClassicSessionLogCWProxyImpl implements _$ClassicSessionLogCWProxy {
           ? _value.rounds
           // ignore: cast_nullable_to_non_nullable
           : rounds as List<RoundLog<ClassicExerciseLog>>,
+      measures: measures == const $CopyWithPlaceholder()
+          ? _value.measures
+          // ignore: cast_nullable_to_non_nullable
+          : measures as SessionMeasures?,
     );
   }
 }
@@ -143,6 +155,8 @@ abstract class _$AmrapSessionLogCWProxy {
 
   AmrapSessionLog rounds(List<RoundLog<AmrapExerciseLog>> rounds);
 
+  AmrapSessionLog measures(SessionMeasures? measures);
+
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `AmrapSessionLog(...).copyWith.fieldName(value)`.
   ///
@@ -158,6 +172,7 @@ abstract class _$AmrapSessionLogCWProxy {
     DateTime startedAt,
     DateTime endedAt,
     List<RoundLog<AmrapExerciseLog>> rounds,
+    SessionMeasures? measures,
   });
 }
 
@@ -192,6 +207,10 @@ class _$AmrapSessionLogCWProxyImpl implements _$AmrapSessionLogCWProxy {
       call(rounds: rounds);
 
   @override
+  AmrapSessionLog measures(SessionMeasures? measures) =>
+      call(measures: measures);
+
+  @override
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `AmrapSessionLog(...).copyWith.fieldName(value)`.
   ///
@@ -207,6 +226,7 @@ class _$AmrapSessionLogCWProxyImpl implements _$AmrapSessionLogCWProxy {
     Object? startedAt = const $CopyWithPlaceholder(),
     Object? endedAt = const $CopyWithPlaceholder(),
     Object? rounds = const $CopyWithPlaceholder(),
+    Object? measures = const $CopyWithPlaceholder(),
   }) {
     return AmrapSessionLog(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -238,6 +258,10 @@ class _$AmrapSessionLogCWProxyImpl implements _$AmrapSessionLogCWProxy {
           ? _value.rounds
           // ignore: cast_nullable_to_non_nullable
           : rounds as List<RoundLog<AmrapExerciseLog>>,
+      measures: measures == const $CopyWithPlaceholder()
+          ? _value.measures
+          // ignore: cast_nullable_to_non_nullable
+          : measures as SessionMeasures?,
     );
   }
 }
@@ -264,6 +288,8 @@ abstract class _$EmomSessionLogCWProxy {
 
   EmomSessionLog rounds(List<RoundLog<EmomExerciseLog>> rounds);
 
+  EmomSessionLog measures(SessionMeasures? measures);
+
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `EmomSessionLog(...).copyWith.fieldName(value)`.
   ///
@@ -279,6 +305,7 @@ abstract class _$EmomSessionLogCWProxy {
     DateTime startedAt,
     DateTime endedAt,
     List<RoundLog<EmomExerciseLog>> rounds,
+    SessionMeasures? measures,
   });
 }
 
@@ -313,6 +340,10 @@ class _$EmomSessionLogCWProxyImpl implements _$EmomSessionLogCWProxy {
       call(rounds: rounds);
 
   @override
+  EmomSessionLog measures(SessionMeasures? measures) =>
+      call(measures: measures);
+
+  @override
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `EmomSessionLog(...).copyWith.fieldName(value)`.
   ///
@@ -328,6 +359,7 @@ class _$EmomSessionLogCWProxyImpl implements _$EmomSessionLogCWProxy {
     Object? startedAt = const $CopyWithPlaceholder(),
     Object? endedAt = const $CopyWithPlaceholder(),
     Object? rounds = const $CopyWithPlaceholder(),
+    Object? measures = const $CopyWithPlaceholder(),
   }) {
     return EmomSessionLog(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -359,6 +391,10 @@ class _$EmomSessionLogCWProxyImpl implements _$EmomSessionLogCWProxy {
           ? _value.rounds
           // ignore: cast_nullable_to_non_nullable
           : rounds as List<RoundLog<EmomExerciseLog>>,
+      measures: measures == const $CopyWithPlaceholder()
+          ? _value.measures
+          // ignore: cast_nullable_to_non_nullable
+          : measures as SessionMeasures?,
     );
   }
 }
@@ -385,6 +421,8 @@ abstract class _$HiitSessionLogCWProxy {
 
   HiitSessionLog rounds(List<RoundLog<HiitExerciseLog>> rounds);
 
+  HiitSessionLog measures(SessionMeasures? measures);
+
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `HiitSessionLog(...).copyWith.fieldName(value)`.
   ///
@@ -400,6 +438,7 @@ abstract class _$HiitSessionLogCWProxy {
     DateTime startedAt,
     DateTime endedAt,
     List<RoundLog<HiitExerciseLog>> rounds,
+    SessionMeasures? measures,
   });
 }
 
@@ -434,6 +473,10 @@ class _$HiitSessionLogCWProxyImpl implements _$HiitSessionLogCWProxy {
       call(rounds: rounds);
 
   @override
+  HiitSessionLog measures(SessionMeasures? measures) =>
+      call(measures: measures);
+
+  @override
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `HiitSessionLog(...).copyWith.fieldName(value)`.
   ///
@@ -449,6 +492,7 @@ class _$HiitSessionLogCWProxyImpl implements _$HiitSessionLogCWProxy {
     Object? startedAt = const $CopyWithPlaceholder(),
     Object? endedAt = const $CopyWithPlaceholder(),
     Object? rounds = const $CopyWithPlaceholder(),
+    Object? measures = const $CopyWithPlaceholder(),
   }) {
     return HiitSessionLog(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -480,6 +524,10 @@ class _$HiitSessionLogCWProxyImpl implements _$HiitSessionLogCWProxy {
           ? _value.rounds
           // ignore: cast_nullable_to_non_nullable
           : rounds as List<RoundLog<HiitExerciseLog>>,
+      measures: measures == const $CopyWithPlaceholder()
+          ? _value.measures
+          // ignore: cast_nullable_to_non_nullable
+          : measures as SessionMeasures?,
     );
   }
 }
@@ -512,6 +560,9 @@ ClassicSessionLog _$ClassicSessionLogFromJson(Map<String, dynamic> json) =>
             ),
           )
           .toList(),
+      measures: json['measures'] == null
+          ? null
+          : SessionMeasures.fromJson(json['measures'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$ClassicSessionLogToJson(ClassicSessionLog instance) =>
@@ -522,6 +573,7 @@ Map<String, dynamic> _$ClassicSessionLogToJson(ClassicSessionLog instance) =>
       'program_name': instance.programName,
       'started_at': instance.startedAt.toIso8601String(),
       'ended_at': instance.endedAt.toIso8601String(),
+      'measures': instance.measures?.toJson(),
       'rounds': instance.rounds
           .map((e) => e.toJson((value) => value.toJson()))
           .toList(),
@@ -544,6 +596,9 @@ AmrapSessionLog _$AmrapSessionLogFromJson(Map<String, dynamic> json) =>
             ),
           )
           .toList(),
+      measures: json['measures'] == null
+          ? null
+          : SessionMeasures.fromJson(json['measures'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$AmrapSessionLogToJson(AmrapSessionLog instance) =>
@@ -554,6 +609,7 @@ Map<String, dynamic> _$AmrapSessionLogToJson(AmrapSessionLog instance) =>
       'program_name': instance.programName,
       'started_at': instance.startedAt.toIso8601String(),
       'ended_at': instance.endedAt.toIso8601String(),
+      'measures': instance.measures?.toJson(),
       'rounds': instance.rounds
           .map((e) => e.toJson((value) => value.toJson()))
           .toList(),
@@ -576,6 +632,9 @@ EmomSessionLog _$EmomSessionLogFromJson(Map<String, dynamic> json) =>
             ),
           )
           .toList(),
+      measures: json['measures'] == null
+          ? null
+          : SessionMeasures.fromJson(json['measures'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$EmomSessionLogToJson(EmomSessionLog instance) =>
@@ -586,6 +645,7 @@ Map<String, dynamic> _$EmomSessionLogToJson(EmomSessionLog instance) =>
       'program_name': instance.programName,
       'started_at': instance.startedAt.toIso8601String(),
       'ended_at': instance.endedAt.toIso8601String(),
+      'measures': instance.measures?.toJson(),
       'rounds': instance.rounds
           .map((e) => e.toJson((value) => value.toJson()))
           .toList(),
@@ -608,6 +668,9 @@ HiitSessionLog _$HiitSessionLogFromJson(Map<String, dynamic> json) =>
             ),
           )
           .toList(),
+      measures: json['measures'] == null
+          ? null
+          : SessionMeasures.fromJson(json['measures'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$HiitSessionLogToJson(HiitSessionLog instance) =>
@@ -618,6 +681,7 @@ Map<String, dynamic> _$HiitSessionLogToJson(HiitSessionLog instance) =>
       'program_name': instance.programName,
       'started_at': instance.startedAt.toIso8601String(),
       'ended_at': instance.endedAt.toIso8601String(),
+      'measures': instance.measures?.toJson(),
       'rounds': instance.rounds
           .map((e) => e.toJson((value) => value.toJson()))
           .toList(),

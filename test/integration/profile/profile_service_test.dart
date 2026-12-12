@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' hide Session;
 import 'package:trainer_backend/trainer_backend.dart';
 
 import '../../fixtures/test_accounts.dart';
+import '../../helpers/session_log_helper.dart';
 import '../test_setup.dart';
 
 /// Integration tests for [ProfileService]: the athlete's measures consent.
@@ -103,5 +104,53 @@ void main() {
         ],
       );
     });
+
+    test(
+      'withdrawing erases the account\'s measures, not another athlete\'s',
+      () async {
+        const SessionMeasures measures = SessionMeasures(
+          activeKcal: 250,
+          avgHeartRate: 120,
+          heartRateCurve: <int?>[100, null, 140],
+        );
+
+        // Another athlete keeps measures of their own.
+        await TestSetup.signInAndCleanup(supabase, TestAccounts.freeUser);
+        await ProfileService.grantSessionMeasuresConsent(policyVersion: 'test');
+        final SessionLog othersLog =
+            await SessionLogHelper.createRecordedSession();
+        await HistoryService.setSessionLogMeasures(
+          sessionLogId: othersLog.id,
+          measures: measures,
+        );
+        addTearDown(() async {
+          await TestSetup.signInAndCleanup(supabase, TestAccounts.freeUser);
+          await TestSetup.signInAndCleanup(supabase, TestAccounts.basicUser);
+        });
+
+        await TestSetup.signIn(supabase, TestAccounts.basicUser);
+        await ProfileService.grantSessionMeasuresConsent(policyVersion: 'test');
+        final SessionLog ownLog =
+            await SessionLogHelper.createRecordedSession();
+        await HistoryService.setSessionLogMeasures(
+          sessionLogId: ownLog.id,
+          measures: measures,
+        );
+
+        final SessionMeasuresConsent consent =
+            await ProfileService.withdrawSessionMeasuresConsent(
+              policyVersion: 'test',
+            );
+
+        expect(consent.status, SessionMeasuresConsentStatus.refused);
+        expect((await SessionLogHelper.listed(ownLog.id)).measures, isNull);
+
+        await TestSetup.signIn(supabase, TestAccounts.freeUser);
+        expect(
+          (await SessionLogHelper.listed(othersLog.id)).measures?.toJson(),
+          measures.toJson(),
+        );
+      },
+    );
   });
 }

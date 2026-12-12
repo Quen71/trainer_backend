@@ -7,9 +7,11 @@ import 'package:trainer_backend/exceptions/exceptions.export.dart';
 /// Every RPC call in the services follows the same error-handling contract:
 /// 1. [PostgrestException] with a subscription message →
 ///    [TrainerBackendSubscriptionException]
-/// 2. Other [PostgrestException] → [TrainerBackendRpcException]
-/// 3. Any network-level error → [TrainerBackendNetworkException]
-/// 4. Any other error → [TrainerBackendUnknownException]
+/// 2. [PostgrestException] refusing a session measures write →
+///    [TrainerBackendSessionMeasuresException]
+/// 3. Other [PostgrestException] → [TrainerBackendRpcException]
+/// 4. Any network-level error → [TrainerBackendNetworkException]
+/// 5. Any other error → [TrainerBackendUnknownException]
 ///
 /// Usage:
 /// ```dart
@@ -35,6 +37,14 @@ class RpcGuard {
     } on PostgrestException catch (error) {
       if (TrainerBackendSubscriptionException.isSubscriptionError(error)) {
         throw TrainerBackendSubscriptionException.fromPostgrestException(
+          operation: operation,
+          exception: error,
+        );
+      }
+      if (TrainerBackendSessionMeasuresException.isSessionMeasuresError(
+        error,
+      )) {
+        throw TrainerBackendSessionMeasuresException.fromPostgrestException(
           operation: operation,
           exception: error,
         );

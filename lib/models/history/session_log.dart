@@ -2,6 +2,7 @@ import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:trainer_backend/models/history/exercise_log.dart';
 import 'package:trainer_backend/models/history/round_log.dart';
+import 'package:trainer_backend/models/history/session_measures.dart';
 import 'package:trainer_backend/models/training/enums/session_type.dart';
 
 part 'session_log.g.dart';
@@ -25,6 +26,7 @@ sealed class SessionLog {
     required this.programName,
     required this.startedAt,
     required this.endedAt,
+    this.measures,
   });
 
   /// A factory for creating a [SessionLog] instance from a JSON object.
@@ -65,6 +67,11 @@ sealed class SessionLog {
   /// The timestamp when the session ended. Can be null if in progress.
   final DateTime endedAt;
 
+  /// The session measures kept with this session, completed after the fact.
+  ///
+  /// `null` when the session has no measure.
+  final SessionMeasures? measures;
+
   /// Converts this [SessionLog] to a JSON object.
   ///
   /// This method must be implemented by all subclasses.
@@ -84,6 +91,7 @@ class ClassicSessionLog extends SessionLog {
     required super.startedAt,
     required super.endedAt,
     required this.rounds,
+    super.measures,
   });
 
   /// A factory for creating a [ClassicSessionLog] for insertion into the db.
@@ -132,6 +140,7 @@ class AmrapSessionLog extends SessionLog {
     required super.startedAt,
     required super.endedAt,
     required this.rounds,
+    super.measures,
   });
 
   /// A factory for creating an [AmrapSessionLog] for insertion into the db.
@@ -177,6 +186,7 @@ class EmomSessionLog extends SessionLog {
     required super.startedAt,
     required super.endedAt,
     required this.rounds,
+    super.measures,
   });
 
   /// A factory for creating an [EmomSessionLog] for insertion into the db.
@@ -222,6 +232,7 @@ class HiitSessionLog extends SessionLog {
     required super.startedAt,
     required super.endedAt,
     required this.rounds,
+    super.measures,
   });
 
   /// A factory for creating a [HiitSessionLog] for insertion into the db.
