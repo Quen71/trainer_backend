@@ -98,7 +98,7 @@ class TestSetup {
     // EmptyLocalStorage is provided by supabase_flutter for test environments
     await Supabase.initialize(
       url: supabaseUrl,
-      anonKey: supabaseAnonKey,
+      publishableKey: supabaseAnonKey,
       authOptions: FlutterAuthClientOptions(
         pkceAsyncStorage: InMemoryGotrueAsyncStorage(),
         localStorage: const EmptyLocalStorage(),

@@ -80,7 +80,7 @@ A Flutter package providing a complete client-side SDK to interact with the Trai
 Before using any of the services, you must initialize the backend configuration in your `main.dart` file.
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:trainer_backend/trainer_backend.dart';
 
 void main() async {

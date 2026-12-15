@@ -16,7 +16,8 @@ abstract class _$ProductSummaryCWProxy {
   ProductSummary periodInterval(String? periodInterval);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `ProductSummary(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `ProductSummary(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -50,14 +51,15 @@ class _$ProductSummaryCWProxyImpl implements _$ProductSummaryCWProxy {
   ProductSummary periodInterval(String? periodInterval) =>
       call(periodInterval: periodInterval);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `ProductSummary(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `ProductSummary(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// ProductSummary(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   ProductSummary call({
     Object? id = const $CopyWithPlaceholder(),
     Object? productId = const $CopyWithPlaceholder(),

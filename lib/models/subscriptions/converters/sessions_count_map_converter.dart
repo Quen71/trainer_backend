@@ -1,6 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
 
-/// JSON converter for Map<String, int> that handles both string and int values.
+/// JSON converter for `Map<String, int>` that handles both string and int values.
 ///
 /// The database may return values as strings (e.g., "5") or integers (e.g., 5),
 /// so this converter ensures they are always converted to integers.6
@@ -10,10 +10,9 @@ class SessionsCountMapConverter
   const SessionsCountMapConverter();
 
   @override
-  // ignore: always_specify_types
   Map<String, int> fromJson(Map<String, dynamic> json) => json.map((
     String key,
-    value,
+    dynamic value,
   ) {
     if (value is int) {
       return MapEntry<String, int>(key, value);

@@ -26,7 +26,8 @@ abstract class _$SubscriptionSummaryCWProxy {
   SubscriptionSummary limits(SubscriptionSummaryLimits limits);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SubscriptionSummary(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `SubscriptionSummary(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -84,14 +85,15 @@ class _$SubscriptionSummaryCWProxyImpl implements _$SubscriptionSummaryCWProxy {
   SubscriptionSummary limits(SubscriptionSummaryLimits limits) =>
       call(limits: limits);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SubscriptionSummary(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `SubscriptionSummary(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// SubscriptionSummary(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   SubscriptionSummary call({
     Object? id = const $CopyWithPlaceholder(),
     Object? userId = const $CopyWithPlaceholder(),
@@ -161,7 +163,8 @@ abstract class _$SubscriptionSummaryEntitlementCWProxy {
   SubscriptionSummaryEntitlement name(String name);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SubscriptionSummaryEntitlement(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `SubscriptionSummaryEntitlement(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -192,14 +195,15 @@ class _$SubscriptionSummaryEntitlementCWProxyImpl
   @override
   SubscriptionSummaryEntitlement name(String name) => call(name: name);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SubscriptionSummaryEntitlement(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `SubscriptionSummaryEntitlement(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// SubscriptionSummaryEntitlement(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   SubscriptionSummaryEntitlement call({
     Object? id = const $CopyWithPlaceholder(),
     Object? entitlementKey = const $CopyWithPlaceholder(),
@@ -249,7 +253,8 @@ abstract class _$SubscriptionSummaryLimitsCWProxy {
   SubscriptionSummaryLimits metadata(Map<String, dynamic> metadata);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SubscriptionSummaryLimits(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `SubscriptionSummaryLimits(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -303,14 +308,15 @@ class _$SubscriptionSummaryLimitsCWProxyImpl
   SubscriptionSummaryLimits metadata(Map<String, dynamic> metadata) =>
       call(metadata: metadata);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SubscriptionSummaryLimits(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `SubscriptionSummaryLimits(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// SubscriptionSummaryLimits(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   SubscriptionSummaryLimits call({
     Object? maxPrograms = const $CopyWithPlaceholder(),
     Object? maxSessionsPerProgram = const $CopyWithPlaceholder(),

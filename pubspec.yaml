@@ -4,35 +4,35 @@ version: 0.0.1+1
 homepage:
 
 environment:
-  sdk: '>=3.12.0 <4.0.0'
-  flutter: 3.44.2
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: 3.50.3
 
 dependencies:
   flutter:
     sdk: flutter
   
   # Environment
-  flutter_dotenv: ^6.0.1
+  flutter_dotenv: ^6.0.2
 
   #Backend
-  supabase_flutter: ^2.15.0
+  supabase_flutter: ^2.18.5
 
   # RevenueCat for subscriptions
-  purchases_flutter: ^10.3.0
+  purchases_flutter: ^12.3.0
 
   # API communication
   json_annotation: ^4.12.0
 
   # Tools
-  copy_with_extension: ^15.0.1
+  copy_with_extension: ^18.0.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  copy_with_extension_gen: ^15.0.1
-  json_serializable: ^6.14.0
-  build_runner: ^2.15.0
+  copy_with_extension_gen: ^18.0.1
+  json_serializable: ^6.15.2
+  build_runner: ^2.17.1
 
 flutter:
   uses-material-design: true

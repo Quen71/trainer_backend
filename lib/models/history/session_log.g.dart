@@ -24,7 +24,8 @@ abstract class _$ClassicSessionLogCWProxy {
   ClassicSessionLog measures(SessionMeasures? measures);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `ClassicSessionLog(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `ClassicSessionLog(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -76,14 +77,15 @@ class _$ClassicSessionLogCWProxyImpl implements _$ClassicSessionLogCWProxy {
   ClassicSessionLog measures(SessionMeasures? measures) =>
       call(measures: measures);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `ClassicSessionLog(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `ClassicSessionLog(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// ClassicSessionLog(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   ClassicSessionLog call({
     Object? id = const $CopyWithPlaceholder(),
     Object? sessionId = const $CopyWithPlaceholder(),
@@ -158,7 +160,8 @@ abstract class _$AmrapSessionLogCWProxy {
   AmrapSessionLog measures(SessionMeasures? measures);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `AmrapSessionLog(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `AmrapSessionLog(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -210,14 +213,15 @@ class _$AmrapSessionLogCWProxyImpl implements _$AmrapSessionLogCWProxy {
   AmrapSessionLog measures(SessionMeasures? measures) =>
       call(measures: measures);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `AmrapSessionLog(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `AmrapSessionLog(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// AmrapSessionLog(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   AmrapSessionLog call({
     Object? id = const $CopyWithPlaceholder(),
     Object? sessionId = const $CopyWithPlaceholder(),
@@ -291,7 +295,8 @@ abstract class _$EmomSessionLogCWProxy {
   EmomSessionLog measures(SessionMeasures? measures);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `EmomSessionLog(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `EmomSessionLog(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -343,14 +348,15 @@ class _$EmomSessionLogCWProxyImpl implements _$EmomSessionLogCWProxy {
   EmomSessionLog measures(SessionMeasures? measures) =>
       call(measures: measures);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `EmomSessionLog(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `EmomSessionLog(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// EmomSessionLog(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   EmomSessionLog call({
     Object? id = const $CopyWithPlaceholder(),
     Object? sessionId = const $CopyWithPlaceholder(),
@@ -424,7 +430,8 @@ abstract class _$HiitSessionLogCWProxy {
   HiitSessionLog measures(SessionMeasures? measures);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `HiitSessionLog(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `HiitSessionLog(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -476,14 +483,15 @@ class _$HiitSessionLogCWProxyImpl implements _$HiitSessionLogCWProxy {
   HiitSessionLog measures(SessionMeasures? measures) =>
       call(measures: measures);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `HiitSessionLog(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `HiitSessionLog(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// HiitSessionLog(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   HiitSessionLog call({
     Object? id = const $CopyWithPlaceholder(),
     Object? sessionId = const $CopyWithPlaceholder(),

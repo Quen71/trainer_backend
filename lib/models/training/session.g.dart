@@ -18,7 +18,8 @@ abstract class _$ClassicSessionCWProxy {
   ClassicSession exercises(List<ClassicExercise> exercises);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `ClassicSession(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `ClassicSession(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -57,14 +58,15 @@ class _$ClassicSessionCWProxyImpl implements _$ClassicSessionCWProxy {
   ClassicSession exercises(List<ClassicExercise> exercises) =>
       call(exercises: exercises);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `ClassicSession(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `ClassicSession(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// ClassicSession(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   ClassicSession call({
     Object? id = const $CopyWithPlaceholder(),
     Object? name = const $CopyWithPlaceholder(),
@@ -120,7 +122,8 @@ abstract class _$AmrapSessionCWProxy {
   AmrapSession duration(Duration duration);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `AmrapSession(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `AmrapSession(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -163,14 +166,15 @@ class _$AmrapSessionCWProxyImpl implements _$AmrapSessionCWProxy {
   @override
   AmrapSession duration(Duration duration) => call(duration: duration);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `AmrapSession(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `AmrapSession(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// AmrapSession(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   AmrapSession call({
     Object? id = const $CopyWithPlaceholder(),
     Object? name = const $CopyWithPlaceholder(),
@@ -231,7 +235,8 @@ abstract class _$EmomSessionCWProxy {
   EmomSession roundNumber(int roundNumber);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `EmomSession(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `EmomSession(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -274,14 +279,15 @@ class _$EmomSessionCWProxyImpl implements _$EmomSessionCWProxy {
   @override
   EmomSession roundNumber(int roundNumber) => call(roundNumber: roundNumber);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `EmomSession(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `EmomSession(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// EmomSession(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   EmomSession call({
     Object? id = const $CopyWithPlaceholder(),
     Object? name = const $CopyWithPlaceholder(),
@@ -343,7 +349,8 @@ abstract class _$HiitSessionCWProxy {
   HiitSession roundNumber(int roundNumber);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `HiitSession(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `HiitSession(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -386,14 +393,15 @@ class _$HiitSessionCWProxyImpl implements _$HiitSessionCWProxy {
   @override
   HiitSession roundNumber(int roundNumber) => call(roundNumber: roundNumber);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `HiitSession(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `HiitSession(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// HiitSession(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   HiitSession call({
     Object? id = const $CopyWithPlaceholder(),
     Object? name = const $CopyWithPlaceholder(),

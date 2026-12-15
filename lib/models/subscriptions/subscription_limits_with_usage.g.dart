@@ -30,7 +30,8 @@ abstract class _$SubscriptionLimitsWithUsageCWProxy {
   SubscriptionLimitsWithUsage usage(SubscriptionUsage usage);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SubscriptionLimitsWithUsage(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `SubscriptionLimitsWithUsage(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -96,14 +97,15 @@ class _$SubscriptionLimitsWithUsageCWProxyImpl
   SubscriptionLimitsWithUsage usage(SubscriptionUsage usage) =>
       call(usage: usage);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SubscriptionLimitsWithUsage(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `SubscriptionLimitsWithUsage(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// SubscriptionLimitsWithUsage(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   SubscriptionLimitsWithUsage call({
     Object? id = const $CopyWithPlaceholder(),
     Object? userId = const $CopyWithPlaceholder(),
@@ -178,7 +180,8 @@ abstract class _$SubscriptionUsageCWProxy {
   );
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SubscriptionUsage(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `SubscriptionUsage(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -206,14 +209,15 @@ class _$SubscriptionUsageCWProxyImpl implements _$SubscriptionUsageCWProxy {
     Map<String, int> sessionsCountByProgram,
   ) => call(sessionsCountByProgram: sessionsCountByProgram);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SubscriptionUsage(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `SubscriptionUsage(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// SubscriptionUsage(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   SubscriptionUsage call({
     Object? programsCount = const $CopyWithPlaceholder(),
     Object? sessionsCountByProgram = const $CopyWithPlaceholder(),

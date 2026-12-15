@@ -16,7 +16,8 @@ abstract class _$SetLogCWProxy {
   SetLog restDuration(Duration restDuration);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SetLog(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `SetLog(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -45,14 +46,15 @@ class _$SetLogCWProxyImpl implements _$SetLogCWProxy {
   SetLog restDuration(Duration restDuration) =>
       call(restDuration: restDuration);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SetLog(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `SetLog(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// SetLog(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   SetLog call({
     Object? number = const $CopyWithPlaceholder(),
     Object? weight = const $CopyWithPlaceholder(),
@@ -100,7 +102,8 @@ abstract class _$ClassicExerciseLogCWProxy {
   ClassicExerciseLog sets(List<SetLog> sets);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `ClassicExerciseLog(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `ClassicExerciseLog(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -140,14 +143,15 @@ class _$ClassicExerciseLogCWProxyImpl implements _$ClassicExerciseLogCWProxy {
   @override
   ClassicExerciseLog sets(List<SetLog> sets) => call(sets: sets);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `ClassicExerciseLog(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `ClassicExerciseLog(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// ClassicExerciseLog(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   ClassicExerciseLog call({
     Object? id = const $CopyWithPlaceholder(),
     Object? sessionExerciseId = const $CopyWithPlaceholder(),
@@ -209,7 +213,8 @@ abstract class _$AmrapExerciseLogCWProxy {
   AmrapExerciseLog isSkipped(bool isSkipped);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `AmrapExerciseLog(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `AmrapExerciseLog(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -257,14 +262,15 @@ class _$AmrapExerciseLogCWProxyImpl implements _$AmrapExerciseLogCWProxy {
   @override
   AmrapExerciseLog isSkipped(bool isSkipped) => call(isSkipped: isSkipped);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `AmrapExerciseLog(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `AmrapExerciseLog(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// AmrapExerciseLog(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   AmrapExerciseLog call({
     Object? id = const $CopyWithPlaceholder(),
     Object? sessionExerciseId = const $CopyWithPlaceholder(),
@@ -338,7 +344,8 @@ abstract class _$EmomExerciseLogCWProxy {
   EmomExerciseLog isSkipped(bool isSkipped);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `EmomExerciseLog(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `EmomExerciseLog(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -390,14 +397,15 @@ class _$EmomExerciseLogCWProxyImpl implements _$EmomExerciseLogCWProxy {
   @override
   EmomExerciseLog isSkipped(bool isSkipped) => call(isSkipped: isSkipped);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `EmomExerciseLog(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `EmomExerciseLog(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// EmomExerciseLog(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   EmomExerciseLog call({
     Object? id = const $CopyWithPlaceholder(),
     Object? sessionExerciseId = const $CopyWithPlaceholder(),
@@ -476,7 +484,8 @@ abstract class _$HiitExerciseLogCWProxy {
   HiitExerciseLog isSkipped(bool isSkipped);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `HiitExerciseLog(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `HiitExerciseLog(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -530,14 +539,15 @@ class _$HiitExerciseLogCWProxyImpl implements _$HiitExerciseLogCWProxy {
   @override
   HiitExerciseLog isSkipped(bool isSkipped) => call(isSkipped: isSkipped);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `HiitExerciseLog(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `HiitExerciseLog(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// HiitExerciseLog(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   HiitExerciseLog call({
     Object? id = const $CopyWithPlaceholder(),
     Object? sessionExerciseId = const $CopyWithPlaceholder(),
