@@ -5,7 +5,7 @@ import 'package:trainer_backend/trainer_backend.dart';
 void main() {
   group('TrainerBackendAuthException.fromAuthException', () {
     test('maps invalid credentials from API code', () {
-      final AuthApiException error = AuthApiException(
+      final AuthApiException error = const AuthApiException(
         'Invalid login credentials',
         statusCode: '400',
         code: 'invalid_credentials',
@@ -19,7 +19,7 @@ void main() {
     });
 
     test('maps email not confirmed from API code', () {
-      final AuthApiException error = AuthApiException(
+      final AuthApiException error = const AuthApiException(
         'Email not confirmed',
         statusCode: '403',
         code: 'email_not_confirmed',
@@ -32,7 +32,7 @@ void main() {
     });
 
     test('maps weak password from API code', () {
-      final AuthApiException error = AuthApiException(
+      final AuthApiException error = const AuthApiException(
         'Password is too weak',
         statusCode: '400',
         code: 'weak_password',
@@ -45,7 +45,7 @@ void main() {
     });
 
     test('maps email already used from API code', () {
-      final AuthApiException error = AuthApiException(
+      final AuthApiException error = const AuthApiException(
         'A user with this email address has already been registered',
         statusCode: '422',
         code: 'user_already_exists',
@@ -58,7 +58,7 @@ void main() {
     });
 
     test('maps invalid email from validation_failed payload', () {
-      final AuthApiException error = AuthApiException(
+      final AuthApiException error = const AuthApiException(
         'Email address is invalid',
         statusCode: '422',
         code: 'validation_failed',
@@ -71,7 +71,7 @@ void main() {
     });
 
     test('maps invalid otp from validation_failed payload', () {
-      final AuthApiException error = AuthApiException(
+      final AuthApiException error = const AuthApiException(
         'Token has expired or is invalid',
         statusCode: '422',
         code: 'validation_failed',
@@ -84,7 +84,7 @@ void main() {
     });
 
     test('maps ambiguous otp_expired payload to invalid otp', () {
-      final AuthApiException error = AuthApiException(
+      final AuthApiException error = const AuthApiException(
         'Token has expired or is invalid',
         statusCode: '422',
         code: 'otp_expired',
@@ -97,7 +97,7 @@ void main() {
     });
 
     test('maps expired otp from API code', () {
-      final AuthApiException error = AuthApiException(
+      final AuthApiException error = const AuthApiException(
         'OTP has expired',
         statusCode: '422',
         code: 'otp_expired',
@@ -110,7 +110,7 @@ void main() {
     });
 
     test('maps rate limit from API code', () {
-      final AuthApiException error = AuthApiException(
+      final AuthApiException error = const AuthApiException(
         'Rate limit exceeded',
         statusCode: '429',
         code: 'over_request_rate_limit',

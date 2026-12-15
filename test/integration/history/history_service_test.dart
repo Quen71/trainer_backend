@@ -146,7 +146,6 @@ void main() {
             TestSessionLogs.createEmomSessionLog(
               sessionId: session.id,
               sessionExerciseId: exercise.id,
-              roundCount: 10,
             ),
           );
 
@@ -176,7 +175,6 @@ void main() {
             TestSessionLogs.createHiitSessionLog(
               sessionId: session.id,
               sessionExerciseId: exercise.id,
-              roundCount: 8,
             ),
           );
 

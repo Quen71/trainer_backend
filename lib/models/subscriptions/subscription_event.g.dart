@@ -24,7 +24,8 @@ abstract class _$SubscriptionEventCWProxy {
   SubscriptionEvent createdAt(DateTime createdAt);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SubscriptionEvent(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `SubscriptionEvent(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -76,14 +77,15 @@ class _$SubscriptionEventCWProxyImpl implements _$SubscriptionEventCWProxy {
   @override
   SubscriptionEvent createdAt(DateTime createdAt) => call(createdAt: createdAt);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SubscriptionEvent(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `SubscriptionEvent(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// SubscriptionEvent(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   SubscriptionEvent call({
     Object? id = const $CopyWithPlaceholder(),
     Object? subscriptionId = const $CopyWithPlaceholder(),

@@ -101,7 +101,6 @@ class SubscriptionSummaryUtils {
         id: '',
         productId: entitlementInfo.productIdentifier,
         vendor: _extractVendorFromStore(entitlementInfo.store),
-        periodInterval: null,
       ),
       limits: limits,
     );

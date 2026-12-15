@@ -28,7 +28,8 @@ abstract class _$ProfileCWProxy {
   );
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `Profile(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `Profile(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -84,14 +85,15 @@ class _$ProfileCWProxyImpl implements _$ProfileCWProxy {
     SessionMeasuresConsent? sessionMeasuresConsent,
   ) => call(sessionMeasuresConsent: sessionMeasuresConsent);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `Profile(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `Profile(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// Profile(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   Profile call({
     Object? id = const $CopyWithPlaceholder(),
     Object? username = const $CopyWithPlaceholder(),

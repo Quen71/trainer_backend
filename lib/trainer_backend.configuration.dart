@@ -41,8 +41,9 @@ class TrainerBackendConfiguration {
   ///
   /// Throws an [Exception] if [init] has not been called first.
   static TrainerBackendConfiguration get instance {
-    if (_instance == null)
+    if (_instance == null) {
       throw Exception('No instance build for TrainerBackendConfiguration');
+    }
 
     return _instance!;
   }
@@ -82,6 +83,9 @@ class TrainerBackendConfiguration {
         break;
     }
 
-    await Supabase.initialize(url: instance.baseUrl, anonKey: instance.anonKey);
+    await Supabase.initialize(
+      url: instance.baseUrl,
+      publishableKey: instance.anonKey,
+    );
   }
 }

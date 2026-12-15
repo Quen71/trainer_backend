@@ -12,7 +12,8 @@ abstract class _$OfferingsCWProxy {
   Offerings current(Offering? current);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `Offerings(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `Offerings(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -34,14 +35,15 @@ class _$OfferingsCWProxyImpl implements _$OfferingsCWProxy {
   @override
   Offerings current(Offering? current) => call(current: current);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `Offerings(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `Offerings(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// Offerings(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   Offerings call({
     Object? all = const $CopyWithPlaceholder(),
     Object? current = const $CopyWithPlaceholder(),

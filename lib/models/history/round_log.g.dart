@@ -14,7 +14,8 @@ abstract class _$RoundLogCWProxy<T extends ExerciseLog> {
   RoundLog<T> exercises(List<T> exercises);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `RoundLog<T>(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `RoundLog<T>(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -40,14 +41,15 @@ class _$RoundLogCWProxyImpl<T extends ExerciseLog>
   @override
   RoundLog<T> exercises(List<T> exercises) => call(exercises: exercises);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `RoundLog<T>(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `RoundLog<T>(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// RoundLog<T>(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   RoundLog<T> call({
     Object? id = const $CopyWithPlaceholder(),
     Object? roundNumber = const $CopyWithPlaceholder(),

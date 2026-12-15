@@ -24,7 +24,8 @@ abstract class _$ClassicExerciseCWProxy {
   );
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `ClassicExercise(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `ClassicExercise(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -70,14 +71,15 @@ class _$ClassicExerciseCWProxyImpl implements _$ClassicExerciseCWProxy {
     ClassicExerciseParameters? objectiveParameters,
   ) => call(objectiveParameters: objectiveParameters);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `ClassicExercise(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `ClassicExercise(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// ClassicExercise(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   ClassicExercise call({
     Object? id = const $CopyWithPlaceholder(),
     Object? exerciseId = const $CopyWithPlaceholder(),
@@ -143,7 +145,8 @@ abstract class _$AmrapExerciseCWProxy {
   );
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `AmrapExercise(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `AmrapExercise(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -189,14 +192,15 @@ class _$AmrapExerciseCWProxyImpl implements _$AmrapExerciseCWProxy {
     AmrapExerciseParameters? objectiveParameters,
   ) => call(objectiveParameters: objectiveParameters);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `AmrapExercise(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `AmrapExercise(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// AmrapExercise(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   AmrapExercise call({
     Object? id = const $CopyWithPlaceholder(),
     Object? exerciseId = const $CopyWithPlaceholder(),
@@ -260,7 +264,8 @@ abstract class _$EmomExerciseCWProxy {
   EmomExercise objectiveParameters(EmomExerciseParameters? objectiveParameters);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `EmomExercise(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `EmomExercise(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -305,14 +310,15 @@ class _$EmomExerciseCWProxyImpl implements _$EmomExerciseCWProxy {
     EmomExerciseParameters? objectiveParameters,
   ) => call(objectiveParameters: objectiveParameters);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `EmomExercise(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `EmomExercise(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// EmomExercise(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   EmomExercise call({
     Object? id = const $CopyWithPlaceholder(),
     Object? exerciseId = const $CopyWithPlaceholder(),
@@ -376,7 +382,8 @@ abstract class _$HiitExerciseCWProxy {
   HiitExercise objectiveParameters(HiitExerciseParameters? objectiveParameters);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `HiitExercise(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `HiitExercise(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -421,14 +428,15 @@ class _$HiitExerciseCWProxyImpl implements _$HiitExerciseCWProxy {
     HiitExerciseParameters? objectiveParameters,
   ) => call(objectiveParameters: objectiveParameters);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `HiitExercise(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `HiitExercise(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// HiitExercise(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   HiitExercise call({
     Object? id = const $CopyWithPlaceholder(),
     Object? exerciseId = const $CopyWithPlaceholder(),

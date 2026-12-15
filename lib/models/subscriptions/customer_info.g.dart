@@ -24,7 +24,8 @@ abstract class _$CustomerInfoCWProxy {
   CustomerInfo managementURL(String? managementURL);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `CustomerInfo(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `CustomerInfo(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -76,14 +77,15 @@ class _$CustomerInfoCWProxyImpl implements _$CustomerInfoCWProxy {
   CustomerInfo managementURL(String? managementURL) =>
       call(managementURL: managementURL);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `CustomerInfo(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `CustomerInfo(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// CustomerInfo(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   CustomerInfo call({
     Object? entitlements = const $CopyWithPlaceholder(),
     Object? activeSubscriptions = const $CopyWithPlaceholder(),

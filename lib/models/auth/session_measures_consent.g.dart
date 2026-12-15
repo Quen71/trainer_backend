@@ -14,7 +14,8 @@ abstract class _$SessionMeasuresConsentCWProxy {
   SessionMeasuresConsent policyVersion(String policyVersion);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SessionMeasuresConsent(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `SessionMeasuresConsent(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -47,14 +48,15 @@ class _$SessionMeasuresConsentCWProxyImpl
   SessionMeasuresConsent policyVersion(String policyVersion) =>
       call(policyVersion: policyVersion);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SessionMeasuresConsent(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `SessionMeasuresConsent(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// SessionMeasuresConsent(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   SessionMeasuresConsent call({
     Object? status = const $CopyWithPlaceholder(),
     Object? answeredAt = const $CopyWithPlaceholder(),

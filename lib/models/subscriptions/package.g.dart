@@ -16,7 +16,8 @@ abstract class _$PackageCWProxy {
   Package entitlementIdentifier(String? entitlementIdentifier);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `Package(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `Package(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -52,14 +53,15 @@ class _$PackageCWProxyImpl implements _$PackageCWProxy {
   Package entitlementIdentifier(String? entitlementIdentifier) =>
       call(entitlementIdentifier: entitlementIdentifier);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `Package(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `Package(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// Package(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   Package call({
     Object? identifier = const $CopyWithPlaceholder(),
     Object? packageType = const $CopyWithPlaceholder(),

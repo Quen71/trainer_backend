@@ -24,7 +24,8 @@ abstract class _$SubscriptionLimitsCWProxy {
   SubscriptionLimits metadata(Map<String, dynamic> metadata);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SubscriptionLimits(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `SubscriptionLimits(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -81,14 +82,15 @@ class _$SubscriptionLimitsCWProxyImpl implements _$SubscriptionLimitsCWProxy {
   SubscriptionLimits metadata(Map<String, dynamic> metadata) =>
       call(metadata: metadata);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `SubscriptionLimits(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `SubscriptionLimits(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// SubscriptionLimits(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   SubscriptionLimits call({
     Object? entitlementId = const $CopyWithPlaceholder(),
     Object? maxPrograms = const $CopyWithPlaceholder(),

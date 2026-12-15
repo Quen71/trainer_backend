@@ -89,13 +89,15 @@ class AuthService {
           // Show loading state, then authenticated state with isTokenRefresh: false
           yield const AppAuthLoading();
           if (session != null) {
-            yield AppAuthenticated(session.user, isTokenRefresh: false);
+            yield AppAuthenticated(session.user);
           } else {
             yield const AppUnauthenticated();
           }
           break;
 
         case AuthChangeEvent.signedOut:
+        // Never emitted by Supabase, but the switch must stay exhaustive.
+        // ignore: deprecated_member_use
         case AuthChangeEvent.userDeleted:
           // User explicitly signed out or account was deleted
           yield const AppAuthLoading();

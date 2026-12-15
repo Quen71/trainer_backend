@@ -1,6 +1,6 @@
 import 'dart:developer';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:trainer_backend/models/models.export.dart';
 import 'package:trainer_backend/services/auth.service.dart';
 import 'package:trainer_backend/services/subscriptions.service.dart';

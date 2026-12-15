@@ -128,23 +128,20 @@ void main() {
       expect(session.exercises.first.id, greaterThan(0));
     });
 
-    test(
-      'should create a program with mixed session types and deserialize all correctly',
-      () async {
-        final Program created = await ProgramsService.createFullProgram(
-          TestPrograms.createMixedTypeProgram(name: 'Mixed Program'),
-        );
-        addTearDown(() async => ProgramsService.deleteProgram(created.id));
+    test('should create a program with mixed session types and deserialize all correctly', () async {
+      final Program created = await ProgramsService.createFullProgram(
+        TestPrograms.createMixedTypeProgram(),
+      );
+      addTearDown(() async => ProgramsService.deleteProgram(created.id));
 
-        expect(created.id, greaterThan(0));
-        expect(created.sessions.length, equals(4));
-        expect(created.sessions.whereType<ClassicSession>().length, equals(1));
-        expect(created.sessions.whereType<AmrapSession>().length, equals(1));
-        expect(created.sessions.whereType<EmomSession>().length, equals(1));
-        expect(created.sessions.whereType<HiitSession>().length, equals(1));
-        expect(created.sessions.every((Session s) => s.id > 0), isTrue);
-      },
-    );
+      expect(created.id, greaterThan(0));
+      expect(created.sessions.length, equals(4));
+      expect(created.sessions.whereType<ClassicSession>().length, equals(1));
+      expect(created.sessions.whereType<AmrapSession>().length, equals(1));
+      expect(created.sessions.whereType<EmomSession>().length, equals(1));
+      expect(created.sessions.whereType<HiitSession>().length, equals(1));
+      expect(created.sessions.every((Session s) => s.id > 0), isTrue);
+    });
   });
 
   // ---------------------------------------------------------------------------
@@ -211,7 +208,6 @@ void main() {
 
       final List<Program> programs = await ProgramsService.fetchUserPrograms(
         page: 1,
-        pageSize: 5,
       );
       expect(programs, isEmpty);
     });

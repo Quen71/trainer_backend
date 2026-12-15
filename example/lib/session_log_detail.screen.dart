@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:trainer_backend/models/history/exercise_log.dart';
 import 'package:trainer_backend/models/history/round_log.dart';
 import 'package:trainer_backend/models/history/session_log.dart';
@@ -66,7 +66,7 @@ class SessionLogDetailScreen extends StatelessWidget {
             _buildMeasuresCard(log.measures!),
             const SizedBox(height: 16),
           ],
-          ...sortedRounds.map((RoundLog round) => _buildRoundCard(context, round)),
+          ...sortedRounds.map((RoundLog<ExerciseLog> round) => _buildRoundCard(context, round)),
         ],
       ),
     );
@@ -130,7 +130,7 @@ class SessionLogDetailScreen extends StatelessWidget {
         ),
       );
 
-  Widget _buildRoundCard(BuildContext context, RoundLog round) {
+  Widget _buildRoundCard(BuildContext context, RoundLog<ExerciseLog> round) {
     final List<ExerciseLog> sortedExercises = round.exercises
       ..sort((ExerciseLog a, ExerciseLog b) => a.orderInRoundLog.compareTo(b.orderInRoundLog));
     return Card(
