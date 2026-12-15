@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:trainer_backend/models/history/session_log.dart';
 import 'package:trainer_backend/services/history.service.dart';
 import 'package:trainer_backend_example/session_log_detail.screen.dart';

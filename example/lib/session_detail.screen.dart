@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:trainer_backend/models/api/session_api_response.dart';
 import 'package:trainer_backend/models/training/exercise.dart';
 import 'package:trainer_backend/models/training/parameters/exercise_parameters.dart';
@@ -1127,7 +1127,6 @@ class _AddExerciseDialogState extends State<_AddExerciseDialog> {
               ),
             ],
           ),
-          objectiveParameters: null,
         );
         return const Text('Classic Exercise will be added with 1 set of 10 reps at 50kg. Edit it after creation.');
       case AmrapSession _:
@@ -1136,7 +1135,6 @@ class _AddExerciseDialogState extends State<_AddExerciseDialog> {
           name: '',
           orderInSession: 0,
           templateParameters: params,
-          objectiveParameters: null,
         );
         return Text(
           'AMRAP Exercise will be added with default parameters: ${params.repsNumber} reps at ${params.weight}kg.',
@@ -1148,7 +1146,6 @@ class _AddExerciseDialogState extends State<_AddExerciseDialog> {
           name: '',
           orderInSession: 0,
           templateParameters: params,
-          objectiveParameters: null,
         );
         return const Text('EMOM Exercise will be added with default parameters.');
       case HiitSession _:
@@ -1161,7 +1158,6 @@ class _AddExerciseDialogState extends State<_AddExerciseDialog> {
           name: '',
           orderInSession: 0,
           templateParameters: params,
-          objectiveParameters: null,
         );
         return const Text('HIIT Exercise will be added with default parameters.');
     }

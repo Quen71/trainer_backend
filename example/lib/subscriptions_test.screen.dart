@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:trainer_backend/trainer_backend.dart';
 
 /// Test screen for demonstrating subscription-related features.

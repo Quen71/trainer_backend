@@ -1,6 +1,6 @@
 import 'dart:developer';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:trainer_backend/models/api/create_session_log_response.dart';
 import 'package:trainer_backend/models/history/exercise_log.dart';
 import 'package:trainer_backend/models/history/round_log.dart';
@@ -245,7 +245,7 @@ class _SessionLoggerScreenState extends State<SessionLoggerScreen> {
               exerciseLogs.add(log);
             }
             rounds.add(
-              RoundLog.forCreation(roundNumber: i + 1, exercises: exerciseLogs),
+              RoundLog<AmrapExerciseLog>.forCreation(roundNumber: i + 1, exercises: exerciseLogs),
             );
           }
           return AmrapSessionLog.forCreation(
@@ -278,7 +278,7 @@ class _SessionLoggerScreenState extends State<SessionLoggerScreen> {
               exerciseLogs.add(log);
             }
             rounds.add(
-              RoundLog.forCreation(roundNumber: i + 1, exercises: exerciseLogs),
+              RoundLog<EmomExerciseLog>.forCreation(roundNumber: i + 1, exercises: exerciseLogs),
             );
           }
           return EmomSessionLog.forCreation(
@@ -313,7 +313,7 @@ class _SessionLoggerScreenState extends State<SessionLoggerScreen> {
               exerciseLogs.add(log);
             }
             rounds.add(
-              RoundLog.forCreation(roundNumber: i + 1, exercises: exerciseLogs),
+              RoundLog<HiitExerciseLog>.forCreation(roundNumber: i + 1, exercises: exerciseLogs),
             );
           }
           return HiitSessionLog.forCreation(

@@ -1,7 +1,7 @@
 import 'dart:developer';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:trainer_backend/models/training/enums/session_style.dart';
 import 'package:trainer_backend/models/training/enums/session_type.dart';
 import 'package:trainer_backend/models/training/exercise.dart';

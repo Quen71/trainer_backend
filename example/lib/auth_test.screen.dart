@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:trainer_backend/services/auth.service.dart';
 
 class AuthTestScreen extends StatefulWidget {
