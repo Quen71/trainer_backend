@@ -10,8 +10,8 @@ class CleanupHelper {
   /// Cleans up all data for a specific user.
   ///
   /// Deletes in order:
-  /// 1. Session logs (must precede programs to avoid FK cascade conflict)
-  /// 2. Programs (cascades to sessions and exercises)
+  /// 1. Session logs (they outlive their programs, so are deleted on their own)
+  /// 2. Programs (cascades to sessions and planned exercises)
   /// 3. Subscription limit monitoring events
   ///
   /// - [supabase]: Supabase client instance
@@ -21,13 +21,8 @@ class CleanupHelper {
     String userId,
   ) async {
     try {
-      // Delete session_logs first to prevent FK cascade conflict.
-      //
-      // The session_logs.session_id FK is configured with ON DELETE SET NULL, but
-      // the column also has a NOT NULL constraint — deleting sessions via programs
-      // cascade would therefore raise a constraint violation. We pre-delete ALL
-      // session_logs (including any orphaned rows where session_id is already null)
-      // so that the subsequent program cascade finds no rows left to update.
+      // Session logs outlive their programs (ON DELETE SET NULL): delete them
+      // all, including those whose session is already gone.
       await supabase.from('session_logs').delete().eq('user_id', userId);
 
       // Delete programs (cascades to sessions and exercises)

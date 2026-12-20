@@ -9,7 +9,7 @@ part of 'session_log.dart';
 abstract class _$ClassicSessionLogCWProxy {
   ClassicSessionLog id(int id);
 
-  ClassicSessionLog sessionId(int sessionId);
+  ClassicSessionLog sessionId(int? sessionId);
 
   ClassicSessionLog name(String name);
 
@@ -33,7 +33,7 @@ abstract class _$ClassicSessionLogCWProxy {
   /// ```
   ClassicSessionLog call({
     int id,
-    int sessionId,
+    int? sessionId,
     String name,
     String programName,
     DateTime startedAt,
@@ -54,7 +54,7 @@ class _$ClassicSessionLogCWProxyImpl implements _$ClassicSessionLogCWProxy {
   ClassicSessionLog id(int id) => call(id: id);
 
   @override
-  ClassicSessionLog sessionId(int sessionId) => call(sessionId: sessionId);
+  ClassicSessionLog sessionId(int? sessionId) => call(sessionId: sessionId);
 
   @override
   ClassicSessionLog name(String name) => call(name: name);
@@ -101,10 +101,10 @@ class _$ClassicSessionLogCWProxyImpl implements _$ClassicSessionLogCWProxy {
           ? _value.id
           // ignore: cast_nullable_to_non_nullable
           : id as int,
-      sessionId: sessionId == const $CopyWithPlaceholder() || sessionId == null
+      sessionId: sessionId == const $CopyWithPlaceholder()
           ? _value.sessionId
           // ignore: cast_nullable_to_non_nullable
-          : sessionId as int,
+          : sessionId as int?,
       name: name == const $CopyWithPlaceholder() || name == null
           ? _value.name
           // ignore: cast_nullable_to_non_nullable
@@ -145,7 +145,7 @@ extension $ClassicSessionLogCopyWith on ClassicSessionLog {
 abstract class _$AmrapSessionLogCWProxy {
   AmrapSessionLog id(int id);
 
-  AmrapSessionLog sessionId(int sessionId);
+  AmrapSessionLog sessionId(int? sessionId);
 
   AmrapSessionLog name(String name);
 
@@ -169,7 +169,7 @@ abstract class _$AmrapSessionLogCWProxy {
   /// ```
   AmrapSessionLog call({
     int id,
-    int sessionId,
+    int? sessionId,
     String name,
     String programName,
     DateTime startedAt,
@@ -190,7 +190,7 @@ class _$AmrapSessionLogCWProxyImpl implements _$AmrapSessionLogCWProxy {
   AmrapSessionLog id(int id) => call(id: id);
 
   @override
-  AmrapSessionLog sessionId(int sessionId) => call(sessionId: sessionId);
+  AmrapSessionLog sessionId(int? sessionId) => call(sessionId: sessionId);
 
   @override
   AmrapSessionLog name(String name) => call(name: name);
@@ -237,10 +237,10 @@ class _$AmrapSessionLogCWProxyImpl implements _$AmrapSessionLogCWProxy {
           ? _value.id
           // ignore: cast_nullable_to_non_nullable
           : id as int,
-      sessionId: sessionId == const $CopyWithPlaceholder() || sessionId == null
+      sessionId: sessionId == const $CopyWithPlaceholder()
           ? _value.sessionId
           // ignore: cast_nullable_to_non_nullable
-          : sessionId as int,
+          : sessionId as int?,
       name: name == const $CopyWithPlaceholder() || name == null
           ? _value.name
           // ignore: cast_nullable_to_non_nullable
@@ -280,7 +280,7 @@ extension $AmrapSessionLogCopyWith on AmrapSessionLog {
 abstract class _$EmomSessionLogCWProxy {
   EmomSessionLog id(int id);
 
-  EmomSessionLog sessionId(int sessionId);
+  EmomSessionLog sessionId(int? sessionId);
 
   EmomSessionLog name(String name);
 
@@ -304,7 +304,7 @@ abstract class _$EmomSessionLogCWProxy {
   /// ```
   EmomSessionLog call({
     int id,
-    int sessionId,
+    int? sessionId,
     String name,
     String programName,
     DateTime startedAt,
@@ -325,7 +325,7 @@ class _$EmomSessionLogCWProxyImpl implements _$EmomSessionLogCWProxy {
   EmomSessionLog id(int id) => call(id: id);
 
   @override
-  EmomSessionLog sessionId(int sessionId) => call(sessionId: sessionId);
+  EmomSessionLog sessionId(int? sessionId) => call(sessionId: sessionId);
 
   @override
   EmomSessionLog name(String name) => call(name: name);
@@ -372,10 +372,10 @@ class _$EmomSessionLogCWProxyImpl implements _$EmomSessionLogCWProxy {
           ? _value.id
           // ignore: cast_nullable_to_non_nullable
           : id as int,
-      sessionId: sessionId == const $CopyWithPlaceholder() || sessionId == null
+      sessionId: sessionId == const $CopyWithPlaceholder()
           ? _value.sessionId
           // ignore: cast_nullable_to_non_nullable
-          : sessionId as int,
+          : sessionId as int?,
       name: name == const $CopyWithPlaceholder() || name == null
           ? _value.name
           // ignore: cast_nullable_to_non_nullable
@@ -415,7 +415,7 @@ extension $EmomSessionLogCopyWith on EmomSessionLog {
 abstract class _$HiitSessionLogCWProxy {
   HiitSessionLog id(int id);
 
-  HiitSessionLog sessionId(int sessionId);
+  HiitSessionLog sessionId(int? sessionId);
 
   HiitSessionLog name(String name);
 
@@ -439,7 +439,7 @@ abstract class _$HiitSessionLogCWProxy {
   /// ```
   HiitSessionLog call({
     int id,
-    int sessionId,
+    int? sessionId,
     String name,
     String programName,
     DateTime startedAt,
@@ -460,7 +460,7 @@ class _$HiitSessionLogCWProxyImpl implements _$HiitSessionLogCWProxy {
   HiitSessionLog id(int id) => call(id: id);
 
   @override
-  HiitSessionLog sessionId(int sessionId) => call(sessionId: sessionId);
+  HiitSessionLog sessionId(int? sessionId) => call(sessionId: sessionId);
 
   @override
   HiitSessionLog name(String name) => call(name: name);
@@ -507,10 +507,10 @@ class _$HiitSessionLogCWProxyImpl implements _$HiitSessionLogCWProxy {
           ? _value.id
           // ignore: cast_nullable_to_non_nullable
           : id as int,
-      sessionId: sessionId == const $CopyWithPlaceholder() || sessionId == null
+      sessionId: sessionId == const $CopyWithPlaceholder()
           ? _value.sessionId
           // ignore: cast_nullable_to_non_nullable
-          : sessionId as int,
+          : sessionId as int?,
       name: name == const $CopyWithPlaceholder() || name == null
           ? _value.name
           // ignore: cast_nullable_to_non_nullable
@@ -554,7 +554,7 @@ extension $HiitSessionLogCopyWith on HiitSessionLog {
 ClassicSessionLog _$ClassicSessionLogFromJson(Map<String, dynamic> json) =>
     ClassicSessionLog(
       id: (json['id'] as num).toInt(),
-      sessionId: (json['session_id'] as num).toInt(),
+      sessionId: (json['session_id'] as num?)?.toInt(),
       name: json['name'] as String,
       programName: json['program_name'] as String,
       startedAt: DateTime.parse(json['started_at'] as String),
@@ -590,7 +590,7 @@ Map<String, dynamic> _$ClassicSessionLogToJson(ClassicSessionLog instance) =>
 AmrapSessionLog _$AmrapSessionLogFromJson(Map<String, dynamic> json) =>
     AmrapSessionLog(
       id: (json['id'] as num).toInt(),
-      sessionId: (json['session_id'] as num).toInt(),
+      sessionId: (json['session_id'] as num?)?.toInt(),
       name: json['name'] as String,
       programName: json['program_name'] as String,
       startedAt: DateTime.parse(json['started_at'] as String),
@@ -626,7 +626,7 @@ Map<String, dynamic> _$AmrapSessionLogToJson(AmrapSessionLog instance) =>
 EmomSessionLog _$EmomSessionLogFromJson(Map<String, dynamic> json) =>
     EmomSessionLog(
       id: (json['id'] as num).toInt(),
-      sessionId: (json['session_id'] as num).toInt(),
+      sessionId: (json['session_id'] as num?)?.toInt(),
       name: json['name'] as String,
       programName: json['program_name'] as String,
       startedAt: DateTime.parse(json['started_at'] as String),
@@ -662,7 +662,7 @@ Map<String, dynamic> _$EmomSessionLogToJson(EmomSessionLog instance) =>
 HiitSessionLog _$HiitSessionLogFromJson(Map<String, dynamic> json) =>
     HiitSessionLog(
       id: (json['id'] as num).toInt(),
-      sessionId: (json['session_id'] as num).toInt(),
+      sessionId: (json['session_id'] as num?)?.toInt(),
       name: json['name'] as String,
       programName: json['program_name'] as String,
       startedAt: DateTime.parse(json['started_at'] as String),

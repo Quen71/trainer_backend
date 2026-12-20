@@ -29,9 +29,8 @@ import '../test_setup.dart';
 void main() {
   late SupabaseClient supabase;
 
-  /// Deletes session_logs before the program to avoid the FK cascade conflict:
-  /// session_logs.session_id has ON DELETE SET NULL on the sessions FK, but the
-  /// column also has a NOT NULL constraint, so the cascade would fail if logs exist.
+  /// Deletes the athlete's session logs, then the program: the logs would
+  /// otherwise outlive the program.
   Future<void> deleteProgramWithLogs(int programId) async {
     final String? userId = supabase.auth.currentUser?.id;
     if (userId != null) {

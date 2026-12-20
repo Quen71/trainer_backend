@@ -93,7 +93,7 @@ extension $SetLogCopyWith on SetLog {
 abstract class _$ClassicExerciseLogCWProxy {
   ClassicExerciseLog id(int id);
 
-  ClassicExerciseLog sessionExerciseId(int sessionExerciseId);
+  ClassicExerciseLog sessionExerciseId(int? sessionExerciseId);
 
   ClassicExerciseLog exerciseName(String exerciseName);
 
@@ -111,7 +111,7 @@ abstract class _$ClassicExerciseLogCWProxy {
   /// ```
   ClassicExerciseLog call({
     int id,
-    int sessionExerciseId,
+    int? sessionExerciseId,
     String exerciseName,
     int orderInRoundLog,
     List<SetLog> sets,
@@ -129,7 +129,7 @@ class _$ClassicExerciseLogCWProxyImpl implements _$ClassicExerciseLogCWProxy {
   ClassicExerciseLog id(int id) => call(id: id);
 
   @override
-  ClassicExerciseLog sessionExerciseId(int sessionExerciseId) =>
+  ClassicExerciseLog sessionExerciseId(int? sessionExerciseId) =>
       call(sessionExerciseId: sessionExerciseId);
 
   @override
@@ -164,12 +164,10 @@ class _$ClassicExerciseLogCWProxyImpl implements _$ClassicExerciseLogCWProxy {
           ? _value.id
           // ignore: cast_nullable_to_non_nullable
           : id as int,
-      sessionExerciseId:
-          sessionExerciseId == const $CopyWithPlaceholder() ||
-              sessionExerciseId == null
+      sessionExerciseId: sessionExerciseId == const $CopyWithPlaceholder()
           ? _value.sessionExerciseId
           // ignore: cast_nullable_to_non_nullable
-          : sessionExerciseId as int,
+          : sessionExerciseId as int?,
       exerciseName:
           exerciseName == const $CopyWithPlaceholder() || exerciseName == null
           ? _value.exerciseName
@@ -200,7 +198,7 @@ extension $ClassicExerciseLogCopyWith on ClassicExerciseLog {
 abstract class _$AmrapExerciseLogCWProxy {
   AmrapExerciseLog id(int id);
 
-  AmrapExerciseLog sessionExerciseId(int sessionExerciseId);
+  AmrapExerciseLog sessionExerciseId(int? sessionExerciseId);
 
   AmrapExerciseLog exerciseName(String exerciseName);
 
@@ -222,7 +220,7 @@ abstract class _$AmrapExerciseLogCWProxy {
   /// ```
   AmrapExerciseLog call({
     int id,
-    int sessionExerciseId,
+    int? sessionExerciseId,
     String exerciseName,
     int orderInRoundLog,
     int repsNumber,
@@ -242,7 +240,7 @@ class _$AmrapExerciseLogCWProxyImpl implements _$AmrapExerciseLogCWProxy {
   AmrapExerciseLog id(int id) => call(id: id);
 
   @override
-  AmrapExerciseLog sessionExerciseId(int sessionExerciseId) =>
+  AmrapExerciseLog sessionExerciseId(int? sessionExerciseId) =>
       call(sessionExerciseId: sessionExerciseId);
 
   @override
@@ -285,12 +283,10 @@ class _$AmrapExerciseLogCWProxyImpl implements _$AmrapExerciseLogCWProxy {
           ? _value.id
           // ignore: cast_nullable_to_non_nullable
           : id as int,
-      sessionExerciseId:
-          sessionExerciseId == const $CopyWithPlaceholder() ||
-              sessionExerciseId == null
+      sessionExerciseId: sessionExerciseId == const $CopyWithPlaceholder()
           ? _value.sessionExerciseId
           // ignore: cast_nullable_to_non_nullable
-          : sessionExerciseId as int,
+          : sessionExerciseId as int?,
       exerciseName:
           exerciseName == const $CopyWithPlaceholder() || exerciseName == null
           ? _value.exerciseName
@@ -329,7 +325,7 @@ extension $AmrapExerciseLogCopyWith on AmrapExerciseLog {
 abstract class _$EmomExerciseLogCWProxy {
   EmomExerciseLog id(int id);
 
-  EmomExerciseLog sessionExerciseId(int sessionExerciseId);
+  EmomExerciseLog sessionExerciseId(int? sessionExerciseId);
 
   EmomExerciseLog exerciseName(String exerciseName);
 
@@ -353,7 +349,7 @@ abstract class _$EmomExerciseLogCWProxy {
   /// ```
   EmomExerciseLog call({
     int id,
-    int sessionExerciseId,
+    int? sessionExerciseId,
     String exerciseName,
     int orderInRoundLog,
     Duration duration,
@@ -374,7 +370,7 @@ class _$EmomExerciseLogCWProxyImpl implements _$EmomExerciseLogCWProxy {
   EmomExerciseLog id(int id) => call(id: id);
 
   @override
-  EmomExerciseLog sessionExerciseId(int sessionExerciseId) =>
+  EmomExerciseLog sessionExerciseId(int? sessionExerciseId) =>
       call(sessionExerciseId: sessionExerciseId);
 
   @override
@@ -421,12 +417,10 @@ class _$EmomExerciseLogCWProxyImpl implements _$EmomExerciseLogCWProxy {
           ? _value.id
           // ignore: cast_nullable_to_non_nullable
           : id as int,
-      sessionExerciseId:
-          sessionExerciseId == const $CopyWithPlaceholder() ||
-              sessionExerciseId == null
+      sessionExerciseId: sessionExerciseId == const $CopyWithPlaceholder()
           ? _value.sessionExerciseId
           // ignore: cast_nullable_to_non_nullable
-          : sessionExerciseId as int,
+          : sessionExerciseId as int?,
       exerciseName:
           exerciseName == const $CopyWithPlaceholder() || exerciseName == null
           ? _value.exerciseName
@@ -469,7 +463,7 @@ extension $EmomExerciseLogCopyWith on EmomExerciseLog {
 abstract class _$HiitExerciseLogCWProxy {
   HiitExerciseLog id(int id);
 
-  HiitExerciseLog sessionExerciseId(int sessionExerciseId);
+  HiitExerciseLog sessionExerciseId(int? sessionExerciseId);
 
   HiitExerciseLog exerciseName(String exerciseName);
 
@@ -493,7 +487,7 @@ abstract class _$HiitExerciseLogCWProxy {
   /// ```
   HiitExerciseLog call({
     int id,
-    int sessionExerciseId,
+    int? sessionExerciseId,
     String exerciseName,
     int orderInRoundLog,
     Duration effortDuration,
@@ -514,7 +508,7 @@ class _$HiitExerciseLogCWProxyImpl implements _$HiitExerciseLogCWProxy {
   HiitExerciseLog id(int id) => call(id: id);
 
   @override
-  HiitExerciseLog sessionExerciseId(int sessionExerciseId) =>
+  HiitExerciseLog sessionExerciseId(int? sessionExerciseId) =>
       call(sessionExerciseId: sessionExerciseId);
 
   @override
@@ -563,12 +557,10 @@ class _$HiitExerciseLogCWProxyImpl implements _$HiitExerciseLogCWProxy {
           ? _value.id
           // ignore: cast_nullable_to_non_nullable
           : id as int,
-      sessionExerciseId:
-          sessionExerciseId == const $CopyWithPlaceholder() ||
-              sessionExerciseId == null
+      sessionExerciseId: sessionExerciseId == const $CopyWithPlaceholder()
           ? _value.sessionExerciseId
           // ignore: cast_nullable_to_non_nullable
-          : sessionExerciseId as int,
+          : sessionExerciseId as int?,
       exerciseName:
           exerciseName == const $CopyWithPlaceholder() || exerciseName == null
           ? _value.exerciseName
@@ -633,7 +625,7 @@ Map<String, dynamic> _$SetLogToJson(SetLog instance) => <String, dynamic>{
 ClassicExerciseLog _$ClassicExerciseLogFromJson(Map<String, dynamic> json) =>
     ClassicExerciseLog(
       id: (json['id'] as num).toInt(),
-      sessionExerciseId: (json['session_exercise_id'] as num).toInt(),
+      sessionExerciseId: (json['session_exercise_id'] as num?)?.toInt(),
       exerciseName: json['exercise_name'] as String,
       orderInRoundLog: (json['order_in_round_log'] as num).toInt(),
       sets: (json['sets'] as List<dynamic>)
@@ -653,7 +645,7 @@ Map<String, dynamic> _$ClassicExerciseLogToJson(ClassicExerciseLog instance) =>
 AmrapExerciseLog _$AmrapExerciseLogFromJson(Map<String, dynamic> json) =>
     AmrapExerciseLog(
       id: (json['id'] as num).toInt(),
-      sessionExerciseId: (json['session_exercise_id'] as num).toInt(),
+      sessionExerciseId: (json['session_exercise_id'] as num?)?.toInt(),
       exerciseName: json['exercise_name'] as String,
       orderInRoundLog: (json['order_in_round_log'] as num).toInt(),
       repsNumber: (json['reps_number'] as num).toInt(),
@@ -675,7 +667,7 @@ Map<String, dynamic> _$AmrapExerciseLogToJson(AmrapExerciseLog instance) =>
 EmomExerciseLog _$EmomExerciseLogFromJson(Map<String, dynamic> json) =>
     EmomExerciseLog(
       id: (json['id'] as num).toInt(),
-      sessionExerciseId: (json['session_exercise_id'] as num).toInt(),
+      sessionExerciseId: (json['session_exercise_id'] as num?)?.toInt(),
       exerciseName: json['exercise_name'] as String,
       orderInRoundLog: (json['order_in_round_log'] as num).toInt(),
       duration: const DurationConverter().fromJson(
@@ -701,7 +693,7 @@ Map<String, dynamic> _$EmomExerciseLogToJson(EmomExerciseLog instance) =>
 HiitExerciseLog _$HiitExerciseLogFromJson(Map<String, dynamic> json) =>
     HiitExerciseLog(
       id: (json['id'] as num).toInt(),
-      sessionExerciseId: (json['session_exercise_id'] as num).toInt(),
+      sessionExerciseId: (json['session_exercise_id'] as num?)?.toInt(),
       exerciseName: json['exercise_name'] as String,
       orderInRoundLog: (json['order_in_round_log'] as num).toInt(),
       effortDuration: const DurationConverter().fromJson(
