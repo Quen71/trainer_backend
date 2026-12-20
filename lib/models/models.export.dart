@@ -5,6 +5,7 @@ export 'auth/profile.dart';
 export 'auth/session_measures_consent.dart';
 export 'auth/state/app_auth_state.dart';
 export 'history/exercise_log.dart';
+export 'history/planned_session_snapshot.dart';
 export 'history/round_log.dart';
 export 'history/session_log.dart';
 export 'history/session_measures.dart';
