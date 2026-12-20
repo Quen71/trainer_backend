@@ -54,11 +54,13 @@ test/
 ├── integration/
 │   ├── test_setup.dart          # Supabase init + sign-in / cleanup
 │   ├── programs/
-│   │   └── programs_service_test.dart    # ProgramsService
+│   │   ├── programs_service_test.dart    # ProgramsService
+│   │   └── exercise_names_test.dart      # One exercise per normalized name
 │   ├── sessions/
 │   │   └── sessions_service_test.dart    # SessionsService
 │   ├── history/
 │   │   ├── history_service_test.dart     # HistoryService
+│   │   ├── history_kept_after_deletion_test.dart  # Notes kept after deletions and renames
 │   │   └── session_measures_test.dart    # setSessionLogMeasures + measures in history
 │   ├── profile/
 │   │   └── profile_service_test.dart     # ProfileService (measures consent)
@@ -75,8 +77,10 @@ test/
 | Test file | Service(s) | Main methods / theme |
 |-----------|------------|----------------------|
 | `integration/programs/programs_service_test.dart` | `ProgramsService` | `createFullProgram`, `fetchUserPrograms`, `updateFullProgram`, `addSessionToProgram`, `deleteSession`, `deleteProgram`, favorites — Classic, AMRAP, EMOM, HIIT session types |
+| `integration/programs/exercise_names_test.dart` | `ProgramsService`, `SessionsService` | One exercise per name whatever the case or spaces, accents count; the last spelling typed shows in every session |
 | `integration/sessions/sessions_service_test.dart` | `SessionsService` (+ creation via `ProgramsService`) | `updateFullSession` for all four session types |
 | `integration/history/history_service_test.dart` | `HistoryService` | `createSessionLog`, `fetchUserSessionsLogs` for all four log types |
+| `integration/history/history_kept_after_deletion_test.dart` | `ProgramsService`, `SessionsService`, `HistoryService`, `AuthService` | Deleting a program, a session or a practised exercise keeps the notes with their names, format and performances; renames leave old notes alone; deleting an account with history succeeds (throwaway account from `create_test_user`) |
 | `integration/history/session_measures_test.dart` | `HistoryService`, `AuthService` | `setSessionLogMeasures` (with / without consent, another athlete's log, partial measures, frozen once written), measures in `fetchUserSessionsLogs` and the profile's logs. Premium account, Free as the other athlete |
 | `integration/profile/profile_service_test.dart` | `ProfileService` | Measures consent granted / refused with date and policy version; every answer in the consent journal; withdrawal erases the account's measures and not another athlete's. Basic account, Free as the other athlete |
 | `integration/subscriptions/subscriptions_service_test.dart` | `SubscriptionsService` | `getUserSubscriptionSummary` (Free, Basic, Premium) |
