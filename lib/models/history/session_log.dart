@@ -52,13 +52,16 @@ sealed class SessionLog {
   /// The unique identifier for the session log.
   final int id;
 
-  /// The ID of the original [Session] this log corresponds to.
-  final int sessionId;
+  /// The ID of the planned [Session] this log was recorded from.
+  ///
+  /// `null` once that session, or its program, is deleted: the log outlives
+  /// it.
+  final int? sessionId;
 
-  /// The name of the session, fetched from the database.
+  /// The name of the session on the day it was recorded.
   final String name;
 
-  /// The name of the program this session belongs to.
+  /// The name of the program on the day the session was recorded.
   final String programName;
 
   /// The timestamp when the session started.

@@ -77,10 +77,13 @@ sealed class ExerciseLog {
   /// The unique identifier for this specific exercise log entry.
   final int id;
 
-  /// The ID of the parent [SessionExercise] this log is associated with.
-  final int sessionExerciseId;
+  /// The ID of the planned exercise this log was recorded from.
+  ///
+  /// `null` once that planned exercise, its session or its program is
+  /// deleted: the log outlives it.
+  final int? sessionExerciseId;
 
-  /// The name of the exercise, fetched from the database.
+  /// The name of the exercise on the day it was recorded.
   final String exerciseName;
 
   /// The order of this exercise within the round.
@@ -107,8 +110,8 @@ class ClassicExerciseLog extends ExerciseLog {
 
   /// A factory for creating a [ClassicExerciseLog] for insertion into the db.
   ///
-  /// The [id] is initialized to 0. The [exerciseName] is empty as it's
-  /// added by the backend during fetch operations.
+  /// The [id] is initialized to 0. The [exerciseName] is empty: the backend
+  /// records the planned exercise's current name.
   factory ClassicExerciseLog.forCreation({
     required int sessionExerciseId,
     required int orderInRoundLog,
@@ -116,7 +119,7 @@ class ClassicExerciseLog extends ExerciseLog {
   }) => ClassicExerciseLog(
     id: 0,
     sessionExerciseId: sessionExerciseId,
-    exerciseName: '', // Name is added during fetch, not creation
+    exerciseName: '',
     orderInRoundLog: orderInRoundLog,
     sets: sets,
   );
@@ -149,8 +152,8 @@ class AmrapExerciseLog extends ExerciseLog {
 
   /// A factory for creating an [AmrapExerciseLog] for insertion into the db.
   ///
-  /// The [id] is initialized to 0. The [exerciseName] is empty as it's
-  /// added by the backend during fetch operations.
+  /// The [id] is initialized to 0. The [exerciseName] is empty: the backend
+  /// records the planned exercise's current name.
   factory AmrapExerciseLog.forCreation({
     required int sessionExerciseId,
     required int orderInRoundLog,
@@ -159,7 +162,7 @@ class AmrapExerciseLog extends ExerciseLog {
   }) => AmrapExerciseLog(
     id: 0,
     sessionExerciseId: sessionExerciseId,
-    exerciseName: '', // Name is added during fetch, not creation
+    exerciseName: '',
     orderInRoundLog: orderInRoundLog,
     repsNumber: repsNumber,
     weight: weight,
@@ -203,8 +206,8 @@ class EmomExerciseLog extends ExerciseLog {
 
   /// A factory for creating an [EmomExerciseLog] for insertion into the db.
   ///
-  /// The [id] is initialized to 0. The [exerciseName] is empty as it's
-  /// added by the backend during fetch operations.
+  /// The [id] is initialized to 0. The [exerciseName] is empty: the backend
+  /// records the planned exercise's current name.
   factory EmomExerciseLog.forCreation({
     required int sessionExerciseId,
     required int orderInRoundLog,
@@ -214,7 +217,7 @@ class EmomExerciseLog extends ExerciseLog {
   }) => EmomExerciseLog(
     id: 0,
     sessionExerciseId: sessionExerciseId,
-    exerciseName: '', // Name is added during fetch, not creation
+    exerciseName: '',
     orderInRoundLog: orderInRoundLog,
     duration: duration,
     repsNumber: repsNumber,
@@ -263,8 +266,8 @@ class HiitExerciseLog extends ExerciseLog {
 
   /// A factory for creating a [HiitExerciseLog] for insertion into the db.
   ///
-  /// The [id] is initialized to 0. The [exerciseName] is empty as it's
-  /// added by the backend during fetch operations.
+  /// The [id] is initialized to 0. The [exerciseName] is empty: the backend
+  /// records the planned exercise's current name.
   factory HiitExerciseLog.forCreation({
     required int sessionExerciseId,
     required int orderInRoundLog,
@@ -274,7 +277,7 @@ class HiitExerciseLog extends ExerciseLog {
   }) => HiitExerciseLog(
     id: 0,
     sessionExerciseId: sessionExerciseId,
-    exerciseName: '', // Name is added during fetch, not creation
+    exerciseName: '',
     orderInRoundLog: orderInRoundLog,
     effortDuration: effortDuration,
     restDuration: restDuration,
