@@ -1,3 +1,4 @@
+import 'package:trainer_backend/clients/trainer.api.dart';
 import 'package:trainer_backend/models/api/create_session_log_response.dart';
 import 'package:trainer_backend/trainer_backend.dart';
 
@@ -27,6 +28,58 @@ class SessionLogHelper {
           ),
         );
     return response.sessionLog;
+  }
+
+  /// Creates a program holding [session] alone for the signed-in athlete.
+  ///
+  /// Returns the program as stored. Cleanup is left to the caller.
+  static Future<Program> createProgramWith(
+    Session session, {
+    String programName = 'Program for Session Logs',
+  }) => ProgramsService.createFullProgram(
+    Program.forCreation(name: programName, sessions: <Session>[session]),
+  );
+
+  /// Creates a program holding [session] alone for the signed-in athlete, and
+  /// returns the session as stored, with its IDs.
+  ///
+  /// Cleanup is left to the caller.
+  static Future<T> storedSession<T extends Session>(
+    Session session, {
+    String programName = 'Program for Session Logs',
+  }) async =>
+      (await createProgramWith(
+            session,
+            programName: programName,
+          )).sessions.single
+          as T;
+
+  /// Creates a program holding one AMRAP session named `AMRAP Session` for
+  /// the signed-in athlete, and returns the session as stored.
+  ///
+  /// Cleanup is left to the caller.
+  static Future<AmrapSession> storedAmrapSession() =>
+      storedSession<AmrapSession>(
+        TestPrograms.createAmrapSession(
+          name: 'AMRAP Session',
+          orderInProgram: 0,
+        ),
+      );
+
+  /// Records [sessionLogData] through the `create_session_log` RPC exactly as
+  /// given, without going through the [SessionLog] model, and reads the
+  /// response.
+  ///
+  /// For what the app's models cannot send: a key left out, or a value
+  /// written by another version of the app.
+  static Future<CreateSessionLogResponse> recordAsSent(
+    Map<String, dynamic> sessionLogData,
+  ) async {
+    final dynamic data = await TrainerAPI.client.rpc<dynamic>(
+      'create_session_log',
+      params: <String, dynamic>{'session_log_data': sessionLogData},
+    );
+    return CreateSessionLogResponse.fromJson(data as Map<String, dynamic>);
   }
 
   /// Returns the signed-in athlete's log [sessionLogId] as the Notes list
