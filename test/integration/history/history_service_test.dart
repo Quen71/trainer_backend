@@ -1,8 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide Session;
 import 'package:trainer_backend/models/api/create_session_log_response.dart';
+import 'package:trainer_backend/models/history/exercise_log.dart';
+import 'package:trainer_backend/models/history/round_log.dart';
 import 'package:trainer_backend/models/history/session_log.dart';
 import 'package:trainer_backend/models/training/exercise.dart';
+import 'package:trainer_backend/models/training/parameters/exercise_parameters.dart';
 import 'package:trainer_backend/models/training/program.dart';
 import 'package:trainer_backend/models/training/session.dart';
 import 'package:trainer_backend/services/history.service.dart';
@@ -11,6 +14,7 @@ import 'package:trainer_backend/services/programs.service.dart';
 import '../../fixtures/test_accounts.dart';
 import '../../fixtures/test_programs.dart';
 import '../../fixtures/test_session_logs.dart';
+import '../../helpers/session_log_helper.dart';
 import '../test_setup.dart';
 
 /// Integration tests for [HistoryService].
@@ -374,5 +378,280 @@ void main() {
           .toList();
       expect(ours.length, equals(4));
     });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Skipped elements
+  // ---------------------------------------------------------------------------
+
+  group('skipped elements', () {
+    final DateTime startedAt = DateTime.now().subtract(
+      const Duration(hours: 1),
+    );
+    final DateTime endedAt = DateTime.now();
+
+    /// A performed set, then a set skipped with the athlete's last target.
+    List<SetLog> performedThenSkipped() => const <SetLog>[
+      SetLog(
+        number: 1,
+        weight: 50,
+        reps: 10,
+        restDuration: Duration(minutes: 1),
+      ),
+      SetLog(
+        number: 2,
+        weight: 55,
+        reps: 8,
+        restDuration: Duration(seconds: 90),
+        isSkipped: true,
+      ),
+    ];
+
+    /// Creates a program holding [session] alone, and returns it as stored.
+    Future<T> storedSession<T extends Session>(Session session) async {
+      final Program program = await SessionLogHelper.createProgramWith(
+        session,
+        programName: 'Program for Skipped',
+      );
+      addTearDown(() async => deleteProgramWithLogs(program.id));
+      return program.sessions.single as T;
+    }
+
+    /// The planned exercise [plannedId] among the next session's [exercises].
+    T nextExercise<T extends Exercise>(
+      List<Exercise> exercises,
+      int plannedId,
+    ) => exercises.firstWhere((Exercise e) => e.id == plannedId) as T;
+
+    Future<(ClassicSession, CreateSessionLogResponse)> recordClassic() async {
+      final Program program = await ProgramsService.createFullProgram(
+        TestPrograms.createSimpleProgram(name: 'Program for Skipped Set'),
+      );
+      addTearDown(() async => deleteProgramWithLogs(program.id));
+      final ClassicSession session = program.sessions.first as ClassicSession;
+
+      final CreateSessionLogResponse response =
+          await HistoryService.createSessionLog(
+            ClassicSessionLog.forCreation(
+              sessionId: session.id,
+              name: 'Skipped Set Log',
+              startedAt: startedAt,
+              endedAt: endedAt,
+              rounds: <RoundLog<ClassicExerciseLog>>[
+                RoundLog<ClassicExerciseLog>.forCreation(
+                  roundNumber: 1,
+                  exercises: <ClassicExerciseLog>[
+                    ClassicExerciseLog.forCreation(
+                      sessionExerciseId: session.exercises.first.id,
+                      orderInRoundLog: 0,
+                      sets: performedThenSkipped(),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+      return (session, response);
+    }
+
+    void expectPerformedThenSkipped(SessionLog log) {
+      final List<SetLog> sets =
+          ((log as ClassicSessionLog).rounds.single.exercises.single).sets;
+      expect(
+        sets.map((SetLog s) => (s.number, s.reps, s.weight, s.isSkipped)),
+        <(int, int, double, bool)>[(1, 10, 50, false), (2, 8, 55, true)],
+      );
+    }
+
+    test('a skipped set is kept with its target, and the note and the list of notes read it back', () async {
+      final (ClassicSession session, CreateSessionLogResponse response) =
+          await recordClassic();
+
+      expectPerformedThenSkipped(response.sessionLog);
+
+      final List<SessionLog> logs = await HistoryService.fetchUserSessionsLogs(
+        page: 0,
+      );
+      expectPerformedThenSkipped(
+        logs.singleWhere((SessionLog l) => l.sessionId == session.id),
+      );
+    });
+
+    test('the next session takes over the target of a skipped set', () async {
+      final (ClassicSession session, CreateSessionLogResponse response) =
+          await recordClassic();
+
+      final ClassicExercise next = nextExercise<ClassicExercise>(
+        (response.updatedSessionPreview as ClassicSession).exercises,
+        session.exercises.first.id,
+      );
+      expect(
+        next.objectiveParameters!.sets.map(
+          (ClassicExerciseSet s) => (s.orderInExercise, s.repsNumber, s.weight),
+        ),
+        <(int, int, double)>[(1, 10, 50), (2, 8, 55)],
+      );
+    });
+
+    test(
+      'the next session takes over the target of a skipped AMRAP exercise',
+      () async {
+        final AmrapSession session = await storedSession<AmrapSession>(
+          TestPrograms.createAmrapSession(name: 'AMRAP', orderInProgram: 0),
+        );
+        final int plannedId = session.exercises.first.id;
+
+        final CreateSessionLogResponse response =
+            await HistoryService.createSessionLog(
+              AmrapSessionLog.forCreation(
+                sessionId: session.id,
+                name: 'Skipped AMRAP Log',
+                startedAt: startedAt,
+                endedAt: endedAt,
+                rounds: <RoundLog<AmrapExerciseLog>>[
+                  RoundLog<AmrapExerciseLog>.forCreation(
+                    roundNumber: 1,
+                    exercises: <AmrapExerciseLog>[
+                      AmrapExerciseLog(
+                        id: 0,
+                        sessionExerciseId: plannedId,
+                        exerciseName: '',
+                        orderInRoundLog: 0,
+                        repsNumber: 12,
+                        weight: 22.5,
+                        isSkipped: true,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+
+        final AmrapExerciseLog kept = (response.sessionLog as AmrapSessionLog)
+            .rounds
+            .single
+            .exercises
+            .single;
+        expect(
+          (kept.repsNumber, kept.weight, kept.isSkipped),
+          (12, 22.5, true),
+        );
+        final AmrapExerciseParameters next = nextExercise<AmrapExercise>(
+          (response.updatedSessionPreview as AmrapSession).exercises,
+          plannedId,
+        ).objectiveParameters!;
+        expect((next.repsNumber, next.weight), (12, 22.5));
+      },
+    );
+
+    test(
+      'the next session takes over the target of a skipped EMOM exercise',
+      () async {
+        final EmomSession session = await storedSession<EmomSession>(
+          TestPrograms.createEmomSession(name: 'EMOM', orderInProgram: 0),
+        );
+        final int plannedId = session.exercises.first.id;
+
+        final CreateSessionLogResponse response =
+            await HistoryService.createSessionLog(
+              EmomSessionLog.forCreation(
+                sessionId: session.id,
+                name: 'Skipped EMOM Log',
+                startedAt: startedAt,
+                endedAt: endedAt,
+                rounds: <RoundLog<EmomExerciseLog>>[
+                  RoundLog<EmomExerciseLog>.forCreation(
+                    roundNumber: 1,
+                    exercises: <EmomExerciseLog>[
+                      EmomExerciseLog(
+                        id: 0,
+                        sessionExerciseId: plannedId,
+                        exerciseName: '',
+                        orderInRoundLog: 0,
+                        duration: const Duration(seconds: 45),
+                        repsNumber: 9,
+                        weight: 17.5,
+                        isSkipped: true,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+
+        final EmomExerciseLog kept = (response.sessionLog as EmomSessionLog)
+            .rounds
+            .single
+            .exercises
+            .single;
+        expect(
+          (kept.duration, kept.repsNumber, kept.weight, kept.isSkipped),
+          (const Duration(seconds: 45), 9, 17.5, true),
+        );
+        final EmomExerciseParameters next = nextExercise<EmomExercise>(
+          (response.updatedSessionPreview as EmomSession).exercises,
+          plannedId,
+        ).objectiveParameters!;
+        expect(
+          (next.duration, next.repsNumber, next.weight),
+          (const Duration(seconds: 45), 9, 17.5),
+        );
+      },
+    );
+
+    test(
+      'the next session takes over the target of a skipped HIIT effort',
+      () async {
+        final HiitSession session = await storedSession<HiitSession>(
+          TestPrograms.createHiitSession(name: 'HIIT', orderInProgram: 0),
+        );
+        final int plannedId = session.exercises.first.id;
+
+        final CreateSessionLogResponse response =
+            await HistoryService.createSessionLog(
+              HiitSessionLog.forCreation(
+                sessionId: session.id,
+                name: 'Skipped HIIT Log',
+                startedAt: startedAt,
+                endedAt: endedAt,
+                rounds: <RoundLog<HiitExerciseLog>>[
+                  RoundLog<HiitExerciseLog>.forCreation(
+                    roundNumber: 1,
+                    exercises: <HiitExerciseLog>[
+                      HiitExerciseLog(
+                        id: 0,
+                        sessionExerciseId: plannedId,
+                        exerciseName: '',
+                        orderInRoundLog: 0,
+                        effortDuration: const Duration(seconds: 35),
+                        restDuration: const Duration(seconds: 25),
+                        weight: 8,
+                        isSkipped: true,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+
+        final HiitExerciseLog kept = (response.sessionLog as HiitSessionLog)
+            .rounds
+            .single
+            .exercises
+            .single;
+        expect(
+          (kept.effortDuration, kept.restDuration, kept.weight, kept.isSkipped),
+          (const Duration(seconds: 35), const Duration(seconds: 25), 8.0, true),
+        );
+        final HiitExerciseParameters next = nextExercise<HiitExercise>(
+          (response.updatedSessionPreview as HiitSession).exercises,
+          plannedId,
+        ).objectiveParameters!;
+        expect(
+          (next.effortDuration, next.restDuration, next.weight),
+          (const Duration(seconds: 35), const Duration(seconds: 25), 8.0),
+        );
+      },
+    );
   });
 }

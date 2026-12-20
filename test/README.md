@@ -19,6 +19,11 @@ These cover pure Dart behaviour: exception mapping, validators, and similar code
 test/unit/
 ├── exceptions/
 │   └── trainer_backend_exception_test.dart   # TrainerBackend*Exception mapping
+├── models/
+│   └── history/
+│       ├── exercise_log_test.dart             # isSkipped on sets and exercises
+│       ├── round_log_test.dart                # isCompleted on rounds
+│       └── planned_session_snapshot_test.dart # Planned session snapshot sent and read back, ignored when unreadable
 └── services/
     └── auth_response_validator_test.dart     # validateSignUpResponse
 ```
@@ -50,7 +55,7 @@ test/
 │   └── README.md                # Fixtures documentation
 ├── helpers/
 │   ├── cleanup_helper.dart      # Test data cleanup
-│   └── session_log_helper.dart  # Program + recorded session for the signed-in athlete
+│   └── session_log_helper.dart  # Stored sessions, recorded sessions, raw create_session_log, Notes list lookup
 ├── integration/
 │   ├── test_setup.dart          # Supabase init + sign-in / cleanup
 │   ├── programs/
@@ -61,6 +66,8 @@ test/
 │   ├── history/
 │   │   ├── history_service_test.dart     # HistoryService
 │   │   ├── history_kept_after_deletion_test.dart  # Notes kept after deletions and renames
+│   │   ├── planned_session_snapshot_test.dart     # Planned session snapshot kept as sent
+│   │   ├── round_completion_test.dart   # is_completed on round logs
 │   │   └── session_measures_test.dart    # setSessionLogMeasures + measures in history
 │   ├── profile/
 │   │   └── profile_service_test.dart     # ProfileService (measures consent)
@@ -79,7 +86,9 @@ test/
 | `integration/programs/programs_service_test.dart` | `ProgramsService` | `createFullProgram`, `fetchUserPrograms`, `updateFullProgram`, `addSessionToProgram`, `deleteSession`, `deleteProgram`, favorites — Classic, AMRAP, EMOM, HIIT session types |
 | `integration/programs/exercise_names_test.dart` | `ProgramsService`, `SessionsService` | One exercise per name whatever the case or spaces, accents count; the last spelling typed shows in every session |
 | `integration/sessions/sessions_service_test.dart` | `SessionsService` (+ creation via `ProgramsService`) | `updateFullSession` for all four session types |
-| `integration/history/history_service_test.dart` | `HistoryService` | `createSessionLog`, `fetchUserSessionsLogs` for all four log types |
+| `integration/history/history_service_test.dart` | `HistoryService` | `createSessionLog`, `fetchUserSessionsLogs` for all four log types; "skipped elements" group: skipped sets and exercises kept with the athlete's last target, and what the next session's objectives start from |
+| `integration/history/round_completion_test.dart` | `HistoryService` | `is_completed` on each round log: an unfinished last round kept and read back in the detail and the list; a round sent without it reads as completed (raw `create_session_log`) |
+| `integration/history/planned_session_snapshot_test.dart` | `HistoryService` | Planned session snapshot kept as sent (AMRAP duration, EMOM and HIIT round number), read back in the response and the list; a session without one, with an unknown version or with unreadable content (raw `create_session_log`) records and reads normally |
 | `integration/history/history_kept_after_deletion_test.dart` | `ProgramsService`, `SessionsService`, `HistoryService`, `AuthService` | Deleting a program, a session or a practised exercise keeps the notes with their names, format and performances; renames leave old notes alone; deleting an account with history succeeds (throwaway account from `create_test_user`) |
 | `integration/history/session_measures_test.dart` | `HistoryService`, `AuthService` | `setSessionLogMeasures` (with / without consent, another athlete's log, partial measures, frozen once written), measures in `fetchUserSessionsLogs` and the profile's logs. Premium account, Free as the other athlete |
 | `integration/profile/profile_service_test.dart` | `ProfileService` | Measures consent granted / refused with date and policy version; every answer in the consent journal; withdrawal erases the account's measures and not another athlete's. Basic account, Free as the other athlete |

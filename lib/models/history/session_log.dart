@@ -1,9 +1,11 @@
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:trainer_backend/models/history/exercise_log.dart';
+import 'package:trainer_backend/models/history/planned_session_snapshot.dart';
 import 'package:trainer_backend/models/history/round_log.dart';
 import 'package:trainer_backend/models/history/session_measures.dart';
 import 'package:trainer_backend/models/training/enums/session_type.dart';
+import 'package:trainer_backend/models/training/parameters/exercise_parameters.dart';
 
 part 'session_log.g.dart';
 
@@ -75,6 +77,13 @@ sealed class SessionLog {
   /// `null` when the session has no measure.
   final SessionMeasures? measures;
 
+  /// The planned session as it stood when the athlete started it, sent by the
+  /// app with the recorded session.
+  ///
+  /// `null` when the session was recorded without one, or when its snapshot
+  /// is of a version this package cannot read.
+  PlannedSessionSnapshot<Object>? get plannedSessionSnapshot;
+
   /// Converts this [SessionLog] to a JSON object.
   ///
   /// This method must be implemented by all subclasses.
@@ -95,6 +104,7 @@ class ClassicSessionLog extends SessionLog {
     required super.endedAt,
     required this.rounds,
     super.measures,
+    this.plannedSessionSnapshot,
   });
 
   /// A factory for creating a [ClassicSessionLog] for insertion into the db.
@@ -106,6 +116,7 @@ class ClassicSessionLog extends SessionLog {
     required DateTime startedAt,
     required DateTime endedAt,
     required List<RoundLog<ClassicExerciseLog>> rounds,
+    PlannedSessionSnapshot<ClassicExerciseParameters>? plannedSessionSnapshot,
   }) => ClassicSessionLog(
     id: 0,
     sessionId: sessionId,
@@ -114,6 +125,7 @@ class ClassicSessionLog extends SessionLog {
     startedAt: startedAt,
     endedAt: endedAt,
     rounds: rounds,
+    plannedSessionSnapshot: plannedSessionSnapshot,
   );
 
   /// Creates a [ClassicSessionLog] from a JSON object.
@@ -125,6 +137,11 @@ class ClassicSessionLog extends SessionLog {
   /// Although classic sessions are typically set-based, they are modeled
   /// here as a single round for consistency.
   final List<RoundLog<ClassicExerciseLog>> rounds;
+
+  @override
+  @JsonKey(fromJson: _classicSnapshotFromJson)
+  final PlannedSessionSnapshot<ClassicExerciseParameters>?
+  plannedSessionSnapshot;
 
   @override
   Map<String, dynamic> toJson() => _$ClassicSessionLogToJson(this);
@@ -144,6 +161,7 @@ class AmrapSessionLog extends SessionLog {
     required super.endedAt,
     required this.rounds,
     super.measures,
+    this.plannedSessionSnapshot,
   });
 
   /// A factory for creating an [AmrapSessionLog] for insertion into the db.
@@ -155,6 +173,7 @@ class AmrapSessionLog extends SessionLog {
     required DateTime startedAt,
     required DateTime endedAt,
     required List<RoundLog<AmrapExerciseLog>> rounds,
+    PlannedSessionSnapshot<AmrapExerciseParameters>? plannedSessionSnapshot,
   }) => AmrapSessionLog(
     id: 0,
     sessionId: sessionId,
@@ -163,6 +182,7 @@ class AmrapSessionLog extends SessionLog {
     startedAt: startedAt,
     endedAt: endedAt,
     rounds: rounds,
+    plannedSessionSnapshot: plannedSessionSnapshot,
   );
 
   /// Creates an [AmrapSessionLog] from a JSON object.
@@ -171,6 +191,10 @@ class AmrapSessionLog extends SessionLog {
 
   /// The list of rounds completed during the AMRAP session.
   final List<RoundLog<AmrapExerciseLog>> rounds;
+
+  @override
+  @JsonKey(fromJson: _amrapSnapshotFromJson)
+  final PlannedSessionSnapshot<AmrapExerciseParameters>? plannedSessionSnapshot;
 
   @override
   Map<String, dynamic> toJson() => _$AmrapSessionLogToJson(this);
@@ -190,6 +214,7 @@ class EmomSessionLog extends SessionLog {
     required super.endedAt,
     required this.rounds,
     super.measures,
+    this.plannedSessionSnapshot,
   });
 
   /// A factory for creating an [EmomSessionLog] for insertion into the db.
@@ -201,6 +226,7 @@ class EmomSessionLog extends SessionLog {
     required DateTime startedAt,
     required DateTime endedAt,
     required List<RoundLog<EmomExerciseLog>> rounds,
+    PlannedSessionSnapshot<EmomExerciseParameters>? plannedSessionSnapshot,
   }) => EmomSessionLog(
     id: 0,
     sessionId: sessionId,
@@ -209,6 +235,7 @@ class EmomSessionLog extends SessionLog {
     startedAt: startedAt,
     endedAt: endedAt,
     rounds: rounds,
+    plannedSessionSnapshot: plannedSessionSnapshot,
   );
 
   /// Creates an [EmomSessionLog] from a JSON object.
@@ -217,6 +244,10 @@ class EmomSessionLog extends SessionLog {
 
   /// The list of rounds performed during the EMOM session.
   final List<RoundLog<EmomExerciseLog>> rounds;
+
+  @override
+  @JsonKey(fromJson: _emomSnapshotFromJson)
+  final PlannedSessionSnapshot<EmomExerciseParameters>? plannedSessionSnapshot;
 
   @override
   Map<String, dynamic> toJson() => _$EmomSessionLogToJson(this);
@@ -236,6 +267,7 @@ class HiitSessionLog extends SessionLog {
     required super.endedAt,
     required this.rounds,
     super.measures,
+    this.plannedSessionSnapshot,
   });
 
   /// A factory for creating a [HiitSessionLog] for insertion into the db.
@@ -247,6 +279,7 @@ class HiitSessionLog extends SessionLog {
     required DateTime startedAt,
     required DateTime endedAt,
     required List<RoundLog<HiitExerciseLog>> rounds,
+    PlannedSessionSnapshot<HiitExerciseParameters>? plannedSessionSnapshot,
   }) => HiitSessionLog(
     id: 0,
     sessionId: sessionId,
@@ -255,6 +288,7 @@ class HiitSessionLog extends SessionLog {
     startedAt: startedAt,
     endedAt: endedAt,
     rounds: rounds,
+    plannedSessionSnapshot: plannedSessionSnapshot,
   );
 
   /// Creates a [HiitSessionLog] from a JSON object.
@@ -265,5 +299,28 @@ class HiitSessionLog extends SessionLog {
   final List<RoundLog<HiitExerciseLog>> rounds;
 
   @override
+  @JsonKey(fromJson: _hiitSnapshotFromJson)
+  final PlannedSessionSnapshot<HiitExerciseParameters>? plannedSessionSnapshot;
+
+  @override
   Map<String, dynamic> toJson() => _$HiitSessionLogToJson(this);
 }
+
+PlannedSessionSnapshot<ClassicExerciseParameters>? _classicSnapshotFromJson(
+  Object? json,
+) => PlannedSessionSnapshot.tryFromJson(
+  json,
+  ClassicExerciseParameters.fromJson,
+);
+
+PlannedSessionSnapshot<AmrapExerciseParameters>? _amrapSnapshotFromJson(
+  Object? json,
+) => PlannedSessionSnapshot.tryFromJson(json, AmrapExerciseParameters.fromJson);
+
+PlannedSessionSnapshot<EmomExerciseParameters>? _emomSnapshotFromJson(
+  Object? json,
+) => PlannedSessionSnapshot.tryFromJson(json, EmomExerciseParameters.fromJson);
+
+PlannedSessionSnapshot<HiitExerciseParameters>? _hiitSnapshotFromJson(
+  Object? json,
+) => PlannedSessionSnapshot.tryFromJson(json, HiitExerciseParameters.fromJson);
