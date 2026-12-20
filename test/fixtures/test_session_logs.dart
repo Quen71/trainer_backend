@@ -51,11 +51,14 @@ class TestSessionLogs {
   ///
   /// - [sessionId]: The ID of the session from the database.
   /// - [sessionExerciseId]: The ID of the exercise instance in the session.
-  /// - [roundCount]: The number of completed rounds to log. Defaults to 3.
+  /// - [roundCount]: The number of rounds to log. Defaults to 3.
+  /// - [lastRoundCompleted]: Whether the last round went through every
+  ///   exercise. Defaults to true.
   static AmrapSessionLog createAmrapSessionLog({
     required int sessionId,
     required int sessionExerciseId,
     int roundCount = 3,
+    bool lastRoundCompleted = true,
   }) => AmrapSessionLog.forCreation(
     sessionId: sessionId,
     name: 'Test AMRAP Session Log',
@@ -65,6 +68,7 @@ class TestSessionLogs {
       roundCount,
       (int roundIndex) => RoundLog<AmrapExerciseLog>.forCreation(
         roundNumber: roundIndex + 1,
+        isCompleted: lastRoundCompleted || roundIndex < roundCount - 1,
         exercises: <AmrapExerciseLog>[
           AmrapExerciseLog.forCreation(
             sessionExerciseId: sessionExerciseId,

@@ -13,6 +13,8 @@ abstract class _$RoundLogCWProxy<T extends ExerciseLog> {
 
   RoundLog<T> exercises(List<T> exercises);
 
+  RoundLog<T> isCompleted(bool isCompleted);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `RoundLog<T>(...).copyWith.fieldName(value)`.
@@ -21,7 +23,12 @@ abstract class _$RoundLogCWProxy<T extends ExerciseLog> {
   /// ```dart
   /// RoundLog<T>(...).copyWith(id: 12, name: "My name")
   /// ```
-  RoundLog<T> call({int id, int roundNumber, List<T> exercises});
+  RoundLog<T> call({
+    int id,
+    int roundNumber,
+    List<T> exercises,
+    bool isCompleted,
+  });
 }
 
 /// Callable proxy for `copyWith` functionality.
@@ -41,6 +48,9 @@ class _$RoundLogCWProxyImpl<T extends ExerciseLog>
   @override
   RoundLog<T> exercises(List<T> exercises) => call(exercises: exercises);
 
+  @override
+  RoundLog<T> isCompleted(bool isCompleted) => call(isCompleted: isCompleted);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `RoundLog<T>(...).copyWith.fieldName(value)`.
@@ -54,6 +64,7 @@ class _$RoundLogCWProxyImpl<T extends ExerciseLog>
     Object? id = const $CopyWithPlaceholder(),
     Object? roundNumber = const $CopyWithPlaceholder(),
     Object? exercises = const $CopyWithPlaceholder(),
+    Object? isCompleted = const $CopyWithPlaceholder(),
   }) {
     return RoundLog<T>(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -69,6 +80,11 @@ class _$RoundLogCWProxyImpl<T extends ExerciseLog>
           ? _value.exercises
           // ignore: cast_nullable_to_non_nullable
           : exercises as List<T>,
+      isCompleted:
+          isCompleted == const $CopyWithPlaceholder() || isCompleted == null
+          ? _value.isCompleted
+          // ignore: cast_nullable_to_non_nullable
+          : isCompleted as bool,
     );
   }
 }
@@ -91,6 +107,7 @@ RoundLog<T> _$RoundLogFromJson<T extends ExerciseLog>(
   id: (json['id'] as num).toInt(),
   roundNumber: (json['round_number'] as num).toInt(),
   exercises: (json['exercises'] as List<dynamic>).map(fromJsonT).toList(),
+  isCompleted: json['is_completed'] as bool? ?? true,
 );
 
 Map<String, dynamic> _$RoundLogToJson<T extends ExerciseLog>(
@@ -100,4 +117,5 @@ Map<String, dynamic> _$RoundLogToJson<T extends ExerciseLog>(
   'id': instance.id,
   'round_number': instance.roundNumber,
   'exercises': instance.exercises.map(toJsonT).toList(),
+  'is_completed': instance.isCompleted,
 };
