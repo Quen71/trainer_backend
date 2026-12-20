@@ -15,6 +15,8 @@ abstract class _$SetLogCWProxy {
 
   SetLog restDuration(Duration restDuration);
 
+  SetLog isSkipped(bool isSkipped);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `SetLog(...).copyWith.fieldName(value)`.
@@ -23,7 +25,13 @@ abstract class _$SetLogCWProxy {
   /// ```dart
   /// SetLog(...).copyWith(id: 12, name: "My name")
   /// ```
-  SetLog call({int number, double weight, int reps, Duration restDuration});
+  SetLog call({
+    int number,
+    double weight,
+    int reps,
+    Duration restDuration,
+    bool isSkipped,
+  });
 }
 
 /// Callable proxy for `copyWith` functionality.
@@ -46,6 +54,9 @@ class _$SetLogCWProxyImpl implements _$SetLogCWProxy {
   SetLog restDuration(Duration restDuration) =>
       call(restDuration: restDuration);
 
+  @override
+  SetLog isSkipped(bool isSkipped) => call(isSkipped: isSkipped);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `SetLog(...).copyWith.fieldName(value)`.
@@ -60,6 +71,7 @@ class _$SetLogCWProxyImpl implements _$SetLogCWProxy {
     Object? weight = const $CopyWithPlaceholder(),
     Object? reps = const $CopyWithPlaceholder(),
     Object? restDuration = const $CopyWithPlaceholder(),
+    Object? isSkipped = const $CopyWithPlaceholder(),
   }) {
     return SetLog(
       number: number == const $CopyWithPlaceholder() || number == null
@@ -79,6 +91,10 @@ class _$SetLogCWProxyImpl implements _$SetLogCWProxy {
           ? _value.restDuration
           // ignore: cast_nullable_to_non_nullable
           : restDuration as Duration,
+      isSkipped: isSkipped == const $CopyWithPlaceholder() || isSkipped == null
+          ? _value.isSkipped
+          // ignore: cast_nullable_to_non_nullable
+          : isSkipped as bool,
     );
   }
 }
@@ -613,6 +629,7 @@ SetLog _$SetLogFromJson(Map<String, dynamic> json) => SetLog(
   restDuration: const DurationConverter().fromJson(
     (json['rest_duration'] as num).toInt(),
   ),
+  isSkipped: json['is_skipped'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$SetLogToJson(SetLog instance) => <String, dynamic>{
@@ -620,6 +637,7 @@ Map<String, dynamic> _$SetLogToJson(SetLog instance) => <String, dynamic>{
   'weight': instance.weight,
   'reps': instance.reps,
   'rest_duration': const DurationConverter().toJson(instance.restDuration),
+  'is_skipped': instance.isSkipped,
 };
 
 ClassicExerciseLog _$ClassicExerciseLogFromJson(Map<String, dynamic> json) =>

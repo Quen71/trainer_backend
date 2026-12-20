@@ -15,6 +15,7 @@ class SetLog {
     required this.weight,
     required this.reps,
     required this.restDuration,
+    this.isSkipped = false,
   });
 
   /// Creates a [SetLog] from a JSON object.
@@ -35,6 +36,13 @@ class SetLog {
   /// The duration of rest after the set.
   @DurationConverter()
   final Duration restDuration;
+
+  /// Whether the athlete skipped this set: its [reps] and [weight] then hold
+  /// the last target the athlete set, not a performance.
+  ///
+  /// Absent from older sets, which read as performed.
+  @JsonKey(defaultValue: false)
+  final bool isSkipped;
 }
 
 /// A sealed class representing a log for a single exercise performance.
@@ -178,7 +186,8 @@ class AmrapExerciseLog extends ExerciseLog {
   /// The weight used, in kilograms.
   final double weight;
 
-  /// Whether the athlete skipped this exercise: it then holds no performance (0/0, or 0 s).
+  /// Whether the athlete skipped this exercise: its values then hold the last
+  /// target the athlete set, not a performance.
   ///
   /// Absent from older logs, which read as performed.
   @JsonKey(defaultValue: false)
@@ -238,7 +247,8 @@ class EmomExerciseLog extends ExerciseLog {
   /// The weight used, in kilograms.
   final double weight;
 
-  /// Whether the athlete skipped this exercise: it then holds no performance (0/0, or 0 s).
+  /// Whether the athlete skipped this exercise: its values then hold the last
+  /// target the athlete set, not a performance.
   ///
   /// Absent from older logs, which read as performed.
   @JsonKey(defaultValue: false)
@@ -299,7 +309,8 @@ class HiitExerciseLog extends ExerciseLog {
   /// The weight used, in kilograms.
   final double weight;
 
-  /// Whether the athlete skipped this exercise: it then holds no performance (0/0, or 0 s).
+  /// Whether the athlete skipped this exercise: its values then hold the last
+  /// target the athlete set, not a performance.
   ///
   /// Absent from older logs, which read as performed.
   @JsonKey(defaultValue: false)
