@@ -9,9 +9,11 @@ import 'package:trainer_backend/exceptions/exceptions.export.dart';
 ///    [TrainerBackendSubscriptionException]
 /// 2. [PostgrestException] refusing a session measures write →
 ///    [TrainerBackendSessionMeasuresException]
-/// 3. Other [PostgrestException] → [TrainerBackendRpcException]
-/// 4. Any network-level error → [TrainerBackendNetworkException]
-/// 5. Any other error → [TrainerBackendUnknownException]
+/// 3. [PostgrestException] refusing a read of a note of the history →
+///    [TrainerBackendHistoryException]
+/// 4. Other [PostgrestException] → [TrainerBackendRpcException]
+/// 5. Any network-level error → [TrainerBackendNetworkException]
+/// 6. Any other error → [TrainerBackendUnknownException]
 ///
 /// Usage:
 /// ```dart
@@ -45,6 +47,12 @@ class RpcGuard {
         error,
       )) {
         throw TrainerBackendSessionMeasuresException.fromPostgrestException(
+          operation: operation,
+          exception: error,
+        );
+      }
+      if (TrainerBackendHistoryException.isHistoryError(error)) {
+        throw TrainerBackendHistoryException.fromPostgrestException(
           operation: operation,
           exception: error,
         );

@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// - [TrainerBackendSubscriptionException] — subscription limit / status errors
 /// - [TrainerBackendPurchaseException] — in-app purchase errors
 /// - [TrainerBackendSessionMeasuresException] — refused session measures writes
+/// - [TrainerBackendHistoryException] — refused reads of a note of the history
 /// - [TrainerBackendRpcException] — Supabase RPC / Postgres errors
 /// - [TrainerBackendNetworkException] — network-level failures
 /// - [TrainerBackendUnknownException] — unexpected errors
