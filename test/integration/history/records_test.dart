@@ -1032,12 +1032,10 @@ void main() {
 
       await ProgramsService.deleteProgram(program.id);
 
-      final SessionLogRecords records = SessionLogRecords.fromJson(
-        await supabase.rpc<Map<String, dynamic>>(
-          'get_session_log_records',
-          params: <String, dynamic>{'p_session_log_id': recorded.sessionLog.id},
-        ),
-      );
+      final SessionLogRecords records =
+          (await HistoryService.fetchSessionLogWithRecords(
+            recorded.sessionLog.id,
+          )).records;
       expect(sinceLastTimeOf(records), isNull);
       expect(
         records.exercises.single.records.single.kind,

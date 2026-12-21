@@ -3,6 +3,7 @@ import 'package:trainer_backend/clients/trainer.api.dart';
 import 'package:trainer_backend/exceptions/exceptions.export.dart';
 import 'package:trainer_backend/models/api/create_session_log_response.dart';
 import 'package:trainer_backend/models/history/session_log.dart';
+import 'package:trainer_backend/models/history/session_log_with_records.dart';
 import 'package:trainer_backend/models/history/session_measures.dart';
 import 'package:trainer_backend/utils/rpc.guard.dart';
 
@@ -93,6 +94,36 @@ class HistoryService {
         },
       );
       return SessionLog.fromJson(data as Map<String, dynamic>);
+    },
+  );
+
+  /// Reads a note of the signed-in athlete with its records content, in one
+  /// call, as the detail of a note asks for it each time it opens.
+  ///
+  /// The content is computed by the server at the date of the session; each
+  /// verdict carries whether a later session has beaten it since
+  /// (« de l'époque »). Nothing is cached: call it on each opening.
+  ///
+  /// - [sessionLogId]: The ID of a session log of the signed-in athlete.
+  ///
+  /// Returns the [SessionLogWithRecords]: the note as the Notes list reads
+  /// it, and its [SessionLogWithRecords.records].
+  ///
+  /// Throws a [TrainerBackendRpcException] with the code `P0002` when the log
+  /// does not exist or belongs to another athlete (the same error for both),
+  /// or if the RPC call fails otherwise.
+  /// Throws a [TrainerBackendNetworkException] on network failure.
+  /// Throws a [TrainerBackendUnknownException] for any other error.
+  static Future<SessionLogWithRecords> fetchSessionLogWithRecords(
+    int sessionLogId,
+  ) => RpcGuard.run(
+    operation: 'fetchSessionLogWithRecords',
+    body: () async {
+      final dynamic data = await _client.rpc(
+        'get_session_log_with_records',
+        params: <String, dynamic>{'p_session_log_id': sessionLogId},
+      );
+      return SessionLogWithRecords.fromJson(data as Map<String, dynamic>);
     },
   );
 

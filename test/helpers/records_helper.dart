@@ -39,6 +39,34 @@ class RecordsHelper {
       set(performances[i].$1, performances[i].$2, number: i + 1),
   ];
 
+  /// The snapshot of [session] with [places][i] as the `(weight, reps)` sets
+  /// planned at its i-th planned exercise, numbered from 1 like
+  /// [sets].
+  static PlannedSessionSnapshot<ClassicExerciseParameters> classicSnapshot(
+    ClassicSession session,
+    List<List<(double, int)>> places,
+  ) => PlannedSessionSnapshot<ClassicExerciseParameters>(
+    exercises: <PlannedExerciseSnapshot<ClassicExerciseParameters>>[
+      for (int i = 0; i < places.length; i++)
+        PlannedExerciseSnapshot<ClassicExerciseParameters>(
+          sessionExerciseId: session.exercises[i].id,
+          orderInSession: i,
+          name: session.exercises[i].name,
+          objective: ClassicExerciseParameters(
+            sets: <ClassicExerciseSet>[
+              for (int s = 0; s < places[i].length; s++)
+                ClassicExerciseSet(
+                  orderInExercise: s + 1,
+                  repsNumber: places[i][s].$2,
+                  weight: places[i][s].$1,
+                  restDuration: const Duration(minutes: 1),
+                ),
+            ],
+          ),
+        ),
+    ],
+  );
+
   /// Records [session] on [on], with [places][i] as the sets performed at the
   /// session's i-th planned exercise. A place left out, or `null`, is not
   /// recorded. [snapshot] is the planned session snapshot sent with it.

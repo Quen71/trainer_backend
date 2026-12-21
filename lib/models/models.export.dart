@@ -9,6 +9,7 @@ export 'history/planned_session_snapshot.dart';
 export 'history/round_log.dart';
 export 'history/session_log.dart';
 export 'history/session_log_records.dart';
+export 'history/session_log_with_records.dart';
 export 'history/session_measures.dart';
 export 'subscriptions/converters/subscription_status_converter.dart';
 export 'subscriptions/customer_info.dart';

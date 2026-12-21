@@ -502,12 +502,9 @@ void main() {
 
       await ProgramsService.deleteProgram(program.id);
 
-      final AmrapScore score = SessionLogRecords.fromJson(
-        await supabase.rpc<Map<String, dynamic>>(
-          'get_session_log_records',
-          params: <String, dynamic>{'p_session_log_id': recorded.sessionLog.id},
-        ),
-      ).amrapScore!;
+      final AmrapScore score = (await HistoryService.fetchSessionLogWithRecords(
+        recorded.sessionLog.id,
+      )).records.amrapScore!;
       expect(score.rounds, 3);
       expect(score.record, isNull);
       expect(score.sinceLastTime, isNull);

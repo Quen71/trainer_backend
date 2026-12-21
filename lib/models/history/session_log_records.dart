@@ -133,6 +133,7 @@ class ExerciseRecord {
     this.previous,
     required this.position,
     this.reps,
+    this.beatenSince,
   });
 
   /// Creates an [ExerciseRecord] from a JSON object.
@@ -167,8 +168,51 @@ class ExerciseRecord {
   /// Where in the session the record was made.
   final RecordPosition position;
 
+  /// What has beaten this record since, in a later session of any program
+  /// (« Record de l'époque »); `null` while it still holds. A max weight
+  /// record is beaten by a heavier element; a repetitions record at [weight]
+  /// by as many repetitions or more at that weight or a heavier one, with
+  /// more of either; a record equalled by a better element, heavier or as
+  /// heavy with more repetitions.
+  final BeatenSince? beatenSince;
+
   /// Converts this [ExerciseRecord] to a JSON object.
   Map<String, dynamic> toJson() => _$ExerciseRecordToJson(this);
+}
+
+/// What has beaten a verdict of a note since its session: the verdict is
+/// « de l'époque ». It carries the current record, its date and the gap.
+@JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
+class BeatenSince {
+  /// Creates a [BeatenSince].
+  const BeatenSince({
+    required this.current,
+    required this.sessionLogId,
+    required this.startedAt,
+    required this.gap,
+  });
+
+  /// Creates a [BeatenSince] from a JSON object.
+  factory BeatenSince.fromJson(Map<String, dynamic> json) =>
+      _$BeatenSinceFromJson(json);
+
+  /// The current record: the best element of the later sessions beating the
+  /// verdict, the heaviest, then, at equal weight, the one with the most
+  /// repetitions.
+  final ElementPerformance current;
+
+  /// The first session that performed [current].
+  final int sessionLogId;
+
+  /// When the session [sessionLogId] started: the current record's date.
+  final DateTime startedAt;
+
+  /// [current] minus the element of the verdict: the kg gained, and the
+  /// repetitions gained (negative when fewer; `null` in HIIT).
+  final ElementPerformance gap;
+
+  /// Converts this [BeatenSince] to a JSON object.
+  Map<String, dynamic> toJson() => _$BeatenSinceToJson(this);
 }
 
 /// The element of a recorded session that made a verdict: a set, an AMRAP
@@ -212,6 +256,7 @@ class SinceLastTime {
     required this.previous,
     required this.current,
     required this.position,
+    this.beatenSince,
   });
 
   /// Creates a [SinceLastTime] from a JSON object.
@@ -229,6 +274,12 @@ class SinceLastTime {
 
   /// Where in the session [current] was performed.
   final RecordPosition position;
+
+  /// What has beaten [current] since in the same program session, redone
+  /// with a better performance (« à l'époque »): heavier with at least as
+  /// many repetitions, or as heavy with more; `null` while no later time of
+  /// the session did better. Another program session never beats it.
+  final BeatenSince? beatenSince;
 
   /// Converts this [SinceLastTime] to a JSON object.
   Map<String, dynamic> toJson() => _$SinceLastTimeToJson(this);
@@ -383,7 +434,7 @@ enum AmrapScoreRecordKind {
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class AmrapScoreRecord {
   /// Creates an [AmrapScoreRecord].
-  const AmrapScoreRecord({required this.kind, this.previous});
+  const AmrapScoreRecord({required this.kind, this.previous, this.beatenSince});
 
   /// Creates an [AmrapScoreRecord] from a JSON object.
   factory AmrapScoreRecord.fromJson(Map<String, dynamic> json) =>
@@ -395,6 +446,11 @@ class AmrapScoreRecord {
   /// The best earlier score, which the score beats; `null` for
   /// [AmrapScoreRecordKind.equalled], which beats nothing.
   final AmrapScoreValue? previous;
+
+  /// What has beaten the score since (« Record de l'époque »): a better
+  /// score at a later time of the same program session at equal duration;
+  /// `null` while none did better.
+  final AmrapScoreBeatenSince? beatenSince;
 
   /// Converts this [AmrapScoreRecord] to a JSON object.
   Map<String, dynamic> toJson() => _$AmrapScoreRecordToJson(this);
@@ -408,6 +464,7 @@ class AmrapScoreSinceLastTime {
   const AmrapScoreSinceLastTime({
     required this.verdict,
     required this.previous,
+    this.beatenSince,
   });
 
   /// Creates an [AmrapScoreSinceLastTime] from a JSON object.
@@ -420,8 +477,47 @@ class AmrapScoreSinceLastTime {
   /// The score of the most recent earlier time.
   final AmrapScoreValue previous;
 
+  /// What has beaten the score since (« à l'époque »): a better score at a
+  /// later time of the same program session at equal duration; `null` while
+  /// none did better.
+  final AmrapScoreBeatenSince? beatenSince;
+
   /// Converts this [AmrapScoreSinceLastTime] to a JSON object.
   Map<String, dynamic> toJson() => _$AmrapScoreSinceLastTimeToJson(this);
+}
+
+/// What has beaten the score of an AMRAP session since: its verdicts are
+/// « de l'époque ». It carries the current best score, its date and the gap.
+@JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
+class AmrapScoreBeatenSince {
+  /// Creates an [AmrapScoreBeatenSince].
+  const AmrapScoreBeatenSince({
+    required this.current,
+    required this.sessionLogId,
+    required this.startedAt,
+    required this.gap,
+  });
+
+  /// Creates an [AmrapScoreBeatenSince] from a JSON object.
+  factory AmrapScoreBeatenSince.fromJson(Map<String, dynamic> json) =>
+      _$AmrapScoreBeatenSinceFromJson(json);
+
+  /// The best score of the later times of the same program session at equal
+  /// duration: the most rounds, then the most repetitions.
+  final AmrapScoreValue current;
+
+  /// The first session that scored [current].
+  final int sessionLogId;
+
+  /// When the session [sessionLogId] started: the current score's date.
+  final DateTime startedAt;
+
+  /// [current] minus the session's score: the rounds gained, and the
+  /// repetitions gained (negative when fewer).
+  final AmrapScoreValue gap;
+
+  /// Converts this [AmrapScoreBeatenSince] to a JSON object.
+  Map<String, dynamic> toJson() => _$AmrapScoreBeatenSinceToJson(this);
 }
 
 /// The verdict of an [AmrapScoreSinceLastTime]: only progress and equality

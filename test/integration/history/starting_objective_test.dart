@@ -36,34 +36,6 @@ void main() {
         await SessionLogHelper.listed(response.sessionLog.id),
       ];
 
-  /// The snapshot of [session] with [places][i] as the `(weight, reps)` sets
-  /// planned at its i-th planned exercise, numbered from 1 like
-  /// [RecordsHelper.sets].
-  PlannedSessionSnapshot<ClassicExerciseParameters> classicSnapshot(
-    ClassicSession session,
-    List<List<(double, int)>> places,
-  ) => PlannedSessionSnapshot<ClassicExerciseParameters>(
-    exercises: <PlannedExerciseSnapshot<ClassicExerciseParameters>>[
-      for (int i = 0; i < places.length; i++)
-        PlannedExerciseSnapshot<ClassicExerciseParameters>(
-          sessionExerciseId: session.exercises[i].id,
-          orderInSession: i,
-          name: session.exercises[i].name,
-          objective: ClassicExerciseParameters(
-            sets: <ClassicExerciseSet>[
-              for (int s = 0; s < places[i].length; s++)
-                ClassicExerciseSet(
-                  orderInExercise: s + 1,
-                  repsNumber: places[i][s].$2,
-                  weight: places[i][s].$1,
-                  restDuration: const Duration(minutes: 1),
-                ),
-            ],
-          ),
-        ),
-    ],
-  );
-
   Future<ClassicSession> storedClassic({int exerciseCount = 1}) =>
       SessionLogHelper.storedSession<ClassicSession>(
         TestPrograms.createClassicSession(
@@ -109,9 +81,12 @@ void main() {
                 (80, 8),
               ]),
             ],
-            snapshot: classicSnapshot(session, <List<(double, int)>>[
-              <(double, int)>[(80, 8), (80, 8), (80, 8), (80, 8)],
-            ]),
+            snapshot: RecordsHelper.classicSnapshot(
+              session,
+              <List<(double, int)>>[
+                <(double, int)>[(80, 8), (80, 8), (80, 8), (80, 8)],
+              ],
+            ),
           );
 
       for (final SessionLog log in await bothReads(response)) {
@@ -140,10 +115,13 @@ void main() {
               RecordsHelper.sets(<(double, int)>[(70, 8)]),
               RecordsHelper.sets(<(double, int)>[(70, 8)]),
             ],
-            snapshot: classicSnapshot(session, <List<(double, int)>>[
-              <(double, int)>[(80, 8)],
-              <(double, int)>[(60, 12)],
-            ]),
+            snapshot: RecordsHelper.classicSnapshot(
+              session,
+              <List<(double, int)>>[
+                <(double, int)>[(80, 8)],
+                <(double, int)>[(60, 12)],
+              ],
+            ),
           );
 
       final int exerciseId = response.records.exercises.single.exerciseId;
@@ -175,9 +153,12 @@ void main() {
                 RecordsHelper.set(60, 0, number: 2, skipped: true),
               ],
             ],
-            snapshot: classicSnapshot(session, <List<(double, int)>>[
-              <(double, int)>[(80, 8), (80, 8)],
-            ]),
+            snapshot: RecordsHelper.classicSnapshot(
+              session,
+              <List<(double, int)>>[
+                <(double, int)>[(80, 8), (80, 8)],
+              ],
+            ),
           );
 
       for (final SessionLog log in await bothReads(response)) {
@@ -205,10 +186,13 @@ void main() {
               RecordsHelper.sets(<(double, int)>[(70, 8)]),
               RecordsHelper.sets(<(double, int)>[(70, 8)]),
             ],
-            snapshot: classicSnapshot(session, <List<(double, int)>>[
-              <(double, int)>[(80, 8)],
-              <(double, int)>[(60, 12)],
-            ]),
+            snapshot: RecordsHelper.classicSnapshot(
+              session,
+              <List<(double, int)>>[
+                <(double, int)>[(80, 8)],
+                <(double, int)>[(60, 12)],
+              ],
+            ),
           );
 
       await ProgramsService.deleteProgram(program.id);
@@ -276,7 +260,7 @@ void main() {
           ],
         );
         // A snapshot this server would judge against, but for its version.
-        final Map<String, dynamic> snapshot = classicSnapshot(
+        final Map<String, dynamic> snapshot = RecordsHelper.classicSnapshot(
           session,
           <List<(double, int)>>[
             <(double, int)>[(80, 8)],

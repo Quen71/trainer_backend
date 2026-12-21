@@ -268,4 +268,51 @@ void main() {
       isNull,
     );
   });
+  test('a verdict still true has nothing beating it since', () {
+    expect(ExerciseRecord.fromJson(record('max_weight')).beatenSince, isNull);
+  });
+
+  test('a verdict « de l\'époque » is read with the current record, its date and the gap', () {
+    final ExerciseRecord outdated = ExerciseRecord.fromJson(<String, dynamic>{
+      ...record('max_weight'),
+      'beaten_since': <String, dynamic>{
+        'current': <String, dynamic>{'weight': 95, 'reps': 2},
+        'session_log_id': 42,
+        'started_at': '2026-12-01T08:00:00Z',
+        'gap': <String, dynamic>{'weight': 12.5, 'reps': -1},
+      },
+    });
+
+    final BeatenSince beaten = outdated.beatenSince!;
+    expect(beaten.current.weight, 95);
+    expect(beaten.current.reps, 2);
+    expect(beaten.sessionLogId, 42);
+    expect(beaten.startedAt, DateTime.utc(2026, 12, 1, 8));
+    expect(beaten.gap.weight, 12.5);
+    expect(beaten.gap.reps, -1);
+  });
+
+  test('an AMRAP score « de l\'époque » is read with the current score, its date and the gap', () {
+    final AmrapScore score = AmrapScore.fromJson(<String, dynamic>{
+      'rounds': 3,
+      'reps': 0,
+      'record': <String, dynamic>{
+        'kind': 'max_score',
+        'previous': <String, dynamic>{'rounds': 2, 'reps': 0},
+        'beaten_since': <String, dynamic>{
+          'current': <String, dynamic>{'rounds': 4, 'reps': 5},
+          'session_log_id': 43,
+          'started_at': '2026-12-02T08:00:00Z',
+          'gap': <String, dynamic>{'rounds': 1, 'reps': 5},
+        },
+      },
+      'since_last_time': null,
+    });
+
+    final AmrapScoreBeatenSince beaten = score.record!.beatenSince!;
+    expect(beaten.current.rounds, 4);
+    expect(beaten.current.reps, 5);
+    expect(beaten.sessionLogId, 43);
+    expect(beaten.gap.rounds, 1);
+  });
 }
