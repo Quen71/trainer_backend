@@ -158,4 +158,86 @@ class RecordsHelper {
     };
     return HistoryService.createSessionLog(log);
   }
+
+  /// The planned duration [amrapLog] gives the snapshot by default.
+  static const Duration amrapDuration = Duration(minutes: 20);
+
+  /// [session] (AMRAP) recorded on [on], one round per entry of [rounds]:
+  /// the repetitions performed at each of the session's planned exercises in
+  /// turn, at 20 kg; a `null` is an exercise the athlete skipped, holding its
+  /// last target. The last round is unfinished when [lastRoundUnfinished]:
+  /// it holds only the exercises reached before the end of the time.
+  ///
+  /// The planned session snapshot sent with it has the AMRAP [duration] and
+  /// the planned exercises the rounds reach, each with an objective of 15
+  /// repetitions at 20 kg; a `null` [duration] sends no snapshot.
+  static AmrapSessionLog amrapLog(
+    AmrapSession session, {
+    required DateTime on,
+    required List<List<int?>> rounds,
+    bool lastRoundUnfinished = false,
+    Duration? duration = amrapDuration,
+  }) {
+    final int placeCount = rounds.fold(
+      0,
+      (int count, List<int?> round) =>
+          round.length > count ? round.length : count,
+    );
+    return AmrapSessionLog.forCreation(
+      sessionId: session.id,
+      name: session.name,
+      startedAt: on,
+      endedAt: on.add(amrapDuration),
+      rounds: <RoundLog<AmrapExerciseLog>>[
+        for (int i = 0; i < rounds.length; i++)
+          RoundLog<AmrapExerciseLog>.forCreation(
+            roundNumber: i + 1,
+            isCompleted: !(lastRoundUnfinished && i == rounds.length - 1),
+            exercises: <AmrapExerciseLog>[
+              for (int j = 0; j < rounds[i].length; j++)
+                AmrapExerciseLog.forCreation(
+                  sessionExerciseId: session.exercises[j].id,
+                  orderInRoundLog: j,
+                  repsNumber: rounds[i][j] ?? 15,
+                  weight: 20,
+                ).copyWith(isSkipped: rounds[i][j] == null),
+            ],
+          ),
+      ],
+      plannedSessionSnapshot: duration == null
+          ? null
+          : PlannedSessionSnapshot<AmrapExerciseParameters>(
+              duration: duration,
+              exercises: <PlannedExerciseSnapshot<AmrapExerciseParameters>>[
+                for (int j = 0; j < placeCount; j++)
+                  PlannedExerciseSnapshot<AmrapExerciseParameters>(
+                    sessionExerciseId: session.exercises[j].id,
+                    orderInSession: j,
+                    name: session.exercises[j].name,
+                    objective: const AmrapExerciseParameters(
+                      repsNumber: 15,
+                      weight: 20,
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+
+  /// Records [amrapLog] with the same arguments.
+  static Future<CreateSessionLogResponse> recordAmrap(
+    AmrapSession session, {
+    required DateTime on,
+    required List<List<int?>> rounds,
+    bool lastRoundUnfinished = false,
+    Duration? duration = amrapDuration,
+  }) => HistoryService.createSessionLog(
+    amrapLog(
+      session,
+      on: on,
+      rounds: rounds,
+      lastRoundUnfinished: lastRoundUnfinished,
+      duration: duration,
+    ),
+  );
 }

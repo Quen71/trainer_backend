@@ -11,11 +11,15 @@ SessionLogRecords _$SessionLogRecordsFromJson(Map<String, dynamic> json) =>
       exercises: (json['exercises'] as List<dynamic>)
           .map((e) => ExerciseRecords.fromJson(e as Map<String, dynamic>))
           .toList(),
+      amrapScore: json['amrap_score'] == null
+          ? null
+          : AmrapScore.fromJson(json['amrap_score'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$SessionLogRecordsToJson(SessionLogRecords instance) =>
     <String, dynamic>{
       'exercises': instance.exercises.map((e) => e.toJson()).toList(),
+      'amrap_score': instance.amrapScore?.toJson(),
     };
 
 ExerciseRecords _$ExerciseRecordsFromJson(Map<String, dynamic> json) =>
@@ -117,3 +121,71 @@ ElementPerformance _$ElementPerformanceFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$ElementPerformanceToJson(ElementPerformance instance) =>
     <String, dynamic>{'weight': instance.weight, 'reps': instance.reps};
+
+AmrapScore _$AmrapScoreFromJson(Map<String, dynamic> json) => AmrapScore(
+  rounds: (json['rounds'] as num).toInt(),
+  reps: (json['reps'] as num).toInt(),
+  record: json['record'] == null
+      ? null
+      : AmrapScoreRecord.fromJson(json['record'] as Map<String, dynamic>),
+  sinceLastTime: json['since_last_time'] == null
+      ? null
+      : AmrapScoreSinceLastTime.fromJson(
+          json['since_last_time'] as Map<String, dynamic>,
+        ),
+);
+
+Map<String, dynamic> _$AmrapScoreToJson(AmrapScore instance) =>
+    <String, dynamic>{
+      'rounds': instance.rounds,
+      'reps': instance.reps,
+      'record': instance.record?.toJson(),
+      'since_last_time': instance.sinceLastTime?.toJson(),
+    };
+
+AmrapScoreValue _$AmrapScoreValueFromJson(Map<String, dynamic> json) =>
+    AmrapScoreValue(
+      rounds: (json['rounds'] as num).toInt(),
+      reps: (json['reps'] as num).toInt(),
+    );
+
+Map<String, dynamic> _$AmrapScoreValueToJson(AmrapScoreValue instance) =>
+    <String, dynamic>{'rounds': instance.rounds, 'reps': instance.reps};
+
+AmrapScoreRecord _$AmrapScoreRecordFromJson(Map<String, dynamic> json) =>
+    AmrapScoreRecord(
+      kind: $enumDecode(_$AmrapScoreRecordKindEnumMap, json['kind']),
+      previous: json['previous'] == null
+          ? null
+          : AmrapScoreValue.fromJson(json['previous'] as Map<String, dynamic>),
+    );
+
+Map<String, dynamic> _$AmrapScoreRecordToJson(AmrapScoreRecord instance) =>
+    <String, dynamic>{
+      'kind': _$AmrapScoreRecordKindEnumMap[instance.kind]!,
+      'previous': instance.previous?.toJson(),
+    };
+
+const _$AmrapScoreRecordKindEnumMap = {
+  AmrapScoreRecordKind.record: 'max_score',
+  AmrapScoreRecordKind.equalled: 'equalled',
+};
+
+AmrapScoreSinceLastTime _$AmrapScoreSinceLastTimeFromJson(
+  Map<String, dynamic> json,
+) => AmrapScoreSinceLastTime(
+  verdict: $enumDecode(_$AmrapScoreVerdictEnumMap, json['verdict']),
+  previous: AmrapScoreValue.fromJson(json['previous'] as Map<String, dynamic>),
+);
+
+Map<String, dynamic> _$AmrapScoreSinceLastTimeToJson(
+  AmrapScoreSinceLastTime instance,
+) => <String, dynamic>{
+  'verdict': _$AmrapScoreVerdictEnumMap[instance.verdict]!,
+  'previous': instance.previous.toJson(),
+};
+
+const _$AmrapScoreVerdictEnumMap = {
+  AmrapScoreVerdict.progress: 'progress',
+  AmrapScoreVerdict.equal: 'equal',
+};

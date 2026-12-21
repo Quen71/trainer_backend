@@ -125,4 +125,58 @@ void main() {
       expect(read(sinceLastTime('a_later_verdict')).sinceLastTime, isNull);
     },
   );
+
+  test('an AMRAP score is read with its record and its comparison since the most recent time', () {
+    final SessionLogRecords records = SessionLogRecords.fromJson(
+      <String, dynamic>{
+        'exercises': <dynamic>[],
+        'amrap_score': <String, dynamic>{
+          'rounds': 5,
+          'reps': 12,
+          'record': <String, dynamic>{
+            'kind': 'max_score',
+            'previous': <String, dynamic>{'rounds': 5, 'reps': 3},
+          },
+          'since_last_time': <String, dynamic>{
+            'verdict': 'progress',
+            'previous': <String, dynamic>{'rounds': 4, 'reps': 10},
+          },
+        },
+      },
+    );
+
+    final AmrapScore score = records.amrapScore!;
+    expect(score.rounds, 5);
+    expect(score.reps, 12);
+    expect(score.record!.kind, AmrapScoreRecordKind.record);
+    expect(score.record!.previous!.reps, 3);
+    expect(score.sinceLastTime!.verdict, AmrapScoreVerdict.progress);
+    expect(score.sinceLastTime!.previous.rounds, 4);
+  });
+
+  test('outside AMRAP, there is no score', () {
+    final SessionLogRecords records = SessionLogRecords.fromJson(
+      <String, dynamic>{'exercises': <dynamic>[], 'amrap_score': null},
+    );
+
+    expect(records.amrapScore, isNull);
+  });
+
+  test(
+    'an AMRAP score record or verdict the package does not know reads as none',
+    () {
+      final AmrapScore score = AmrapScore.fromJson(<String, dynamic>{
+        'rounds': 3,
+        'reps': 0,
+        'record': <String, dynamic>{'kind': 'a_later_kind', 'previous': null},
+        'since_last_time': <String, dynamic>{
+          'verdict': 'a_later_verdict',
+          'previous': <String, dynamic>{'rounds': 2, 'reps': 0},
+        },
+      });
+
+      expect(score.record, isNull);
+      expect(score.sinceLastTime, isNull);
+    },
+  );
 }
