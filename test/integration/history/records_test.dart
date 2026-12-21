@@ -57,7 +57,7 @@ void main() {
 
   /// The records of the note's exercise named `Exercise 1`.
   List<ExerciseRecord> recordsOf(CreateSessionLogResponse response) => response
-      .records
+      .records!
       .exercises
       .singleWhere((ExerciseRecords e) => e.exerciseName == 'Exercise 1')
       .records;
@@ -334,7 +334,7 @@ void main() {
             ],
           );
 
-      expect(response.records.exercises, hasLength(1));
+      expect(response.records!.exercises, hasLength(1));
       final ExerciseRecord record = recordsOf(response).single;
       expect(record.value, 85);
       expect(record.previous, 80);
@@ -767,7 +767,7 @@ void main() {
             on: RecordsHelper.daysAgo(1),
             places: <List<SetLog>>[RecordsHelper.sets(now)],
           );
-      return sinceLastTimeOf(response.records);
+      return sinceLastTimeOf(response.records!);
     }
 
     test('a heavier best set than the last time of the session is a progress, with both performances and its set', () async {
@@ -789,7 +789,7 @@ void main() {
             ],
           );
 
-      final SinceLastTime since = sinceLastTimeOf(response.records)!;
+      final SinceLastTime since = sinceLastTimeOf(response.records!)!;
       expect(since.verdict, SinceLastTimeVerdict.progress);
       expect(since.previous.weight, 80);
       expect(since.previous.reps, 8);
@@ -902,7 +902,7 @@ void main() {
               ],
             );
 
-        final SinceLastTime since = sinceLastTimeOf(response.records)!;
+        final SinceLastTime since = sinceLastTimeOf(response.records!)!;
         expect(since.verdict, SinceLastTimeVerdict.progress);
         expect(since.previous.weight, 80);
       },
@@ -936,7 +936,7 @@ void main() {
               ],
             );
 
-        final SinceLastTime since = sinceLastTimeOf(response.records)!;
+        final SinceLastTime since = sinceLastTimeOf(response.records!)!;
         expect(since.verdict, SinceLastTimeVerdict.progress);
         expect(since.previous.weight, 80);
       },
@@ -973,7 +973,7 @@ void main() {
               ],
             );
 
-        final SinceLastTime since = sinceLastTimeOf(response.records)!;
+        final SinceLastTime since = sinceLastTimeOf(response.records!)!;
         expect(since.verdict, SinceLastTimeVerdict.progress);
         expect(since.previous.weight, 80);
       },
@@ -1001,7 +1001,7 @@ void main() {
             ],
           );
 
-      expect(sinceLastTimeOf(response.records), isNull);
+      expect(sinceLastTimeOf(response.records!), isNull);
     });
 
     test('a note whose program session was deleted has no last time, and keeps its records', () async {
@@ -1028,7 +1028,7 @@ void main() {
               RecordsHelper.sets(<(double, int)>[(85, 5)]),
             ],
           );
-      expect(sinceLastTimeOf(recorded.records), isNotNull);
+      expect(sinceLastTimeOf(recorded.records!), isNotNull);
 
       await ProgramsService.deleteProgram(program.id);
 
@@ -1084,7 +1084,7 @@ void main() {
                 weights: <double?>[20, 25, null],
               );
 
-          final SinceLastTime since = sinceLastTimeOf(response.records)!;
+          final SinceLastTime since = sinceLastTimeOf(response.records!)!;
           expect(since.verdict, SinceLastTimeVerdict.progress);
           expect(since.previous.weight, 22.5);
           expect(since.previous.reps, reps);
@@ -1121,7 +1121,7 @@ void main() {
           );
 
       expect(
-        sinceLastTimeOf(response.records)!.verdict,
+        sinceLastTimeOf(response.records!)!.verdict,
         SinceLastTimeVerdict.equal,
       );
     });
@@ -1143,7 +1143,7 @@ void main() {
               weights: <double?>[0],
             );
 
-        expect(sinceLastTimeOf(response.records), isNull);
+        expect(sinceLastTimeOf(response.records!), isNull);
       },
     );
   });

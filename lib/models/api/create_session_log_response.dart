@@ -17,7 +17,7 @@ class CreateSessionLogResponse {
   const CreateSessionLogResponse({
     required this.sessionLog,
     required this.updatedSessionPreview,
-    required this.records,
+    this.records,
   });
 
   /// A factory for creating a [CreateSessionLogResponse] instance from a JSON object.
@@ -34,8 +34,9 @@ class CreateSessionLogResponse {
   final Session updatedSessionPreview;
 
   /// The records content of [sessionLog], computed by the server at the date
-  /// of the session.
-  final SessionLogRecords records;
+  /// of the session. Always sent by the server; null only when the response
+  /// was built without it, as the app does when it rebuilds one.
+  final SessionLogRecords? records;
 
   /// Converts this [CreateSessionLogResponse] to a JSON object.
   Map<String, dynamic> toJson() => _$CreateSessionLogResponseToJson(this);

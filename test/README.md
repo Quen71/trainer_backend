@@ -22,6 +22,8 @@ test/unit/
 │   ├── trainer_backend_history_exception_test.dart          # RpcGuard: a note missing or another athlete's → TrainerBackendHistoryException
 │   └── trainer_backend_session_measures_exception_test.dart # RpcGuard: refused measures writes → TrainerBackendSessionMeasuresException
 └── models/
+    ├── api/
+    │   └── create_session_log_response_test.dart # records content optional: built and read without it
     └── history/
         ├── exercise_log_test.dart             # isSkipped on sets and exercises; exercise ID and starting objective read, never written
         ├── planned_session_snapshot_test.dart # Planned session snapshot sent and read back, ignored when unreadable

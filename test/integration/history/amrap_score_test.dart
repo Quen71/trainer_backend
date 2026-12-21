@@ -70,7 +70,7 @@ void main() {
       rounds: roundsScoring(now),
       lastRoundUnfinished: now.reps > 0,
     );
-    return response.records.amrapScore!;
+    return response.records!.amrapScore!;
   }
 
   group('score', () {
@@ -88,7 +88,7 @@ void main() {
         lastRoundUnfinished: true,
       );
 
-      final AmrapScore score = response.records.amrapScore!;
+      final AmrapScore score = response.records!.amrapScore!;
       expect(score.rounds, 2);
       expect(score.reps, 12);
     });
@@ -105,7 +105,7 @@ void main() {
         ],
       );
 
-      final AmrapScore score = response.records.amrapScore!;
+      final AmrapScore score = response.records!.amrapScore!;
       expect(score.rounds, 1);
       expect(score.reps, 0);
     });
@@ -126,7 +126,7 @@ void main() {
               lastRoundUnfinished: true,
             );
 
-        final AmrapScore score = response.records.amrapScore!;
+        final AmrapScore score = response.records!.amrapScore!;
         expect(score.rounds, 1);
         expect(score.reps, 8);
       },
@@ -148,7 +148,7 @@ void main() {
             weights: <double?>[20, 20],
           );
 
-      expect(response.records.amrapScore, isNull);
+      expect(response.records!.amrapScore, isNull);
     });
   });
 
@@ -185,7 +185,7 @@ void main() {
         ],
       );
 
-      final AmrapScoreRecord record = response.records.amrapScore!.record!;
+      final AmrapScoreRecord record = response.records!.amrapScore!.record!;
       expect(record.kind, AmrapScoreRecordKind.maxScore);
       expect(record.previous!.rounds, 2);
       expect(record.previous!.reps, 15);
@@ -292,7 +292,7 @@ void main() {
         rounds: roundsScoring(const AmrapScoreValue(rounds: 3, reps: 0)),
         duration: duration,
       );
-      return response.records.amrapScore!;
+      return response.records!.amrapScore!;
     }
 
     test('an earlier time of another duration is not compared', () async {
@@ -354,8 +354,8 @@ void main() {
               rounds: roundsScoring(const AmrapScoreValue(rounds: 3, reps: 0)),
             );
 
-        expect(response.records.amrapScore!.record, isNull);
-        expect(response.records.amrapScore!.sinceLastTime, isNull);
+        expect(response.records!.amrapScore!.record, isNull);
+        expect(response.records!.amrapScore!.sinceLastTime, isNull);
       },
     );
 
@@ -382,7 +382,7 @@ void main() {
                   )..['version'] = 2),
           );
 
-      final AmrapScore score = response.records.amrapScore!;
+      final AmrapScore score = response.records!.amrapScore!;
       expect(score.rounds, 3);
       expect(score.record, isNull);
       expect(score.sinceLastTime, isNull);
@@ -409,7 +409,7 @@ void main() {
         ],
       );
 
-      final AmrapScore score = response.records.amrapScore!;
+      final AmrapScore score = response.records!.amrapScore!;
       expect(score.record!.kind, AmrapScoreRecordKind.maxScore);
       expect(score.sinceLastTime!.verdict, AmrapScoreVerdict.progress);
     });
@@ -435,7 +435,7 @@ void main() {
         ],
       );
 
-      final AmrapScoreRecord record = response.records.amrapScore!.record!;
+      final AmrapScoreRecord record = response.records!.amrapScore!.record!;
       expect(record.kind, AmrapScoreRecordKind.maxScore);
       expect(record.previous!.rounds, 2);
     });
@@ -456,8 +456,8 @@ void main() {
         rounds: roundsScoring(const AmrapScoreValue(rounds: 3, reps: 0)),
       );
 
-      expect(response.records.amrapScore!.record, isNull);
-      expect(response.records.amrapScore!.sinceLastTime, isNull);
+      expect(response.records!.amrapScore!.record, isNull);
+      expect(response.records!.amrapScore!.sinceLastTime, isNull);
     });
 
     test('a time recorded after the note is not compared', () async {
@@ -474,8 +474,8 @@ void main() {
         rounds: roundsScoring(const AmrapScoreValue(rounds: 3, reps: 0)),
       );
 
-      expect(response.records.amrapScore!.record, isNull);
-      expect(response.records.amrapScore!.sinceLastTime, isNull);
+      expect(response.records!.amrapScore!.record, isNull);
+      expect(response.records!.amrapScore!.sinceLastTime, isNull);
     });
 
     test('a note whose program session was deleted keeps its score, compared with nothing', () async {
@@ -498,7 +498,7 @@ void main() {
         on: RecordsHelper.daysAgo(1),
         rounds: roundsScoring(const AmrapScoreValue(rounds: 3, reps: 0)),
       );
-      expect(recorded.records.amrapScore!.record, isNotNull);
+      expect(recorded.records!.amrapScore!.record, isNotNull);
 
       await ProgramsService.deleteProgram(program.id);
 

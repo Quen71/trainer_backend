@@ -124,7 +124,7 @@ void main() {
             ),
           );
 
-      final int exerciseId = response.records.exercises.single.exerciseId;
+      final int exerciseId = response.records!.exercises.single.exerciseId;
       for (final SessionLog log in await bothReads(response)) {
         final List<ClassicExerciseLog> places =
             (log as ClassicSessionLog).rounds.single.exercises;
@@ -229,7 +229,7 @@ void main() {
               (log as ClassicSessionLog).rounds.single.exercises.single;
           expect(
             exercise.exerciseId,
-            response.records.exercises.single.exerciseId,
+            response.records!.exercises.single.exerciseId,
           );
           expect(exercise.sets.single.startingObjective, isNull);
           expect(exercise.sets.single.startingObjectiveMissed, isNull);

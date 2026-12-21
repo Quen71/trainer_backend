@@ -40,7 +40,7 @@ void main() {
 
   /// The content of the note's exercise named `Exercise 1`.
   ExerciseRecords exerciseOf(CreateSessionLogResponse response) => response
-      .records
+      .records!
       .exercises
       .singleWhere((ExerciseRecords e) => e.exerciseName == 'Exercise 1');
 

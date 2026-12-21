@@ -13,7 +13,9 @@ CreateSessionLogResponse _$CreateSessionLogResponseFromJson(
   updatedSessionPreview: Session.fromJson(
     json['updated_session_preview'] as Map<String, dynamic>,
   ),
-  records: SessionLogRecords.fromJson(json['records'] as Map<String, dynamic>),
+  records: json['records'] == null
+      ? null
+      : SessionLogRecords.fromJson(json['records'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$CreateSessionLogResponseToJson(
@@ -21,5 +23,5 @@ Map<String, dynamic> _$CreateSessionLogResponseToJson(
 ) => <String, dynamic>{
   'session_log': instance.sessionLog.toJson(),
   'updated_session_preview': instance.updatedSessionPreview.toJson(),
-  'records': instance.records.toJson(),
+  'records': instance.records?.toJson(),
 };
