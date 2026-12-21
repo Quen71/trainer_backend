@@ -62,6 +62,12 @@ void main() {
       .singleWhere((ExerciseRecords e) => e.exerciseName == 'Exercise 1')
       .records;
 
+  /// The comparison since the last time of the note's exercise named
+  /// `Exercise 1`.
+  SinceLastTime? sinceLastTimeOf(SessionLogRecords records) => records.exercises
+      .singleWhere((ExerciseRecords e) => e.exerciseName == 'Exercise 1')
+      .sinceLastTime;
+
   group('max weight record', () {
     test('the heaviest set beating every earlier session is a record, with the value before and its set', () async {
       final ClassicSession session = await storedClassic();
@@ -357,5 +363,407 @@ void main() {
         },
       );
     }
+  });
+
+  group('since last time', () {
+    /// Records `Exercise 1` of one Classic session with [last] two days ago
+    /// and [now] yesterday, and returns the comparison of yesterday's note.
+    Future<SinceLastTime?> sinceLastTimeBetween(
+      List<(double, int)> last,
+      List<(double, int)> now,
+    ) async {
+      final ClassicSession session = await storedClassic();
+      await RecordsHelper.recordClassic(
+        session,
+        on: RecordsHelper.daysAgo(2),
+        places: <List<SetLog>>[RecordsHelper.sets(last)],
+      );
+      final CreateSessionLogResponse response =
+          await RecordsHelper.recordClassic(
+            session,
+            on: RecordsHelper.daysAgo(1),
+            places: <List<SetLog>>[RecordsHelper.sets(now)],
+          );
+      return sinceLastTimeOf(response.records);
+    }
+
+    test('a heavier best set than the last time of the session is a progress, with both performances and its set', () async {
+      final ClassicSession session = await storedClassic();
+      await RecordsHelper.recordClassic(
+        session,
+        on: RecordsHelper.daysAgo(2),
+        places: <List<SetLog>>[
+          RecordsHelper.sets(<(double, int)>[(80, 8), (75, 8)]),
+        ],
+      );
+
+      final CreateSessionLogResponse response =
+          await RecordsHelper.recordClassic(
+            session,
+            on: RecordsHelper.daysAgo(1),
+            places: <List<SetLog>>[
+              RecordsHelper.sets(<(double, int)>[(80, 8), (82.5, 8)]),
+            ],
+          );
+
+      final SinceLastTime since = sinceLastTimeOf(response.records)!;
+      expect(since.verdict, SinceLastTimeVerdict.progress);
+      expect(since.previous.weight, 80);
+      expect(since.previous.reps, 8);
+      expect(since.current.weight, 82.5);
+      expect(since.current.reps, 8);
+      expect(since.position.roundNumber, 1);
+      expect(since.position.orderInRoundLog, 0);
+      expect(since.position.setNumber, 2);
+    });
+
+    test('the same weight with more repetitions is a progress', () async {
+      final SinceLastTime since = (await sinceLastTimeBetween(
+        <(double, int)>[(80, 8)],
+        <(double, int)>[(80, 10)],
+      ))!;
+
+      expect(since.verdict, SinceLastTimeVerdict.progress);
+      expect(since.previous.reps, 8);
+      expect(since.current.reps, 10);
+    });
+
+    test('the same best set is an equality', () async {
+      final SinceLastTime since = (await sinceLastTimeBetween(
+        <(double, int)>[(80, 8)],
+        <(double, int)>[(80, 8)],
+      ))!;
+
+      expect(since.verdict, SinceLastTimeVerdict.equal);
+      expect(since.previous.weight, 80);
+      expect(since.current.weight, 80);
+    });
+
+    test('a lighter best set is no verdict', () async {
+      expect(
+        await sinceLastTimeBetween(
+          <(double, int)>[(80, 8)],
+          <(double, int)>[(77.5, 12)],
+        ),
+        isNull,
+      );
+    });
+
+    test('the same weight with fewer repetitions is no verdict', () async {
+      expect(
+        await sinceLastTimeBetween(
+          <(double, int)>[(80, 8)],
+          <(double, int)>[(80, 6)],
+        ),
+        isNull,
+      );
+    });
+
+    test('a heavier best set with fewer repetitions gives both performances, without a judgement', () async {
+      final SinceLastTime since = (await sinceLastTimeBetween(
+        <(double, int)>[(80, 8)],
+        <(double, int)>[(82.5, 6)],
+      ))!;
+
+      expect(since.verdict, SinceLastTimeVerdict.heavierWithFewerReps);
+      expect(since.previous.weight, 80);
+      expect(since.previous.reps, 8);
+      expect(since.current.weight, 82.5);
+      expect(since.current.reps, 6);
+    });
+
+    test('the best set is the heaviest, then at equal weight the one with the most repetitions', () async {
+      final SinceLastTime since = (await sinceLastTimeBetween(
+        <(double, int)>[(80, 5), (80, 8), (70, 12)],
+        <(double, int)>[(80, 6), (80, 8), (75, 12)],
+      ))!;
+
+      expect(since.verdict, SinceLastTimeVerdict.equal);
+      expect(since.current.reps, 8);
+      expect(since.position.setNumber, 2);
+    });
+
+    test(
+      'the last time is the most recent earlier time of the session',
+      () async {
+        final ClassicSession session = await storedClassic();
+        await RecordsHelper.recordClassic(
+          session,
+          on: RecordsHelper.daysAgo(4),
+          places: <List<SetLog>>[
+            RecordsHelper.sets(<(double, int)>[(90, 5)]),
+          ],
+        );
+        await RecordsHelper.recordClassic(
+          session,
+          on: RecordsHelper.daysAgo(3),
+          places: <List<SetLog>>[
+            RecordsHelper.sets(<(double, int)>[(80, 5)]),
+          ],
+        );
+        // Recorded before the note but dated after it.
+        await RecordsHelper.recordClassic(
+          session,
+          on: RecordsHelper.daysAgo(1),
+          places: <List<SetLog>>[
+            RecordsHelper.sets(<(double, int)>[(100, 5)]),
+          ],
+        );
+
+        final CreateSessionLogResponse response =
+            await RecordsHelper.recordClassic(
+              session,
+              on: RecordsHelper.daysAgo(2),
+              places: <List<SetLog>>[
+                RecordsHelper.sets(<(double, int)>[(85, 5)]),
+              ],
+            );
+
+        final SinceLastTime since = sinceLastTimeOf(response.records)!;
+        expect(since.verdict, SinceLastTimeVerdict.progress);
+        expect(since.previous.weight, 80);
+      },
+    );
+
+    test(
+      'an exercise skipped the last time is compared with the time before',
+      () async {
+        final ClassicSession session = await storedClassic();
+        await RecordsHelper.recordClassic(
+          session,
+          on: RecordsHelper.daysAgo(3),
+          places: <List<SetLog>>[
+            RecordsHelper.sets(<(double, int)>[(80, 5)]),
+          ],
+        );
+        await RecordsHelper.recordClassic(
+          session,
+          on: RecordsHelper.daysAgo(2),
+          places: <List<SetLog>>[
+            <SetLog>[RecordsHelper.set(100, 5, skipped: true)],
+          ],
+        );
+
+        final CreateSessionLogResponse response =
+            await RecordsHelper.recordClassic(
+              session,
+              on: RecordsHelper.daysAgo(1),
+              places: <List<SetLog>>[
+                RecordsHelper.sets(<(double, int)>[(82.5, 5)]),
+              ],
+            );
+
+        final SinceLastTime since = sinceLastTimeOf(response.records)!;
+        expect(since.verdict, SinceLastTimeVerdict.progress);
+        expect(since.previous.weight, 80);
+      },
+    );
+
+    test(
+      'an exercise missing the last time is compared with the time before',
+      () async {
+        final ClassicSession session = await storedClassic(exerciseCount: 2);
+        await RecordsHelper.recordClassic(
+          session,
+          on: RecordsHelper.daysAgo(3),
+          places: <List<SetLog>?>[
+            RecordsHelper.sets(<(double, int)>[(80, 5)]),
+            RecordsHelper.sets(<(double, int)>[(60, 5)]),
+          ],
+        );
+        await RecordsHelper.recordClassic(
+          session,
+          on: RecordsHelper.daysAgo(2),
+          places: <List<SetLog>?>[
+            null,
+            RecordsHelper.sets(<(double, int)>[(60, 5)]),
+          ],
+        );
+
+        final CreateSessionLogResponse response =
+            await RecordsHelper.recordClassic(
+              session,
+              on: RecordsHelper.daysAgo(1),
+              places: <List<SetLog>?>[
+                RecordsHelper.sets(<(double, int)>[(82.5, 5)]),
+                RecordsHelper.sets(<(double, int)>[(60, 5)]),
+              ],
+            );
+
+        final SinceLastTime since = sinceLastTimeOf(response.records)!;
+        expect(since.verdict, SinceLastTimeVerdict.progress);
+        expect(since.previous.weight, 80);
+      },
+    );
+
+    test('the same exercise in another session is not a last time', () async {
+      final ClassicSession other = await storedClassic(
+        programName: 'Other Program for Records',
+      );
+      final ClassicSession session = await storedClassic();
+      await RecordsHelper.recordClassic(
+        other,
+        on: RecordsHelper.daysAgo(2),
+        places: <List<SetLog>>[
+          RecordsHelper.sets(<(double, int)>[(70, 5)]),
+        ],
+      );
+
+      final CreateSessionLogResponse response =
+          await RecordsHelper.recordClassic(
+            session,
+            on: RecordsHelper.daysAgo(1),
+            places: <List<SetLog>>[
+              RecordsHelper.sets(<(double, int)>[(80, 5)]),
+            ],
+          );
+
+      expect(sinceLastTimeOf(response.records), isNull);
+    });
+
+    test('a note whose program session was deleted has no last time, and keeps its records', () async {
+      final Program program = await SessionLogHelper.createProgramWith(
+        TestPrograms.createClassicSession(
+          name: 'Classic Session',
+          orderInProgram: 0,
+        ),
+        programName: 'Program for Records',
+      );
+      final ClassicSession session = program.sessions.single as ClassicSession;
+      await RecordsHelper.recordClassic(
+        session,
+        on: RecordsHelper.daysAgo(2),
+        places: <List<SetLog>>[
+          RecordsHelper.sets(<(double, int)>[(80, 5)]),
+        ],
+      );
+      final CreateSessionLogResponse recorded =
+          await RecordsHelper.recordClassic(
+            session,
+            on: RecordsHelper.daysAgo(1),
+            places: <List<SetLog>>[
+              RecordsHelper.sets(<(double, int)>[(85, 5)]),
+            ],
+          );
+      expect(sinceLastTimeOf(recorded.records), isNotNull);
+
+      await ProgramsService.deleteProgram(program.id);
+
+      final SessionLogRecords records = SessionLogRecords.fromJson(
+        await supabase.rpc<Map<String, dynamic>>(
+          'get_session_log_records',
+          params: <String, dynamic>{'p_session_log_id': recorded.sessionLog.id},
+        ),
+      );
+      expect(sinceLastTimeOf(records), isNull);
+      expect(
+        records.exercises.single.records.single.kind,
+        ExerciseRecordKind.maxWeight,
+      );
+    });
+
+    for (final (String format, Future<Session> Function() stored, int? reps)
+        in <(String, Future<Session> Function(), int?)>[
+          ('AMRAP', SessionLogHelper.storedAmrapSession, 15),
+          (
+            'EMOM',
+            () => SessionLogHelper.storedSession<EmomSession>(
+              TestPrograms.createEmomSession(
+                name: 'EMOM Session',
+                orderInProgram: 0,
+              ),
+            ),
+            12,
+          ),
+          (
+            'HIIT',
+            () => SessionLogHelper.storedSession<HiitSession>(
+              TestPrograms.createHiitSession(
+                name: 'HIIT Session',
+                orderInProgram: 0,
+              ),
+            ),
+            null,
+          ),
+        ]) {
+      test(
+        'in $format, the heaviest round against the last time\'s is a progress, skipped rounds left out',
+        () async {
+          final Session session = await stored();
+          await RecordsHelper.recordRounds(
+            session,
+            on: RecordsHelper.daysAgo(2),
+            weights: <double?>[20, 22.5, null],
+          );
+
+          final CreateSessionLogResponse response =
+              await RecordsHelper.recordRounds(
+                session,
+                on: RecordsHelper.daysAgo(1),
+                weights: <double?>[20, 25, null],
+              );
+
+          final SinceLastTime since = sinceLastTimeOf(response.records)!;
+          expect(since.verdict, SinceLastTimeVerdict.progress);
+          expect(since.previous.weight, 22.5);
+          expect(since.previous.reps, reps);
+          expect(since.current.weight, 25);
+          expect(since.current.reps, reps);
+          expect(since.position.roundNumber, 2);
+          expect(since.position.orderInRoundLog, 0);
+          expect(since.position.setNumber, isNull);
+        },
+      );
+    }
+
+    Future<HiitSession> storedHiit() =>
+        SessionLogHelper.storedSession<HiitSession>(
+          TestPrograms.createHiitSession(
+            name: 'HIIT Session',
+            orderInProgram: 0,
+          ),
+        );
+
+    test('in HIIT, the same weight is an equality', () async {
+      final HiitSession session = await storedHiit();
+      await RecordsHelper.recordRounds(
+        session,
+        on: RecordsHelper.daysAgo(2),
+        weights: <double?>[10],
+      );
+
+      final CreateSessionLogResponse response =
+          await RecordsHelper.recordRounds(
+            session,
+            on: RecordsHelper.daysAgo(1),
+            weights: <double?>[10],
+          );
+
+      expect(
+        sinceLastTimeOf(response.records)!.verdict,
+        SinceLastTimeVerdict.equal,
+      );
+    });
+
+    test(
+      'in HIIT, without weight on both days, there is nothing to compare',
+      () async {
+        final HiitSession session = await storedHiit();
+        await RecordsHelper.recordRounds(
+          session,
+          on: RecordsHelper.daysAgo(2),
+          weights: <double?>[0],
+        );
+
+        final CreateSessionLogResponse response =
+            await RecordsHelper.recordRounds(
+              session,
+              on: RecordsHelper.daysAgo(1),
+              weights: <double?>[0],
+            );
+
+        expect(sinceLastTimeOf(response.records), isNull);
+      },
+    );
   });
 }

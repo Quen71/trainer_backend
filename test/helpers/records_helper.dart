@@ -40,11 +40,12 @@ class RecordsHelper {
   ];
 
   /// Records [session] on [on], with [places][i] as the sets performed at the
-  /// session's i-th planned exercise. A place left out is not recorded.
+  /// session's i-th planned exercise. A place left out, or `null`, is not
+  /// recorded.
   static Future<CreateSessionLogResponse> recordClassic(
     ClassicSession session, {
     required DateTime on,
-    required List<List<SetLog>> places,
+    required List<List<SetLog>?> places,
   }) => HistoryService.createSessionLog(
     ClassicSessionLog.forCreation(
       sessionId: session.id,
@@ -56,11 +57,12 @@ class RecordsHelper {
           roundNumber: 1,
           exercises: <ClassicExerciseLog>[
             for (int i = 0; i < places.length; i++)
-              ClassicExerciseLog.forCreation(
-                sessionExerciseId: session.exercises[i].id,
-                orderInRoundLog: i,
-                sets: places[i],
-              ),
+              if (places[i] case final List<SetLog> sets)
+                ClassicExerciseLog.forCreation(
+                  sessionExerciseId: session.exercises[i].id,
+                  orderInRoundLog: i,
+                  sets: sets,
+                ),
           ],
         ),
       ],

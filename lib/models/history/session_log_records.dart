@@ -31,24 +31,37 @@ class ExerciseRecords {
     required this.exerciseId,
     required this.exerciseName,
     required this.records,
+    this.sinceLastTime,
   });
 
   /// Creates an [ExerciseRecords] from a JSON object.
   ///
-  /// A record of a kind this package does not know is left out, so that a
-  /// rule added on the server never breaks an older app.
-  factory ExerciseRecords.fromJson(Map<String, dynamic> json) =>
-      _$ExerciseRecordsFromJson(<String, dynamic>{
-        ...json,
-        'records': (json['records'] as List<dynamic>)
-            .where(
-              (dynamic r) => ExerciseRecordKind.values.any(
-                (ExerciseRecordKind k) =>
-                    k.jsonValue == (r as Map<String, dynamic>)['kind'],
-              ),
-            )
-            .toList(),
-      });
+  /// A record of a kind, or a comparison with a verdict, this package does
+  /// not know is left out, so that a rule added on the server never breaks an
+  /// older app.
+  factory ExerciseRecords.fromJson(Map<String, dynamic> json) {
+    final Map<String, dynamic>? sinceLastTime =
+        json['since_last_time'] as Map<String, dynamic>?;
+    return _$ExerciseRecordsFromJson(<String, dynamic>{
+      ...json,
+      'records': (json['records'] as List<dynamic>)
+          .where(
+            (dynamic r) => ExerciseRecordKind.values.any(
+              (ExerciseRecordKind k) =>
+                  k.jsonValue == (r as Map<String, dynamic>)['kind'],
+            ),
+          )
+          .toList(),
+      'since_last_time':
+          sinceLastTime != null &&
+              SinceLastTimeVerdict.values.any(
+                (SinceLastTimeVerdict v) =>
+                    v.jsonValue == sinceLastTime['verdict'],
+              )
+          ? sinceLastTime
+          : null,
+    });
+  }
 
   /// The athlete's exercise.
   final int exerciseId;
@@ -58,6 +71,11 @@ class ExerciseRecords {
 
   /// The records the session made for this exercise; empty when it made none.
   final List<ExerciseRecord> records;
+
+  /// The progress or the equality since the last time (« la dernière fois »)
+  /// the athlete performed this exercise in the same program session; `null`
+  /// when there is no last time or the session did worse.
+  final SinceLastTime? sinceLastTime;
 
   /// Converts this [ExerciseRecords] to a JSON object.
   Map<String, dynamic> toJson() => _$ExerciseRecordsToJson(this);
@@ -135,4 +153,82 @@ class RecordPosition {
 
   /// Converts this [RecordPosition] to a JSON object.
   Map<String, dynamic> toJson() => _$RecordPositionToJson(this);
+}
+
+/// The best element of an exercise in a recorded session compared with its
+/// best element the last time (« la dernière fois ») the athlete performed it
+/// in the same program session. The best element is the heaviest, then, at
+/// equal weight, the one with the most repetitions.
+@JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
+class SinceLastTime {
+  /// Creates a [SinceLastTime].
+  const SinceLastTime({
+    required this.verdict,
+    required this.previous,
+    required this.current,
+    required this.position,
+  });
+
+  /// Creates a [SinceLastTime] from a JSON object.
+  factory SinceLastTime.fromJson(Map<String, dynamic> json) =>
+      _$SinceLastTimeFromJson(json);
+
+  /// How [current] compares with [previous].
+  final SinceLastTimeVerdict verdict;
+
+  /// The best element of the last time.
+  final ElementPerformance previous;
+
+  /// The best element of this session.
+  final ElementPerformance current;
+
+  /// Where in the session [current] was performed.
+  final RecordPosition position;
+
+  /// Converts this [SinceLastTime] to a JSON object.
+  Map<String, dynamic> toJson() => _$SinceLastTimeToJson(this);
+}
+
+/// The verdict of a [SinceLastTime]: only progress and equality are
+/// verdicts, a drop is never one.
+enum SinceLastTimeVerdict {
+  /// Heavier with at least as many repetitions, or the same weight with more
+  /// repetitions.
+  @JsonValue('progress')
+  progress('progress'),
+
+  /// The same weight and the same repetitions.
+  @JsonValue('equal')
+  equal('equal'),
+
+  /// Heavier with fewer repetitions: both performances are shown, without a
+  /// judgement (« 80 kg × 8 → 82,5 kg × 6 »).
+  @JsonValue('heavier_fewer_reps')
+  heavierWithFewerReps('heavier_fewer_reps');
+
+  const SinceLastTimeVerdict(this.jsonValue);
+
+  /// The verdict as the server writes it.
+  final String jsonValue;
+}
+
+/// What the athlete performed in one element: a set, an EMOM interval, an
+/// AMRAP pass or a HIIT effort.
+@JsonSerializable(fieldRename: FieldRename.snake)
+class ElementPerformance {
+  /// Creates an [ElementPerformance].
+  const ElementPerformance({required this.weight, this.reps});
+
+  /// Creates an [ElementPerformance] from a JSON object.
+  factory ElementPerformance.fromJson(Map<String, dynamic> json) =>
+      _$ElementPerformanceFromJson(json);
+
+  /// The weight in kg; 0 at body weight.
+  final double weight;
+
+  /// The repetitions; `null` in HIIT, which records none.
+  final int? reps;
+
+  /// Converts this [ElementPerformance] to a JSON object.
+  Map<String, dynamic> toJson() => _$ElementPerformanceToJson(this);
 }

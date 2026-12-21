@@ -45,4 +45,48 @@ void main() {
       <ExerciseRecordKind>[ExerciseRecordKind.maxWeight],
     );
   });
+
+  Map<String, dynamic> sinceLastTime(String verdict) => <String, dynamic>{
+    'verdict': verdict,
+    'previous': <String, dynamic>{'weight': 80, 'reps': 8},
+    'current': <String, dynamic>{'weight': 82.5, 'reps': null},
+    'position': <String, dynamic>{
+      'round_number': 2,
+      'order_in_round_log': 0,
+      'set_number': null,
+    },
+  };
+
+  test('the comparison since the last time is read with both performances and its element', () {
+    final ExerciseRecords exercise = ExerciseRecords.fromJson(<String, dynamic>{
+      'exercise_id': 7,
+      'exercise_name': 'Bench press',
+      'records': <dynamic>[],
+      'since_last_time': sinceLastTime('heavier_fewer_reps'),
+    });
+
+    final SinceLastTime since = exercise.sinceLastTime!;
+    expect(since.verdict, SinceLastTimeVerdict.heavierWithFewerReps);
+    expect(since.previous.weight, 80);
+    expect(since.previous.reps, 8);
+    expect(since.current.weight, 82.5);
+    expect(since.current.reps, isNull);
+    expect(since.position.roundNumber, 2);
+  });
+
+  test(
+    'no last time, or a verdict the package does not know, reads as none',
+    () {
+      ExerciseRecords read(Map<String, dynamic>? since) =>
+          ExerciseRecords.fromJson(<String, dynamic>{
+            'exercise_id': 7,
+            'exercise_name': 'Bench press',
+            'records': <dynamic>[],
+            'since_last_time': since,
+          });
+
+      expect(read(null).sinceLastTime, isNull);
+      expect(read(sinceLastTime('a_later_verdict')).sinceLastTime, isNull);
+    },
+  );
 }
