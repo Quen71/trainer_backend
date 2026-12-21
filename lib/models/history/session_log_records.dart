@@ -26,7 +26,8 @@ class SessionLogRecords {
   Map<String, dynamic> toJson() => _$SessionLogRecordsToJson(this);
 }
 
-/// The verdicts of one exercise of a recorded session.
+/// The verdicts of one exercise of a recorded session, and its Histogramme
+/// des charges.
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class ExerciseRecords {
   /// Creates an [ExerciseRecords].
@@ -35,6 +36,8 @@ class ExerciseRecords {
     required this.exerciseName,
     required this.records,
     this.sinceLastTime,
+    required this.histogram,
+    required this.hasSheet,
   });
 
   /// Creates an [ExerciseRecords] from a JSON object.
@@ -79,6 +82,14 @@ class ExerciseRecords {
   /// the athlete performed this exercise in the same program session; `null`
   /// when there is no last time or the session did worse.
   final SinceLastTime? sinceLastTime;
+
+  /// The exercise's whole history in the session's format, later sessions
+  /// included.
+  final LoadHistogram histogram;
+
+  /// Whether the exercise has a sheet to open: not when it was performed in
+  /// this session only, nor in HIIT never loaded.
+  final bool hasSheet;
 
   /// Converts this [ExerciseRecords] to a JSON object.
   Map<String, dynamic> toJson() => _$ExerciseRecordsToJson(this);
@@ -428,4 +439,170 @@ enum AmrapScoreVerdict {
 
   /// The verdict as the server writes it.
   final String jsonValue;
+}
+
+/// What the bars of a [LoadHistogram] measure.
+enum LoadHistogramUnit {
+  /// The weight in kg: [LoadHistogramSession.value] is the max weight and
+  /// [LoadHistogramSession.volume] the volume. Body-weight sessions are bars
+  /// at 0 kg.
+  @JsonValue('weight')
+  weight,
+
+  /// The repetitions, while the exercise was only ever performed at body
+  /// weight: [LoadHistogramSession.value] is the most repetitions in one
+  /// element and [LoadHistogramSession.volume] the total repetitions.
+  @JsonValue('reps')
+  reps,
+}
+
+/// The Histogramme des charges of an exercise in one format: one entry per
+/// recorded session where the athlete performed it, from the first to the
+/// most recent, sessions after the note's included, whatever their program.
+@JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
+class LoadHistogram {
+  /// Creates a [LoadHistogram].
+  const LoadHistogram({
+    required this.unit,
+    this.currentRecord,
+    required this.sessions,
+  });
+
+  /// Creates a [LoadHistogram] from a JSON object.
+  factory LoadHistogram.fromJson(Map<String, dynamic> json) =>
+      _$LoadHistogramFromJson(json);
+
+  /// What the bars measure, the same over the whole history.
+  final LoadHistogramUnit unit;
+
+  /// The best element of the whole history, for the record's dotted line;
+  /// `null` when the exercise was never performed in this format.
+  final HistogramRecord? currentRecord;
+
+  /// The sessions, oldest first; empty when the exercise was never performed
+  /// in this format.
+  final List<LoadHistogramSession> sessions;
+
+  /// Converts this [LoadHistogram] to a JSON object.
+  Map<String, dynamic> toJson() => _$LoadHistogramToJson(this);
+}
+
+/// The current record of a [LoadHistogram]: the best element of the whole
+/// history, the heaviest, then, at equal weight, the one with the most
+/// repetitions.
+@JsonSerializable(fieldRename: FieldRename.snake)
+class HistogramRecord {
+  /// Creates a [HistogramRecord].
+  const HistogramRecord({required this.value, required this.weight, this.reps});
+
+  /// Creates a [HistogramRecord] from a JSON object.
+  factory HistogramRecord.fromJson(Map<String, dynamic> json) =>
+      _$HistogramRecordFromJson(json);
+
+  /// The record in the histogram's unit: its weight, or its repetitions.
+  final double value;
+
+  /// The weight in kg; 0 at body weight.
+  final double weight;
+
+  /// The repetitions; `null` in HIIT, which records none.
+  final int? reps;
+
+  /// Converts this [HistogramRecord] to a JSON object.
+  Map<String, dynamic> toJson() => _$HistogramRecordToJson(this);
+}
+
+/// The star of a [LoadHistogramSession] that made a record.
+enum LoadHistogramStar {
+  /// A record of the session still holds.
+  @JsonValue('full')
+  full,
+
+  /// Every record of the session has been beaten since.
+  @JsonValue('empty')
+  empty,
+}
+
+/// One session of a [LoadHistogram]: one bar.
+@JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
+class LoadHistogramSession {
+  /// Creates a [LoadHistogramSession].
+  const LoadHistogramSession({
+    required this.sessionLogId,
+    required this.startedAt,
+    required this.sessionName,
+    required this.isSameSession,
+    required this.value,
+    this.volume,
+    this.star,
+    required this.elements,
+  });
+
+  /// Creates a [LoadHistogramSession] from a JSON object.
+  factory LoadHistogramSession.fromJson(Map<String, dynamic> json) =>
+      _$LoadHistogramSessionFromJson(json);
+
+  /// The recorded session.
+  final int sessionLogId;
+
+  /// When the session started.
+  final DateTime startedAt;
+
+  /// The session's name, as it was when recorded.
+  final String sessionName;
+
+  /// Whether it is the note's program session (a full bar, the others paler);
+  /// the note itself always is.
+  final bool isSameSession;
+
+  /// The bar, in the histogram's unit: the max weight, or the most
+  /// repetitions in one element.
+  final double value;
+
+  /// The volume in kg, or the total repetitions in [LoadHistogramUnit.reps];
+  /// `null` in HIIT, which records no repetitions.
+  final double? volume;
+
+  /// The star of a session that made a record; `null` when it made none.
+  @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
+  final LoadHistogramStar? star;
+
+  /// Every element of the exercise the athlete performed in the session, in
+  /// order: sets, EMOM intervals, AMRAP passes or HIIT efforts.
+  final List<HistogramElement> elements;
+
+  /// Converts this [LoadHistogramSession] to a JSON object.
+  Map<String, dynamic> toJson() => _$LoadHistogramSessionToJson(this);
+}
+
+/// An element of a [LoadHistogramSession]: a set, an EMOM interval, an AMRAP
+/// pass or a HIIT effort.
+@JsonSerializable(fieldRename: FieldRename.snake)
+class HistogramElement {
+  /// Creates a [HistogramElement].
+  const HistogramElement({
+    required this.weight,
+    this.reps,
+    required this.roundNumber,
+    this.setNumber,
+  });
+
+  /// Creates a [HistogramElement] from a JSON object.
+  factory HistogramElement.fromJson(Map<String, dynamic> json) =>
+      _$HistogramElementFromJson(json);
+
+  /// The weight in kg; 0 at body weight.
+  final double weight;
+
+  /// The repetitions; `null` in HIIT, which records none.
+  final int? reps;
+
+  /// The round of the element.
+  final int roundNumber;
+
+  /// The set's number in its exercise, as recorded; `null` outside sets.
+  final int? setNumber;
+
+  /// Converts this [HistogramElement] to a JSON object.
+  Map<String, dynamic> toJson() => _$HistogramElementToJson(this);
 }

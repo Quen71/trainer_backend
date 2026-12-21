@@ -22,19 +22,20 @@ Map<String, dynamic> _$SessionLogRecordsToJson(SessionLogRecords instance) =>
       'amrap_score': instance.amrapScore?.toJson(),
     };
 
-ExerciseRecords _$ExerciseRecordsFromJson(Map<String, dynamic> json) =>
-    ExerciseRecords(
-      exerciseId: (json['exercise_id'] as num).toInt(),
-      exerciseName: json['exercise_name'] as String,
-      records: (json['records'] as List<dynamic>)
-          .map((e) => ExerciseRecord.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      sinceLastTime: json['since_last_time'] == null
-          ? null
-          : SinceLastTime.fromJson(
-              json['since_last_time'] as Map<String, dynamic>,
-            ),
-    );
+ExerciseRecords _$ExerciseRecordsFromJson(
+  Map<String, dynamic> json,
+) => ExerciseRecords(
+  exerciseId: (json['exercise_id'] as num).toInt(),
+  exerciseName: json['exercise_name'] as String,
+  records: (json['records'] as List<dynamic>)
+      .map((e) => ExerciseRecord.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  sinceLastTime: json['since_last_time'] == null
+      ? null
+      : SinceLastTime.fromJson(json['since_last_time'] as Map<String, dynamic>),
+  histogram: LoadHistogram.fromJson(json['histogram'] as Map<String, dynamic>),
+  hasSheet: json['has_sheet'] as bool,
+);
 
 Map<String, dynamic> _$ExerciseRecordsToJson(ExerciseRecords instance) =>
     <String, dynamic>{
@@ -42,6 +43,8 @@ Map<String, dynamic> _$ExerciseRecordsToJson(ExerciseRecords instance) =>
       'exercise_name': instance.exerciseName,
       'records': instance.records.map((e) => e.toJson()).toList(),
       'since_last_time': instance.sinceLastTime?.toJson(),
+      'histogram': instance.histogram.toJson(),
+      'has_sheet': instance.hasSheet,
     };
 
 ExerciseRecord _$ExerciseRecordFromJson(Map<String, dynamic> json) =>
@@ -189,3 +192,95 @@ const _$AmrapScoreVerdictEnumMap = {
   AmrapScoreVerdict.progress: 'progress',
   AmrapScoreVerdict.equal: 'equal',
 };
+
+LoadHistogram _$LoadHistogramFromJson(Map<String, dynamic> json) =>
+    LoadHistogram(
+      unit: $enumDecode(_$LoadHistogramUnitEnumMap, json['unit']),
+      currentRecord: json['current_record'] == null
+          ? null
+          : HistogramRecord.fromJson(
+              json['current_record'] as Map<String, dynamic>,
+            ),
+      sessions: (json['sessions'] as List<dynamic>)
+          .map((e) => LoadHistogramSession.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+
+Map<String, dynamic> _$LoadHistogramToJson(LoadHistogram instance) =>
+    <String, dynamic>{
+      'unit': _$LoadHistogramUnitEnumMap[instance.unit]!,
+      'current_record': instance.currentRecord?.toJson(),
+      'sessions': instance.sessions.map((e) => e.toJson()).toList(),
+    };
+
+const _$LoadHistogramUnitEnumMap = {
+  LoadHistogramUnit.weight: 'weight',
+  LoadHistogramUnit.reps: 'reps',
+};
+
+HistogramRecord _$HistogramRecordFromJson(Map<String, dynamic> json) =>
+    HistogramRecord(
+      value: (json['value'] as num).toDouble(),
+      weight: (json['weight'] as num).toDouble(),
+      reps: (json['reps'] as num?)?.toInt(),
+    );
+
+Map<String, dynamic> _$HistogramRecordToJson(HistogramRecord instance) =>
+    <String, dynamic>{
+      'value': instance.value,
+      'weight': instance.weight,
+      'reps': instance.reps,
+    };
+
+LoadHistogramSession _$LoadHistogramSessionFromJson(
+  Map<String, dynamic> json,
+) => LoadHistogramSession(
+  sessionLogId: (json['session_log_id'] as num).toInt(),
+  startedAt: DateTime.parse(json['started_at'] as String),
+  sessionName: json['session_name'] as String,
+  isSameSession: json['is_same_session'] as bool,
+  value: (json['value'] as num).toDouble(),
+  volume: (json['volume'] as num?)?.toDouble(),
+  star: $enumDecodeNullable(
+    _$LoadHistogramStarEnumMap,
+    json['star'],
+    unknownValue: JsonKey.nullForUndefinedEnumValue,
+  ),
+  elements: (json['elements'] as List<dynamic>)
+      .map((e) => HistogramElement.fromJson(e as Map<String, dynamic>))
+      .toList(),
+);
+
+Map<String, dynamic> _$LoadHistogramSessionToJson(
+  LoadHistogramSession instance,
+) => <String, dynamic>{
+  'session_log_id': instance.sessionLogId,
+  'started_at': instance.startedAt.toIso8601String(),
+  'session_name': instance.sessionName,
+  'is_same_session': instance.isSameSession,
+  'value': instance.value,
+  'volume': instance.volume,
+  'star': _$LoadHistogramStarEnumMap[instance.star],
+  'elements': instance.elements.map((e) => e.toJson()).toList(),
+};
+
+const _$LoadHistogramStarEnumMap = {
+  LoadHistogramStar.full: 'full',
+  LoadHistogramStar.empty: 'empty',
+};
+
+HistogramElement _$HistogramElementFromJson(Map<String, dynamic> json) =>
+    HistogramElement(
+      weight: (json['weight'] as num).toDouble(),
+      reps: (json['reps'] as num?)?.toInt(),
+      roundNumber: (json['round_number'] as num).toInt(),
+      setNumber: (json['set_number'] as num?)?.toInt(),
+    );
+
+Map<String, dynamic> _$HistogramElementToJson(HistogramElement instance) =>
+    <String, dynamic>{
+      'weight': instance.weight,
+      'reps': instance.reps,
+      'round_number': instance.roundNumber,
+      'set_number': instance.setNumber,
+    };

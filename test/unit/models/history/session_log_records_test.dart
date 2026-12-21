@@ -2,6 +2,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trainer_backend/models/history/session_log_records.dart';
 
 void main() {
+  /// The histogram of an exercise never performed before, for the tests
+  /// about the other parts of an exercise's content.
+  const Map<String, dynamic> noHistogram = <String, dynamic>{
+    'histogram': <String, dynamic>{
+      'unit': 'weight',
+      'current_record': null,
+      'sessions': <dynamic>[],
+    },
+    'has_sheet': false,
+  };
+
   Map<String, dynamic> record(String kind) => <String, dynamic>{
     'kind': kind,
     'value': 82.5,
@@ -23,6 +34,8 @@ void main() {
           <String, dynamic>{
             'exercise_id': 7,
             'exercise_name': 'Bench press',
+            ...noHistogram,
+            ...noHistogram,
             'records': <dynamic>[record('max_weight')],
           },
         ],
@@ -73,6 +86,7 @@ void main() {
     final ExerciseRecords exercise = ExerciseRecords.fromJson(<String, dynamic>{
       'exercise_id': 7,
       'exercise_name': 'Bench press',
+      ...noHistogram,
       'records': <dynamic>[record('a_later_rule'), record('max_weight')],
     });
 
@@ -97,6 +111,7 @@ void main() {
     final ExerciseRecords exercise = ExerciseRecords.fromJson(<String, dynamic>{
       'exercise_id': 7,
       'exercise_name': 'Bench press',
+      ...noHistogram,
       'records': <dynamic>[],
       'since_last_time': sinceLastTime('heavier_fewer_reps'),
     });
@@ -117,6 +132,8 @@ void main() {
           ExerciseRecords.fromJson(<String, dynamic>{
             'exercise_id': 7,
             'exercise_name': 'Bench press',
+            ...noHistogram,
+            ...noHistogram,
             'records': <dynamic>[],
             'since_last_time': since,
           });
@@ -179,4 +196,76 @@ void main() {
       expect(score.sinceLastTime, isNull);
     },
   );
+
+  Map<String, dynamic> histogramSession(String? star) => <String, dynamic>{
+    'session_log_id': 41,
+    'started_at': '2026-12-20T09:30:00+00:00',
+    'session_name': 'Push day',
+    'is_same_session': false,
+    'value': 12,
+    'volume': 23,
+    'star': star,
+    'elements': <dynamic>[
+      <String, dynamic>{
+        'weight': 0,
+        'reps': 12,
+        'round_number': 1,
+        'set_number': 1,
+      },
+      <String, dynamic>{
+        'weight': 0,
+        'reps': 11,
+        'round_number': 1,
+        'set_number': 2,
+      },
+    ],
+  };
+
+  test(
+    'the histogram is read with its unit, its current record and its sessions',
+    () {
+      final ExerciseRecords exercise = ExerciseRecords.fromJson(
+        <String, dynamic>{
+          'exercise_id': 7,
+          'exercise_name': 'Pull-ups',
+          'records': <dynamic>[],
+          'histogram': <String, dynamic>{
+            'unit': 'reps',
+            'current_record': <String, dynamic>{
+              'value': 15,
+              'weight': 0,
+              'reps': 15,
+            },
+            'sessions': <dynamic>[histogramSession('full')],
+          },
+          'has_sheet': true,
+        },
+      );
+
+      expect(exercise.hasSheet, isTrue);
+      final LoadHistogram histogram = exercise.histogram;
+      expect(histogram.unit, LoadHistogramUnit.reps);
+      expect(histogram.currentRecord!.value, 15);
+      final LoadHistogramSession session = histogram.sessions.single;
+      expect(session.sessionLogId, 41);
+      expect(session.startedAt, DateTime.utc(2026, 12, 20, 9, 30));
+      expect(session.sessionName, 'Push day');
+      expect(session.isSameSession, isFalse);
+      expect(session.value, 12);
+      expect(session.volume, 23);
+      expect(session.star, LoadHistogramStar.full);
+      expect(
+        session.elements.map((HistogramElement e) => (e.reps, e.setNumber)),
+        <(int?, int?)>[(12, 1), (11, 2)],
+      );
+    },
+  );
+
+  test('no star, or a star the package does not know, reads as none', () {
+    expect(LoadHistogramSession.fromJson(histogramSession(null)).star, isNull);
+    expect(
+      LoadHistogramSession.fromJson(histogramSession('a_later_star')).star,
+      isNull,
+    );
+  });
 }
