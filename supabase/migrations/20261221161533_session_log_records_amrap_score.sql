@@ -1,0 +1,444 @@
+-- The AMRAP score in the records content of a note (trainer#206,
+-- trainer_backend#20).
+--
+-- get_session_log_records (20261221154842_session_log_records_reps_and_equalled.sql)
+-- now gives an AMRAP note its score, under `amrap_score` next to `exercises`
+-- (null in the other formats):
+-- - `rounds`: the completed rounds (round_logs.is_completed) holding at least
+--   one performed element; `reps`: the repetitions performed in the
+--   unfinished round, 0 without one. Skipped elements never count. More
+--   rounds wins, then, at equal rounds, more repetitions.
+-- - Compared with every earlier note of the same program session whose
+--   planned session snapshot (version 1) has the same duration as the
+--   note's, even if its exercises, repetitions or weights have changed, and
+--   whatever was skipped or missed. A note without a snapshot, with one of an
+--   unknown version, or whose program session was deleted is compared with
+--   nothing; an earlier one without a snapshot is not compared.
+-- - `record`: `{"kind": "max_score", "previous": {rounds, reps}}` when the
+--   score beats every earlier time compared (`previous` is the best of them);
+--   `{"kind": "equalled", "previous": null}` when it equals the best of them
+--   and the most recent was below it. Never the first time.
+-- - `since_last_time`: against the most recent earlier time compared,
+--   `{"verdict": "progress" | "equal", "previous": {rounds, reps}}`; a lower
+--   score gives null.
+-- The exercises' content is unchanged.
+
+CREATE OR REPLACE FUNCTION public.get_session_log_records(p_session_log_id bigint)
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = 'public', 'pg_temp'
+AS $$
+    WITH note AS (
+        SELECT
+            sl.id,
+            sl.user_id,
+            sl.session_id,
+            sl.session_type,
+            sl.started_at,
+            sl.planned_session_snapshot AS snapshot
+        FROM public.session_logs sl
+        WHERE sl.id = p_session_log_id
+          AND sl.user_id = auth.uid()
+    ),
+    places AS (
+        SELECT
+            el.exercise_id,
+            el.performance->>'exercise_name' AS exercise_name,
+            rl.round_number,
+            el.order_in_round_log,
+            el.performance
+        FROM note
+        JOIN public.round_logs rl ON rl.session_log_id = note.id
+        JOIN public.exercises_logs el ON el.round_log_id = rl.id
+    ),
+    exercises AS (
+        SELECT DISTINCT ON (p.exercise_id)
+            p.exercise_id,
+            p.exercise_name,
+            p.round_number,
+            p.order_in_round_log
+        FROM places p
+        ORDER BY p.exercise_id, p.round_number, p.order_in_round_log
+    ),
+    elements AS (
+        -- Every element of the note the athlete performed.
+        SELECT
+            p.exercise_id,
+            p.round_number,
+            p.order_in_round_log,
+            e.set_number,
+            e.weight,
+            e.reps
+        FROM places p
+        CROSS JOIN note
+        CROSS JOIN LATERAL public.performed_elements(note.session_type, p.performance) e
+    ),
+    best AS (
+        -- The best element performed of each exercise: the heaviest; at
+        -- equal weight, the one with the most repetitions, then the first.
+        SELECT DISTINCT ON (n.exercise_id) n.*
+        FROM elements n
+        ORDER BY
+            n.exercise_id,
+            n.weight DESC NULLS LAST,
+            n.reps DESC NULLS LAST,
+            n.round_number,
+            n.order_in_round_log,
+            n.set_number
+    ),
+    earlier AS (
+        -- Every element of the note's exercises the athlete performed in an
+        -- earlier session in the same format.
+        SELECT el.exercise_id, e.weight, e.reps
+        FROM note
+        JOIN public.session_logs sl
+          ON sl.user_id = note.user_id
+         AND sl.session_type = note.session_type
+         AND sl.started_at < note.started_at
+        JOIN public.round_logs rl ON rl.session_log_id = sl.id
+        JOIN public.exercises_logs el ON el.round_log_id = rl.id
+        CROSS JOIN LATERAL public.performed_elements(sl.session_type, el.performance) e
+        WHERE el.exercise_id IN (SELECT exercise_id FROM exercises)
+    ),
+    record_before AS (
+        -- The record of each exercise at the date of the note: its best
+        -- element before it, the heaviest (its max weight), then the most
+        -- repetitions.
+        SELECT DISTINCT ON (x.exercise_id) x.exercise_id, x.weight, x.reps
+        FROM earlier x
+        ORDER BY x.exercise_id, x.weight DESC NULLS LAST, x.reps DESC NULLS LAST
+    ),
+    most_reps_at_weight AS (
+        -- At each weight of each exercise of the note, the element with the
+        -- most repetitions (the first of them). None in HIIT.
+        SELECT DISTINCT ON (n.exercise_id, n.weight) n.*
+        FROM elements n
+        CROSS JOIN note
+        WHERE note.session_type <> 'HIIT'
+          AND n.weight IS NOT NULL
+        ORDER BY
+            n.exercise_id,
+            n.weight,
+            n.reps DESC,
+            n.round_number,
+            n.order_in_round_log,
+            n.set_number
+    ),
+    reps_records AS (
+        -- More repetitions at a weight already practiced than ever at it,
+        -- unless a heavier weight was done with as many repetitions, before
+        -- or in the note itself (60 x 10 is no record beside 80 x 10).
+        SELECT m.*, prev.reps AS previous
+        FROM most_reps_at_weight m
+        CROSS JOIN LATERAL (
+            SELECT max(x.reps) AS reps
+            FROM earlier x
+            WHERE x.exercise_id = m.exercise_id
+              AND x.weight = m.weight
+        ) prev
+        WHERE m.reps > prev.reps
+          AND NOT EXISTS (
+              SELECT 1
+              FROM earlier x
+              WHERE x.exercise_id = m.exercise_id
+                AND x.weight > m.weight
+                AND x.reps >= m.reps
+          )
+          AND NOT EXISTS (
+              SELECT 1
+              FROM elements n
+              WHERE n.exercise_id = m.exercise_id
+                AND n.weight > m.weight
+                AND n.reps >= m.reps
+          )
+    ),
+    last_time AS (
+        -- The best element of each exercise the last time it was performed
+        -- in the note's program session: the most recent earlier log of the
+        -- same session_id holding a performed element of it. No session_id,
+        -- no last time.
+        SELECT DISTINCT ON (el.exercise_id)
+            el.exercise_id,
+            e.weight,
+            e.reps
+        FROM note
+        JOIN public.session_logs sl
+          ON sl.user_id = note.user_id
+         AND sl.session_id = note.session_id
+         AND sl.session_type = note.session_type
+         AND sl.started_at < note.started_at
+        JOIN public.round_logs rl ON rl.session_log_id = sl.id
+        JOIN public.exercises_logs el ON el.round_log_id = rl.id
+        CROSS JOIN LATERAL public.performed_elements(sl.session_type, el.performance) e
+        WHERE el.exercise_id IN (SELECT exercise_id FROM exercises)
+        ORDER BY
+            el.exercise_id,
+            sl.started_at DESC,
+            sl.id DESC,
+            e.weight DESC NULLS LAST,
+            e.reps DESC NULLS LAST
+    ),
+    equalled AS (
+        -- Record égalé: the best element of the note equals the record, in
+        -- weight and repetitions, and the last time was below it. Without a
+        -- last time, or with the same performance the last time, none.
+        SELECT b.*
+        FROM best b
+        JOIN record_before r
+          ON r.exercise_id = b.exercise_id
+         AND r.weight = b.weight
+         AND r.reps IS NOT DISTINCT FROM b.reps
+        JOIN last_time l ON l.exercise_id = b.exercise_id
+        WHERE NOT (l.weight = r.weight AND l.reps IS NOT DISTINCT FROM r.reps)
+    ),
+    all_records AS (
+        -- Every record of the note: max weight, repetitions at each weight,
+        -- and the record equalled (which beats nothing: no previous value).
+        SELECT
+            h.exercise_id,
+            'max_weight' AS kind,
+            h.weight AS value,
+            b.weight AS previous,
+            h.weight,
+            h.reps,
+            h.round_number,
+            h.order_in_round_log,
+            h.set_number
+        FROM best h
+        JOIN record_before b ON b.exercise_id = h.exercise_id
+        WHERE h.weight > b.weight
+        UNION ALL
+        SELECT
+            r.exercise_id,
+            'max_reps_at_weight',
+            r.reps,
+            r.previous,
+            r.weight,
+            r.reps,
+            r.round_number,
+            r.order_in_round_log,
+            r.set_number
+        FROM reps_records r
+        UNION ALL
+        SELECT
+            q.exercise_id,
+            'equalled',
+            q.weight,
+            NULL,
+            q.weight,
+            q.reps,
+            q.round_number,
+            q.order_in_round_log,
+            q.set_number
+        FROM equalled q
+    ),
+    records AS (
+        -- The records of each exercise in order: max weight, repetitions
+        -- from the heaviest weight down, then the record equalled. The first
+        -- is the main record, unless it is a record equalled.
+        SELECT
+            a.*,
+            row_number() OVER (
+                PARTITION BY a.exercise_id
+                ORDER BY
+                    CASE a.kind
+                        WHEN 'max_weight' THEN 0
+                        WHEN 'max_reps_at_weight' THEN 1
+                        ELSE 2
+                    END,
+                    a.weight DESC
+            ) AS rank
+        FROM all_records a
+    ),
+    since_last_time AS (
+        -- The best element of the note against the last time's. Only
+        -- progress and equality are verdicts; heavier with fewer repetitions
+        -- gives both performances without a judgement; a drop gives nothing.
+        SELECT
+            b.exercise_id,
+            jsonb_build_object(
+                'verdict', v.verdict,
+                'previous', jsonb_build_object('weight', l.weight, 'reps', l.reps),
+                'current', jsonb_build_object('weight', b.weight, 'reps', b.reps),
+                'position', jsonb_build_object(
+                    'round_number', b.round_number,
+                    'order_in_round_log', b.order_in_round_log,
+                    'set_number', b.set_number
+                )
+            ) AS comparison
+        FROM best b
+        JOIN last_time l ON l.exercise_id = b.exercise_id
+        CROSS JOIN note
+        CROSS JOIN LATERAL (
+            SELECT CASE
+                WHEN b.weight > l.weight AND b.reps < l.reps THEN 'heavier_fewer_reps'
+                WHEN b.weight > l.weight THEN 'progress'
+                WHEN b.weight = l.weight AND b.reps > l.reps THEN 'progress'
+                WHEN b.weight = l.weight
+                 AND b.reps IS NOT DISTINCT FROM l.reps
+                 AND (note.session_type <> 'HIIT' OR b.weight > 0) THEN 'equal'
+            END AS verdict
+        ) v
+        WHERE v.verdict IS NOT NULL
+    ),
+    compared AS (
+        -- The earlier times the note's AMRAP score is compared with: every
+        -- earlier note of the same program session whose planned session
+        -- snapshot (version 1) has the same duration as the note's, even if
+        -- its exercises, repetitions or weights have changed. Without a
+        -- snapshot of the note, or without a program session, none.
+        SELECT sl.id, sl.started_at
+        FROM note
+        JOIN public.session_logs sl
+          ON sl.user_id = note.user_id
+         AND sl.session_id = note.session_id
+         AND sl.session_type = note.session_type
+         AND sl.started_at < note.started_at
+        WHERE note.session_type = 'AMRAP'
+          AND note.snapshot->'version' = '1'::jsonb
+          AND jsonb_typeof(note.snapshot->'duration') = 'number'
+          AND sl.planned_session_snapshot->'version' = '1'::jsonb
+          AND sl.planned_session_snapshot->'duration' = note.snapshot->'duration'
+    ),
+    scored AS (
+        -- The AMRAP notes whose score is computed: the note and the earlier
+        -- times it is compared with.
+        SELECT note.id, note.started_at
+        FROM note
+        WHERE note.session_type = 'AMRAP'
+        UNION ALL
+        SELECT c.id, c.started_at
+        FROM compared c
+    ),
+    scored_rounds AS (
+        -- Each round of a scored note: whether it is completed, how many
+        -- elements of it were performed and their repetitions.
+        SELECT
+            s.id AS session_log_id,
+            rl.is_completed,
+            count(e.reps) AS performed,
+            COALESCE(sum(e.reps), 0) AS reps
+        FROM scored s
+        JOIN public.round_logs rl ON rl.session_log_id = s.id
+        LEFT JOIN public.exercises_logs el ON el.round_log_id = rl.id
+        LEFT JOIN LATERAL public.performed_elements('AMRAP', el.performance) e ON true
+        GROUP BY s.id, rl.id, rl.is_completed
+    ),
+    scores AS (
+        -- The AMRAP score of each scored note: its completed rounds holding a
+        -- performed element, then the repetitions performed in its unfinished
+        -- round.
+        SELECT
+            s.id,
+            s.started_at,
+            count(*) FILTER (WHERE r.is_completed AND r.performed > 0) AS rounds,
+            COALESCE(sum(r.reps) FILTER (WHERE NOT r.is_completed), 0) AS reps
+        FROM scored s
+        LEFT JOIN scored_rounds r ON r.session_log_id = s.id
+        GROUP BY s.id, s.started_at
+    ),
+    best_before AS (
+        -- The best score of the earlier times compared: the most rounds,
+        -- then the most repetitions.
+        SELECT s.rounds, s.reps
+        FROM scores s
+        JOIN compared c ON c.id = s.id
+        ORDER BY s.rounds DESC, s.reps DESC
+        LIMIT 1
+    ),
+    latest_before AS (
+        -- The score of the most recent earlier time compared.
+        SELECT s.rounds, s.reps
+        FROM scores s
+        JOIN compared c ON c.id = s.id
+        ORDER BY s.started_at DESC, s.id DESC
+        LIMIT 1
+    ),
+    amrap_score AS (
+        -- The note's AMRAP score, its record and its comparison with the
+        -- most recent earlier time. More rounds wins, then, at equal rounds,
+        -- more repetitions. Beating every earlier time is a record; equalling
+        -- the best of them after a most recent time below it is a record
+        -- equalled. Only progress and equality since the most recent time are
+        -- verdicts. Never the first time.
+        SELECT jsonb_build_object(
+            'rounds', n.rounds,
+            'reps', n.reps,
+            'record', CASE
+                WHEN (n.rounds, n.reps) > (b.rounds, b.reps) THEN jsonb_build_object(
+                    'kind', 'max_score',
+                    'previous', jsonb_build_object('rounds', b.rounds, 'reps', b.reps)
+                )
+                WHEN (n.rounds, n.reps) = (b.rounds, b.reps)
+                 AND (l.rounds, l.reps) < (b.rounds, b.reps) THEN jsonb_build_object(
+                    'kind', 'equalled',
+                    'previous', NULL
+                )
+            END,
+            'since_last_time', CASE
+                WHEN (n.rounds, n.reps) > (l.rounds, l.reps) THEN jsonb_build_object(
+                    'verdict', 'progress',
+                    'previous', jsonb_build_object('rounds', l.rounds, 'reps', l.reps)
+                )
+                WHEN (n.rounds, n.reps) = (l.rounds, l.reps) THEN jsonb_build_object(
+                    'verdict', 'equal',
+                    'previous', jsonb_build_object('rounds', l.rounds, 'reps', l.reps)
+                )
+            END
+        ) AS score
+        FROM note
+        JOIN scores n ON n.id = note.id
+        LEFT JOIN best_before b ON true
+        LEFT JOIN latest_before l ON true
+    )
+    SELECT jsonb_build_object(
+        'exercises', COALESCE(
+            (
+                SELECT jsonb_agg(
+                    jsonb_build_object(
+                        'exercise_id', x.exercise_id,
+                        'exercise_name', x.exercise_name,
+                        'records', COALESCE(
+                            (
+                                SELECT jsonb_agg(
+                                    jsonb_build_object(
+                                        'kind', r.kind,
+                                        'value', r.value,
+                                        'previous', r.previous,
+                                        'weight', r.weight,
+                                        'reps', r.reps,
+                                        'is_main', r.rank = 1 AND r.kind <> 'equalled',
+                                        'position', jsonb_build_object(
+                                            'round_number', r.round_number,
+                                            'order_in_round_log', r.order_in_round_log,
+                                            'set_number', r.set_number
+                                        )
+                                    )
+                                    ORDER BY r.rank
+                                )
+                                FROM records r
+                                WHERE r.exercise_id = x.exercise_id
+                            ),
+                            '[]'::jsonb
+                        ),
+                        'since_last_time', (
+                            SELECT s.comparison
+                            FROM since_last_time s
+                            WHERE s.exercise_id = x.exercise_id
+                        )
+                    )
+                    ORDER BY x.round_number, x.order_in_round_log
+                )
+                FROM exercises x
+            ),
+            '[]'::jsonb
+        ),
+        'amrap_score', (SELECT a.score FROM amrap_score a)
+    )
+    FROM note;
+$$;
+
+COMMENT ON FUNCTION public.get_session_log_records(bigint) IS
+    'The records content of a note of the signed-in athlete (max weight, repetitions at a weight, record equalled, the main record), computed at the date of the session against the earlier sessions in the same format, and since the last time of its program session; for an AMRAP note, its score compared with the earlier times of its program session at equal duration (ADR 0005). NULL for a note that is not theirs.';
