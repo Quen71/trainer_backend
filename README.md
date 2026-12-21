@@ -200,16 +200,24 @@ final Session authoritativeSession = response.session;
 
 ### History (`HistoryService`)
 
-Log a completed session and retrieve past logs:
+Log a completed session, retrieve past logs and read a note with its records content:
 
 ```dart
 // Log a session
 final CreateSessionLogResponse response = await HistoryService.createSessionLog(sessionLog);
-// response contains the created log and an updated session preview
+// response contains the created log, an updated session preview and the
+// note's records content (response.records), for the session recap
 
 // Fetch paginated session logs
 final List<SessionLog> logs = await HistoryService.fetchUserSessionsLogs(page: 0, pageSize: 10);
+
+// Read one note with its records content, on each opening of its detail
+// (no cache): each verdict tells whether a later session has beaten it since
+// (« de l'époque »)
+final SessionLogWithRecords note = await HistoryService.fetchSessionLogWithRecords(sessionLogId);
 ```
+
+> **Errors**: `fetchSessionLogWithRecords` throws a `TrainerBackendHistoryException` with `TrainerBackendHistoryErrorCode.sessionLogNotFound` for a note that does not exist and for another athlete's note alike; `setSessionLogMeasures` throws a `TrainerBackendSessionMeasuresException` when it refuses a write.
 
 ### Subscriptions (`SubscriptionsService`)
 
@@ -268,6 +276,9 @@ The package includes a comprehensive set of data models to represent all backend
 - **`Session`**: A single workout day, composed of `Exercise` objects. Exists as a sealed class (`ClassicSession`, `AmrapSession`, etc.).
 - **`Exercise`**: A specific exercise within a session, with `templateParameters` and optional `objectiveParameters` for progression.
 - **`SessionLog`**: A record of a completed workout, containing `RoundLog` and `ExerciseLog` data.
+- **`CreateSessionLogResponse`**: The recorded `sessionLog`, the updated session preview and its `records` (a `SessionLogRecords`).
+- **`SessionLogRecords`**: The records content of a note, computed by the backend at the date of its session: per exercise (`ExerciseRecords`) its records, its progress since the last time, its Histogramme des charges and whether it has a sheet; the AMRAP score for an AMRAP note. Each verdict carries `beatenSince` once a later session has beaten it (« de l'époque »).
+- **`SessionLogWithRecords`**: A note (`sessionLog`) with its `records`, as `fetchSessionLogWithRecords` returns it.
 - **`SubscriptionSummary`**: Active subscription with entitlement, product info, and limits.
 - **`FeatureAccess`**: Result of a feature access check (`hasAccess`, `featureKey`, `limits`).
 - **`SubscriptionLimitsWithUsage`**: Subscription limits combined with current usage counts.
