@@ -6,6 +6,9 @@ void main() {
     'kind': kind,
     'value': 82.5,
     'previous': 80,
+    'weight': 82.5,
+    'reps': 3,
+    'is_main': true,
     'position': <String, dynamic>{
       'round_number': 1,
       'order_in_round_log': 0,
@@ -31,6 +34,39 @@ void main() {
     expect(maxWeight.value, 82.5);
     expect(maxWeight.previous, 80);
     expect(maxWeight.position.setNumber, 2);
+  });
+
+  test('a repetitions record is read with its weight and whether it is the main record', () {
+    final ExerciseRecord reps = ExerciseRecord.fromJson(<String, dynamic>{
+      ...record('max_reps_at_weight'),
+      'value': 10,
+      'previous': 8,
+      'weight': 60,
+      'reps': 10,
+      'is_main': false,
+    });
+
+    expect(reps.kind, ExerciseRecordKind.maxRepsAtWeight);
+    expect(reps.value, 10);
+    expect(reps.previous, 8);
+    expect(reps.weight, 60);
+    expect(reps.reps, 10);
+    expect(reps.isMain, isFalse);
+  });
+
+  test('a record equalled is read without a previous value', () {
+    final ExerciseRecord equalled = ExerciseRecord.fromJson(<String, dynamic>{
+      ...record('equalled'),
+      'value': 20,
+      'previous': null,
+      'weight': 20,
+      'reps': null,
+      'is_main': false,
+    });
+
+    expect(equalled.kind, ExerciseRecordKind.equalled);
+    expect(equalled.previous, isNull);
+    expect(equalled.reps, isNull);
   });
 
   test('a record of a kind the package does not know is left out', () {

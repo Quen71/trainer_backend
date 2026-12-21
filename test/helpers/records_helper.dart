@@ -72,11 +72,14 @@ class RecordsHelper {
   /// Records [session] (AMRAP, EMOM or HIIT) on [on], one round per entry of
   /// [weights], each round holding the session's first planned exercise at
   /// that weight; a `null` weight is an element the athlete skipped, holding a
-  /// heavy last target ([skippedTarget]) that must never count.
+  /// heavy last target ([skippedTarget]) that must never count. [reps] gives
+  /// the repetitions of each round (AMRAP and EMOM); by default 15 in AMRAP
+  /// and 12 in EMOM.
   static Future<CreateSessionLogResponse> recordRounds(
     Session session, {
     required DateTime on,
     required List<double?> weights,
+    List<int>? reps,
   }) {
     final DateTime endedAt = on.add(const Duration(hours: 1));
     RoundLog<T> round<T extends ExerciseLog>(int index, T exercise) =>
@@ -97,7 +100,7 @@ class RecordsHelper {
               AmrapExerciseLog.forCreation(
                 sessionExerciseId: session.exercises.first.id,
                 orderInRoundLog: 0,
-                repsNumber: 15,
+                repsNumber: reps?[i] ?? 15,
                 weight: weights[i] ?? skippedTarget,
               ).copyWith(isSkipped: weights[i] == null),
             ),
@@ -116,7 +119,7 @@ class RecordsHelper {
                 sessionExerciseId: session.exercises.first.id,
                 orderInRoundLog: 0,
                 duration: const Duration(seconds: 40),
-                repsNumber: 12,
+                repsNumber: reps?[i] ?? 12,
                 weight: weights[i] ?? skippedTarget,
               ).copyWith(isSkipped: weights[i] == null),
             ),

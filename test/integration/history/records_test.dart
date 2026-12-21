@@ -68,6 +68,34 @@ void main() {
       .singleWhere((ExerciseRecords e) => e.exerciseName == 'Exercise 1')
       .sinceLastTime;
 
+  /// The records of the note's exercise named `Exercise 1` of [kind].
+  List<ExerciseRecord> recordsOfKind(
+    CreateSessionLogResponse response,
+    ExerciseRecordKind kind,
+  ) => recordsOf(response).where((ExerciseRecord r) => r.kind == kind).toList();
+
+  /// Records `Exercise 1` of one Classic session with each entry of
+  /// [earlier] on its own day, oldest first, then [now] yesterday, and
+  /// returns yesterday's response.
+  Future<CreateSessionLogResponse> recordClassicDays(
+    List<List<(double, int)>> earlier,
+    List<(double, int)> now,
+  ) async {
+    final ClassicSession session = await storedClassic();
+    for (int i = 0; i < earlier.length; i++) {
+      await RecordsHelper.recordClassic(
+        session,
+        on: RecordsHelper.daysAgo(earlier.length + 1 - i),
+        places: <List<SetLog>>[RecordsHelper.sets(earlier[i])],
+      );
+    }
+    return RecordsHelper.recordClassic(
+      session,
+      on: RecordsHelper.daysAgo(1),
+      places: <List<SetLog>>[RecordsHelper.sets(now)],
+    );
+  }
+
   group('max weight record', () {
     test('the heaviest set beating every earlier session is a record, with the value before and its set', () async {
       final ClassicSession session = await storedClassic();
@@ -118,7 +146,7 @@ void main() {
               ],
             );
 
-        expect(recordsOf(response), isEmpty);
+        expect(recordsOfKind(response, ExerciseRecordKind.maxWeight), isEmpty);
       },
     );
 
@@ -363,6 +391,361 @@ void main() {
         },
       );
     }
+  });
+
+  group('max reps at a weight', () {
+    test('more repetitions at a weight already practiced is a record, with the repetitions before, its weight and its set', () async {
+      final CreateSessionLogResponse response = await recordClassicDays(
+        <List<(double, int)>>[
+          <(double, int)>[(80, 5), (60, 8)],
+        ],
+        <(double, int)>[(80, 5), (60, 10)],
+      );
+
+      final ExerciseRecord record = recordsOf(response).single;
+      expect(record.kind, ExerciseRecordKind.maxRepsAtWeight);
+      expect(record.value, 10);
+      expect(record.previous, 8);
+      expect(record.weight, 60);
+      expect(record.reps, 10);
+      expect(record.position.roundNumber, 1);
+      expect(record.position.orderInRoundLog, 0);
+      expect(record.position.setNumber, 2);
+    });
+    test(
+      'a weight never practiced before gives no repetitions record',
+      () async {
+        final CreateSessionLogResponse response = await recordClassicDays(
+          <List<(double, int)>>[
+            <(double, int)>[(60, 8)],
+          ],
+          <(double, int)>[(55, 12)],
+        );
+
+        expect(recordsOf(response), isEmpty);
+      },
+    );
+
+    test('more repetitions at a weight is no record when a heavier weight was done with as many before', () async {
+      final CreateSessionLogResponse response = await recordClassicDays(
+        <List<(double, int)>>[
+          <(double, int)>[(80, 10), (60, 8)],
+        ],
+        <(double, int)>[(60, 10)],
+      );
+
+      expect(recordsOf(response), isEmpty);
+    });
+
+    test('more repetitions at a weight is no record when a heavier weight is done with as many in the same session', () async {
+      final CreateSessionLogResponse response = await recordClassicDays(
+        <List<(double, int)>>[
+          <(double, int)>[(80, 8), (60, 8)],
+        ],
+        <(double, int)>[(80, 10), (60, 10)],
+      );
+
+      expect(recordsOf(response).map((ExerciseRecord r) => r.weight), <double>[
+        80,
+      ]);
+    });
+    for (final (String format, Future<Session> Function() stored)
+        in <(String, Future<Session> Function())>[
+          ('AMRAP', SessionLogHelper.storedAmrapSession),
+          (
+            'EMOM',
+            () => SessionLogHelper.storedSession<EmomSession>(
+              TestPrograms.createEmomSession(
+                name: 'EMOM Session',
+                orderInProgram: 0,
+              ),
+            ),
+          ),
+        ]) {
+      test(
+        'in $format, more repetitions in one round at a weight already practiced is a record',
+        () async {
+          final Session session = await stored();
+          await RecordsHelper.recordRounds(
+            session,
+            on: RecordsHelper.daysAgo(2),
+            weights: <double?>[20],
+            reps: <int>[10],
+          );
+
+          final CreateSessionLogResponse response =
+              await RecordsHelper.recordRounds(
+                session,
+                on: RecordsHelper.daysAgo(1),
+                weights: <double?>[20, 20],
+                reps: <int>[10, 14],
+              );
+
+          final ExerciseRecord record = recordsOf(response).single;
+          expect(record.kind, ExerciseRecordKind.maxRepsAtWeight);
+          expect(record.value, 14);
+          expect(record.previous, 10);
+          expect(record.weight, 20);
+          expect(record.position.roundNumber, 2);
+          expect(record.position.setNumber, isNull);
+        },
+      );
+    }
+
+    test('in HIIT, there is never a repetitions record', () async {
+      final HiitSession session =
+          await SessionLogHelper.storedSession<HiitSession>(
+            TestPrograms.createHiitSession(
+              name: 'HIIT Session',
+              orderInProgram: 0,
+            ),
+          );
+      await RecordsHelper.recordRounds(
+        session,
+        on: RecordsHelper.daysAgo(2),
+        weights: <double?>[20],
+      );
+
+      final CreateSessionLogResponse response =
+          await RecordsHelper.recordRounds(
+            session,
+            on: RecordsHelper.daysAgo(1),
+            weights: <double?>[20, 20],
+          );
+
+      expect(recordsOf(response), isEmpty);
+    });
+  });
+
+  group('body weight', () {
+    test(
+      'the most repetitions in one set at body weight is a record',
+      () async {
+        final CreateSessionLogResponse response = await recordClassicDays(
+          <List<(double, int)>>[
+            <(double, int)>[(0, 10), (0, 8)],
+          ],
+          <(double, int)>[(0, 9), (0, 12)],
+        );
+
+        final ExerciseRecord record = recordsOf(response).single;
+        expect(record.kind, ExerciseRecordKind.maxRepsAtWeight);
+        expect(record.weight, 0);
+        expect(record.value, 12);
+        expect(record.previous, 10);
+        expect(record.position.setNumber, 2);
+      },
+    );
+
+    test('the first weight added is a max weight record', () async {
+      final CreateSessionLogResponse response = await recordClassicDays(
+        <List<(double, int)>>[
+          <(double, int)>[(0, 12)],
+        ],
+        <(double, int)>[(5, 8)],
+      );
+
+      final ExerciseRecord record = recordsOf(response).single;
+      expect(record.kind, ExerciseRecordKind.maxWeight);
+      expect(record.value, 5);
+      expect(record.previous, 0);
+    });
+  });
+
+  group('record equalled', () {
+    test('the best set equalling the record after a last time below it is a record equalled, with its weight, its repetitions and its set', () async {
+      final CreateSessionLogResponse response = await recordClassicDays(
+        <List<(double, int)>>[
+          <(double, int)>[(100, 5)],
+          <(double, int)>[(90, 5)],
+        ],
+        <(double, int)>[(95, 8), (100, 5)],
+      );
+
+      final ExerciseRecord record = recordsOf(response).single;
+      expect(record.kind, ExerciseRecordKind.equalled);
+      expect(record.weight, 100);
+      expect(record.reps, 5);
+      expect(record.previous, isNull);
+      expect(record.position.setNumber, 2);
+    });
+
+    test(
+      'the same performance as the last time is no record equalled',
+      () async {
+        final CreateSessionLogResponse response = await recordClassicDays(
+          <List<(double, int)>>[
+            <(double, int)>[(100, 5)],
+          ],
+          <(double, int)>[(100, 5)],
+        );
+
+        expect(recordsOf(response), isEmpty);
+      },
+    );
+
+    test('a best set below the record is no record equalled', () async {
+      final CreateSessionLogResponse response = await recordClassicDays(
+        <List<(double, int)>>[
+          <(double, int)>[(100, 5)],
+          <(double, int)>[(90, 5)],
+        ],
+        <(double, int)>[(100, 4)],
+      );
+
+      expect(recordsOf(response), isEmpty);
+    });
+
+    test(
+      'a record made in another session is equalled after a last time below it',
+      () async {
+        final ClassicSession other = await storedClassic(
+          programName: 'Other Program for Records',
+        );
+        final ClassicSession session = await storedClassic();
+        await RecordsHelper.recordClassic(
+          other,
+          on: RecordsHelper.daysAgo(3),
+          places: <List<SetLog>>[
+            RecordsHelper.sets(<(double, int)>[(100, 5)]),
+          ],
+        );
+        await RecordsHelper.recordClassic(
+          session,
+          on: RecordsHelper.daysAgo(2),
+          places: <List<SetLog>>[
+            RecordsHelper.sets(<(double, int)>[(90, 5)]),
+          ],
+        );
+
+        final CreateSessionLogResponse response =
+            await RecordsHelper.recordClassic(
+              session,
+              on: RecordsHelper.daysAgo(1),
+              places: <List<SetLog>>[
+                RecordsHelper.sets(<(double, int)>[(100, 5)]),
+              ],
+            );
+
+        expect(recordsOf(response).single.kind, ExerciseRecordKind.equalled);
+      },
+    );
+
+    test(
+      'without a last time, equalling the record is no record equalled',
+      () async {
+        final ClassicSession other = await storedClassic(
+          programName: 'Other Program for Records',
+        );
+        final ClassicSession session = await storedClassic();
+        await RecordsHelper.recordClassic(
+          other,
+          on: RecordsHelper.daysAgo(2),
+          places: <List<SetLog>>[
+            RecordsHelper.sets(<(double, int)>[(100, 5)]),
+          ],
+        );
+
+        final CreateSessionLogResponse response =
+            await RecordsHelper.recordClassic(
+              session,
+              on: RecordsHelper.daysAgo(1),
+              places: <List<SetLog>>[
+                RecordsHelper.sets(<(double, int)>[(100, 5)]),
+              ],
+            );
+
+        expect(recordsOf(response), isEmpty);
+      },
+    );
+
+    test('in HIIT, the record weight after a last time below it is a record equalled', () async {
+      final HiitSession session =
+          await SessionLogHelper.storedSession<HiitSession>(
+            TestPrograms.createHiitSession(
+              name: 'HIIT Session',
+              orderInProgram: 0,
+            ),
+          );
+      await RecordsHelper.recordRounds(
+        session,
+        on: RecordsHelper.daysAgo(3),
+        weights: <double?>[20],
+      );
+      await RecordsHelper.recordRounds(
+        session,
+        on: RecordsHelper.daysAgo(2),
+        weights: <double?>[15],
+      );
+
+      final CreateSessionLogResponse response =
+          await RecordsHelper.recordRounds(
+            session,
+            on: RecordsHelper.daysAgo(1),
+            weights: <double?>[15, 20],
+          );
+
+      final ExerciseRecord record = recordsOf(response).single;
+      expect(record.kind, ExerciseRecordKind.equalled);
+      expect(record.weight, 20);
+      expect(record.reps, isNull);
+      expect(record.position.roundNumber, 2);
+    });
+  });
+
+  group('main record', () {
+    test(
+      'the max weight record is the main record, beside a repetitions record',
+      () async {
+        final CreateSessionLogResponse response = await recordClassicDays(
+          <List<(double, int)>>[
+            <(double, int)>[(80, 5), (60, 8)],
+          ],
+          <(double, int)>[(85, 5), (60, 10)],
+        );
+
+        expect(
+          recordsOf(response)
+              .map((ExerciseRecord r) => (r.kind, r.weight, r.isMain)),
+          <(ExerciseRecordKind, double, bool)>[
+            (ExerciseRecordKind.maxWeight, 85, true),
+            (ExerciseRecordKind.maxRepsAtWeight, 60, false),
+          ],
+        );
+      },
+    );
+
+    test('without a max weight record, the repetitions record at the heaviest weight is the main record', () async {
+      final CreateSessionLogResponse response = await recordClassicDays(
+        <List<(double, int)>>[
+          <(double, int)>[(60, 8), (70, 6)],
+        ],
+        <(double, int)>[(60, 10), (70, 8)],
+      );
+
+      expect(
+        recordsOf(response)
+            .map((ExerciseRecord r) => (r.kind, r.weight, r.isMain)),
+        <(ExerciseRecordKind, double, bool)>[
+          (ExerciseRecordKind.maxRepsAtWeight, 70, true),
+          (ExerciseRecordKind.maxRepsAtWeight, 60, false),
+        ],
+      );
+    });
+
+    test('a record equalled is never the main record', () async {
+      final CreateSessionLogResponse response = await recordClassicDays(
+        <List<(double, int)>>[
+          <(double, int)>[(100, 5)],
+          <(double, int)>[(90, 5)],
+        ],
+        <(double, int)>[(100, 5)],
+      );
+
+      final ExerciseRecord record = recordsOf(response).single;
+      expect(record.kind, ExerciseRecordKind.equalled);
+      expect(record.isMain, isFalse);
+    });
   });
 
   group('since last time', () {

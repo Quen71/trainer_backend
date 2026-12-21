@@ -44,10 +44,13 @@ ExerciseRecord _$ExerciseRecordFromJson(Map<String, dynamic> json) =>
     ExerciseRecord(
       kind: $enumDecode(_$ExerciseRecordKindEnumMap, json['kind']),
       value: (json['value'] as num).toDouble(),
-      previous: (json['previous'] as num).toDouble(),
+      weight: (json['weight'] as num).toDouble(),
+      isMain: json['is_main'] as bool,
+      previous: (json['previous'] as num?)?.toDouble(),
       position: RecordPosition.fromJson(
         json['position'] as Map<String, dynamic>,
       ),
+      reps: (json['reps'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$ExerciseRecordToJson(ExerciseRecord instance) =>
@@ -55,11 +58,16 @@ Map<String, dynamic> _$ExerciseRecordToJson(ExerciseRecord instance) =>
       'kind': _$ExerciseRecordKindEnumMap[instance.kind]!,
       'value': instance.value,
       'previous': instance.previous,
+      'weight': instance.weight,
+      'reps': instance.reps,
+      'is_main': instance.isMain,
       'position': instance.position.toJson(),
     };
 
 const _$ExerciseRecordKindEnumMap = {
   ExerciseRecordKind.maxWeight: 'max_weight',
+  ExerciseRecordKind.maxRepsAtWeight: 'max_reps_at_weight',
+  ExerciseRecordKind.equalled: 'equalled',
 };
 
 RecordPosition _$RecordPositionFromJson(Map<String, dynamic> json) =>

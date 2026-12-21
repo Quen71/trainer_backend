@@ -86,7 +86,20 @@ enum ExerciseRecordKind {
   /// The heaviest weight performed beats every earlier session of the same
   /// exercise in the same format.
   @JsonValue('max_weight')
-  maxWeight('max_weight');
+  maxWeight('max_weight'),
+
+  /// More repetitions in one element at a weight already practiced than
+  /// ever at that weight, with no heavier weight ever performed with as many
+  /// repetitions. At body weight (0 kg), the most repetitions in one set.
+  /// Never in HIIT.
+  @JsonValue('max_reps_at_weight')
+  maxRepsAtWeight('max_reps_at_weight'),
+
+  /// Record égalé: the best element equals the record (its weight and its
+  /// repetitions) after a last time below it. Doing the same performance
+  /// again from one time to the next is not one.
+  @JsonValue('equalled')
+  equalled('equalled');
 
   const ExerciseRecordKind(this.jsonValue);
 
@@ -101,8 +114,11 @@ class ExerciseRecord {
   const ExerciseRecord({
     required this.kind,
     required this.value,
-    required this.previous,
+    required this.weight,
+    required this.isMain,
+    this.previous,
     required this.position,
+    this.reps,
   });
 
   /// Creates an [ExerciseRecord] from a JSON object.
@@ -113,11 +129,26 @@ class ExerciseRecord {
   final ExerciseRecordKind kind;
 
   /// The value reached in this session: for [ExerciseRecordKind.maxWeight],
-  /// the weight in kg.
+  /// the weight in kg; for [ExerciseRecordKind.maxRepsAtWeight], the
+  /// repetitions at [weight]; for [ExerciseRecordKind.equalled], the weight
+  /// in kg of the record equalled.
   final double value;
 
-  /// The best value of the earlier sessions, which [value] beats.
-  final double previous;
+  /// The best value of the earlier sessions, which [value] beats; `null` for
+  /// [ExerciseRecordKind.equalled], which beats nothing.
+  final double? previous;
+
+  /// The weight in kg of the element that made the record; 0 at body weight.
+  final double weight;
+
+  /// The repetitions of the element that made the record; `null` in HIIT,
+  /// which records none.
+  final int? reps;
+
+  /// Whether this is the main record of its exercise: the max weight record,
+  /// otherwise the repetitions record at the heaviest weight. A record
+  /// equalled never is. At most one record of an exercise is the main one.
+  final bool isMain;
 
   /// Where in the session the record was made.
   final RecordPosition position;
