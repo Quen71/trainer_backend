@@ -1,0 +1,146 @@
+import 'package:trainer_backend/models/api/create_session_log_response.dart';
+import 'package:trainer_backend/trainer_backend.dart';
+
+/// Records sessions at chosen dates with chosen performances, for the record
+/// rules of a note's content.
+///
+/// The sessions must already be stored (see `SessionLogHelper.storedSession`).
+/// Cleanup is left to the caller.
+class RecordsHelper {
+  RecordsHelper._();
+
+  /// The weight a skipped element of [recordRounds] holds, as its last
+  /// target: heavier than any weight the tests perform.
+  static const double skippedTarget = 200;
+
+  /// The moment [days] days before now: sessions are compared by date, so
+  /// each test places its sessions in the past, oldest first.
+  static DateTime daysAgo(int days) =>
+      DateTime.now().subtract(Duration(days: days));
+
+  /// A set of [reps] repetitions at [weight] kg, numbered [number] in its
+  /// exercise.
+  static SetLog set(
+    double weight,
+    int reps, {
+    int number = 1,
+    bool skipped = false,
+  }) => SetLog(
+    number: number,
+    weight: weight,
+    reps: reps,
+    restDuration: const Duration(minutes: 1),
+    isSkipped: skipped,
+  );
+
+  /// Sets numbered from 1, one per `(weight, reps)` pair.
+  static List<SetLog> sets(List<(double, int)> performances) => <SetLog>[
+    for (int i = 0; i < performances.length; i++)
+      set(performances[i].$1, performances[i].$2, number: i + 1),
+  ];
+
+  /// Records [session] on [on], with [places][i] as the sets performed at the
+  /// session's i-th planned exercise. A place left out is not recorded.
+  static Future<CreateSessionLogResponse> recordClassic(
+    ClassicSession session, {
+    required DateTime on,
+    required List<List<SetLog>> places,
+  }) => HistoryService.createSessionLog(
+    ClassicSessionLog.forCreation(
+      sessionId: session.id,
+      name: session.name,
+      startedAt: on,
+      endedAt: on.add(const Duration(hours: 1)),
+      rounds: <RoundLog<ClassicExerciseLog>>[
+        RoundLog<ClassicExerciseLog>.forCreation(
+          roundNumber: 1,
+          exercises: <ClassicExerciseLog>[
+            for (int i = 0; i < places.length; i++)
+              ClassicExerciseLog.forCreation(
+                sessionExerciseId: session.exercises[i].id,
+                orderInRoundLog: i,
+                sets: places[i],
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  /// Records [session] (AMRAP, EMOM or HIIT) on [on], one round per entry of
+  /// [weights], each round holding the session's first planned exercise at
+  /// that weight; a `null` weight is an element the athlete skipped, holding a
+  /// heavy last target ([skippedTarget]) that must never count.
+  static Future<CreateSessionLogResponse> recordRounds(
+    Session session, {
+    required DateTime on,
+    required List<double?> weights,
+  }) {
+    final DateTime endedAt = on.add(const Duration(hours: 1));
+    RoundLog<T> round<T extends ExerciseLog>(int index, T exercise) =>
+        RoundLog<T>.forCreation(
+          roundNumber: index + 1,
+          exercises: <T>[exercise],
+        );
+    final SessionLog log = switch (session) {
+      AmrapSession() => AmrapSessionLog.forCreation(
+        sessionId: session.id,
+        name: session.name,
+        startedAt: on,
+        endedAt: endedAt,
+        rounds: <RoundLog<AmrapExerciseLog>>[
+          for (int i = 0; i < weights.length; i++)
+            round(
+              i,
+              AmrapExerciseLog.forCreation(
+                sessionExerciseId: session.exercises.first.id,
+                orderInRoundLog: 0,
+                repsNumber: 15,
+                weight: weights[i] ?? skippedTarget,
+              ).copyWith(isSkipped: weights[i] == null),
+            ),
+        ],
+      ),
+      EmomSession() => EmomSessionLog.forCreation(
+        sessionId: session.id,
+        name: session.name,
+        startedAt: on,
+        endedAt: endedAt,
+        rounds: <RoundLog<EmomExerciseLog>>[
+          for (int i = 0; i < weights.length; i++)
+            round(
+              i,
+              EmomExerciseLog.forCreation(
+                sessionExerciseId: session.exercises.first.id,
+                orderInRoundLog: 0,
+                duration: const Duration(seconds: 40),
+                repsNumber: 12,
+                weight: weights[i] ?? skippedTarget,
+              ).copyWith(isSkipped: weights[i] == null),
+            ),
+        ],
+      ),
+      HiitSession() => HiitSessionLog.forCreation(
+        sessionId: session.id,
+        name: session.name,
+        startedAt: on,
+        endedAt: endedAt,
+        rounds: <RoundLog<HiitExerciseLog>>[
+          for (int i = 0; i < weights.length; i++)
+            round(
+              i,
+              HiitExerciseLog.forCreation(
+                sessionExerciseId: session.exercises.first.id,
+                orderInRoundLog: 0,
+                effortDuration: const Duration(seconds: 30),
+                restDuration: const Duration(seconds: 15),
+                weight: weights[i] ?? skippedTarget,
+              ).copyWith(isSkipped: weights[i] == null),
+            ),
+        ],
+      ),
+      _ => throw ArgumentError('Not a round-based session: $session'),
+    };
+    return HistoryService.createSessionLog(log);
+  }
+}
