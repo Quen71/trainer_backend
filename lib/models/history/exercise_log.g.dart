@@ -17,6 +17,10 @@ abstract class _$SetLogCWProxy {
 
   SetLog isSkipped(bool isSkipped);
 
+  SetLog startingObjective(StartingObjective? startingObjective);
+
+  SetLog startingObjectiveMissed(bool? startingObjectiveMissed);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `SetLog(...).copyWith.fieldName(value)`.
@@ -31,6 +35,8 @@ abstract class _$SetLogCWProxy {
     int reps,
     Duration restDuration,
     bool isSkipped,
+    StartingObjective? startingObjective,
+    bool? startingObjectiveMissed,
   });
 }
 
@@ -57,6 +63,14 @@ class _$SetLogCWProxyImpl implements _$SetLogCWProxy {
   @override
   SetLog isSkipped(bool isSkipped) => call(isSkipped: isSkipped);
 
+  @override
+  SetLog startingObjective(StartingObjective? startingObjective) =>
+      call(startingObjective: startingObjective);
+
+  @override
+  SetLog startingObjectiveMissed(bool? startingObjectiveMissed) =>
+      call(startingObjectiveMissed: startingObjectiveMissed);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `SetLog(...).copyWith.fieldName(value)`.
@@ -72,6 +86,8 @@ class _$SetLogCWProxyImpl implements _$SetLogCWProxy {
     Object? reps = const $CopyWithPlaceholder(),
     Object? restDuration = const $CopyWithPlaceholder(),
     Object? isSkipped = const $CopyWithPlaceholder(),
+    Object? startingObjective = const $CopyWithPlaceholder(),
+    Object? startingObjectiveMissed = const $CopyWithPlaceholder(),
   }) {
     return SetLog(
       number: number == const $CopyWithPlaceholder() || number == null
@@ -95,6 +111,15 @@ class _$SetLogCWProxyImpl implements _$SetLogCWProxy {
           ? _value.isSkipped
           // ignore: cast_nullable_to_non_nullable
           : isSkipped as bool,
+      startingObjective: startingObjective == const $CopyWithPlaceholder()
+          ? _value.startingObjective
+          // ignore: cast_nullable_to_non_nullable
+          : startingObjective as StartingObjective?,
+      startingObjectiveMissed:
+          startingObjectiveMissed == const $CopyWithPlaceholder()
+          ? _value.startingObjectiveMissed
+          // ignore: cast_nullable_to_non_nullable
+          : startingObjectiveMissed as bool?,
     );
   }
 }
@@ -115,6 +140,8 @@ abstract class _$ClassicExerciseLogCWProxy {
 
   ClassicExerciseLog orderInRoundLog(int orderInRoundLog);
 
+  ClassicExerciseLog exerciseId(int? exerciseId);
+
   ClassicExerciseLog sets(List<SetLog> sets);
 
   /// Creates a new instance with the provided field values.
@@ -130,6 +157,7 @@ abstract class _$ClassicExerciseLogCWProxy {
     int? sessionExerciseId,
     String exerciseName,
     int orderInRoundLog,
+    int? exerciseId,
     List<SetLog> sets,
   });
 }
@@ -157,6 +185,10 @@ class _$ClassicExerciseLogCWProxyImpl implements _$ClassicExerciseLogCWProxy {
       call(orderInRoundLog: orderInRoundLog);
 
   @override
+  ClassicExerciseLog exerciseId(int? exerciseId) =>
+      call(exerciseId: exerciseId);
+
+  @override
   ClassicExerciseLog sets(List<SetLog> sets) => call(sets: sets);
 
   /// Creates a new instance with the provided field values.
@@ -173,6 +205,7 @@ class _$ClassicExerciseLogCWProxyImpl implements _$ClassicExerciseLogCWProxy {
     Object? sessionExerciseId = const $CopyWithPlaceholder(),
     Object? exerciseName = const $CopyWithPlaceholder(),
     Object? orderInRoundLog = const $CopyWithPlaceholder(),
+    Object? exerciseId = const $CopyWithPlaceholder(),
     Object? sets = const $CopyWithPlaceholder(),
   }) {
     return ClassicExerciseLog(
@@ -195,6 +228,10 @@ class _$ClassicExerciseLogCWProxyImpl implements _$ClassicExerciseLogCWProxy {
           ? _value.orderInRoundLog
           // ignore: cast_nullable_to_non_nullable
           : orderInRoundLog as int,
+      exerciseId: exerciseId == const $CopyWithPlaceholder()
+          ? _value.exerciseId
+          // ignore: cast_nullable_to_non_nullable
+          : exerciseId as int?,
       sets: sets == const $CopyWithPlaceholder() || sets == null
           ? _value.sets
           // ignore: cast_nullable_to_non_nullable
@@ -220,11 +257,17 @@ abstract class _$AmrapExerciseLogCWProxy {
 
   AmrapExerciseLog orderInRoundLog(int orderInRoundLog);
 
+  AmrapExerciseLog exerciseId(int? exerciseId);
+
   AmrapExerciseLog repsNumber(int repsNumber);
 
   AmrapExerciseLog weight(double weight);
 
   AmrapExerciseLog isSkipped(bool isSkipped);
+
+  AmrapExerciseLog startingObjective(StartingObjective? startingObjective);
+
+  AmrapExerciseLog startingObjectiveMissed(bool? startingObjectiveMissed);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -239,9 +282,12 @@ abstract class _$AmrapExerciseLogCWProxy {
     int? sessionExerciseId,
     String exerciseName,
     int orderInRoundLog,
+    int? exerciseId,
     int repsNumber,
     double weight,
     bool isSkipped,
+    StartingObjective? startingObjective,
+    bool? startingObjectiveMissed,
   });
 }
 
@@ -268,6 +314,9 @@ class _$AmrapExerciseLogCWProxyImpl implements _$AmrapExerciseLogCWProxy {
       call(orderInRoundLog: orderInRoundLog);
 
   @override
+  AmrapExerciseLog exerciseId(int? exerciseId) => call(exerciseId: exerciseId);
+
+  @override
   AmrapExerciseLog repsNumber(int repsNumber) => call(repsNumber: repsNumber);
 
   @override
@@ -275,6 +324,14 @@ class _$AmrapExerciseLogCWProxyImpl implements _$AmrapExerciseLogCWProxy {
 
   @override
   AmrapExerciseLog isSkipped(bool isSkipped) => call(isSkipped: isSkipped);
+
+  @override
+  AmrapExerciseLog startingObjective(StartingObjective? startingObjective) =>
+      call(startingObjective: startingObjective);
+
+  @override
+  AmrapExerciseLog startingObjectiveMissed(bool? startingObjectiveMissed) =>
+      call(startingObjectiveMissed: startingObjectiveMissed);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -290,9 +347,12 @@ class _$AmrapExerciseLogCWProxyImpl implements _$AmrapExerciseLogCWProxy {
     Object? sessionExerciseId = const $CopyWithPlaceholder(),
     Object? exerciseName = const $CopyWithPlaceholder(),
     Object? orderInRoundLog = const $CopyWithPlaceholder(),
+    Object? exerciseId = const $CopyWithPlaceholder(),
     Object? repsNumber = const $CopyWithPlaceholder(),
     Object? weight = const $CopyWithPlaceholder(),
     Object? isSkipped = const $CopyWithPlaceholder(),
+    Object? startingObjective = const $CopyWithPlaceholder(),
+    Object? startingObjectiveMissed = const $CopyWithPlaceholder(),
   }) {
     return AmrapExerciseLog(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -314,6 +374,10 @@ class _$AmrapExerciseLogCWProxyImpl implements _$AmrapExerciseLogCWProxy {
           ? _value.orderInRoundLog
           // ignore: cast_nullable_to_non_nullable
           : orderInRoundLog as int,
+      exerciseId: exerciseId == const $CopyWithPlaceholder()
+          ? _value.exerciseId
+          // ignore: cast_nullable_to_non_nullable
+          : exerciseId as int?,
       repsNumber:
           repsNumber == const $CopyWithPlaceholder() || repsNumber == null
           ? _value.repsNumber
@@ -327,6 +391,15 @@ class _$AmrapExerciseLogCWProxyImpl implements _$AmrapExerciseLogCWProxy {
           ? _value.isSkipped
           // ignore: cast_nullable_to_non_nullable
           : isSkipped as bool,
+      startingObjective: startingObjective == const $CopyWithPlaceholder()
+          ? _value.startingObjective
+          // ignore: cast_nullable_to_non_nullable
+          : startingObjective as StartingObjective?,
+      startingObjectiveMissed:
+          startingObjectiveMissed == const $CopyWithPlaceholder()
+          ? _value.startingObjectiveMissed
+          // ignore: cast_nullable_to_non_nullable
+          : startingObjectiveMissed as bool?,
     );
   }
 }
@@ -347,6 +420,8 @@ abstract class _$EmomExerciseLogCWProxy {
 
   EmomExerciseLog orderInRoundLog(int orderInRoundLog);
 
+  EmomExerciseLog exerciseId(int? exerciseId);
+
   EmomExerciseLog duration(Duration duration);
 
   EmomExerciseLog repsNumber(int repsNumber);
@@ -354,6 +429,10 @@ abstract class _$EmomExerciseLogCWProxy {
   EmomExerciseLog weight(double weight);
 
   EmomExerciseLog isSkipped(bool isSkipped);
+
+  EmomExerciseLog startingObjective(StartingObjective? startingObjective);
+
+  EmomExerciseLog startingObjectiveMissed(bool? startingObjectiveMissed);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -368,10 +447,13 @@ abstract class _$EmomExerciseLogCWProxy {
     int? sessionExerciseId,
     String exerciseName,
     int orderInRoundLog,
+    int? exerciseId,
     Duration duration,
     int repsNumber,
     double weight,
     bool isSkipped,
+    StartingObjective? startingObjective,
+    bool? startingObjectiveMissed,
   });
 }
 
@@ -398,6 +480,9 @@ class _$EmomExerciseLogCWProxyImpl implements _$EmomExerciseLogCWProxy {
       call(orderInRoundLog: orderInRoundLog);
 
   @override
+  EmomExerciseLog exerciseId(int? exerciseId) => call(exerciseId: exerciseId);
+
+  @override
   EmomExerciseLog duration(Duration duration) => call(duration: duration);
 
   @override
@@ -408,6 +493,14 @@ class _$EmomExerciseLogCWProxyImpl implements _$EmomExerciseLogCWProxy {
 
   @override
   EmomExerciseLog isSkipped(bool isSkipped) => call(isSkipped: isSkipped);
+
+  @override
+  EmomExerciseLog startingObjective(StartingObjective? startingObjective) =>
+      call(startingObjective: startingObjective);
+
+  @override
+  EmomExerciseLog startingObjectiveMissed(bool? startingObjectiveMissed) =>
+      call(startingObjectiveMissed: startingObjectiveMissed);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -423,10 +516,13 @@ class _$EmomExerciseLogCWProxyImpl implements _$EmomExerciseLogCWProxy {
     Object? sessionExerciseId = const $CopyWithPlaceholder(),
     Object? exerciseName = const $CopyWithPlaceholder(),
     Object? orderInRoundLog = const $CopyWithPlaceholder(),
+    Object? exerciseId = const $CopyWithPlaceholder(),
     Object? duration = const $CopyWithPlaceholder(),
     Object? repsNumber = const $CopyWithPlaceholder(),
     Object? weight = const $CopyWithPlaceholder(),
     Object? isSkipped = const $CopyWithPlaceholder(),
+    Object? startingObjective = const $CopyWithPlaceholder(),
+    Object? startingObjectiveMissed = const $CopyWithPlaceholder(),
   }) {
     return EmomExerciseLog(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -448,6 +544,10 @@ class _$EmomExerciseLogCWProxyImpl implements _$EmomExerciseLogCWProxy {
           ? _value.orderInRoundLog
           // ignore: cast_nullable_to_non_nullable
           : orderInRoundLog as int,
+      exerciseId: exerciseId == const $CopyWithPlaceholder()
+          ? _value.exerciseId
+          // ignore: cast_nullable_to_non_nullable
+          : exerciseId as int?,
       duration: duration == const $CopyWithPlaceholder() || duration == null
           ? _value.duration
           // ignore: cast_nullable_to_non_nullable
@@ -465,6 +565,15 @@ class _$EmomExerciseLogCWProxyImpl implements _$EmomExerciseLogCWProxy {
           ? _value.isSkipped
           // ignore: cast_nullable_to_non_nullable
           : isSkipped as bool,
+      startingObjective: startingObjective == const $CopyWithPlaceholder()
+          ? _value.startingObjective
+          // ignore: cast_nullable_to_non_nullable
+          : startingObjective as StartingObjective?,
+      startingObjectiveMissed:
+          startingObjectiveMissed == const $CopyWithPlaceholder()
+          ? _value.startingObjectiveMissed
+          // ignore: cast_nullable_to_non_nullable
+          : startingObjectiveMissed as bool?,
     );
   }
 }
@@ -485,6 +594,8 @@ abstract class _$HiitExerciseLogCWProxy {
 
   HiitExerciseLog orderInRoundLog(int orderInRoundLog);
 
+  HiitExerciseLog exerciseId(int? exerciseId);
+
   HiitExerciseLog effortDuration(Duration effortDuration);
 
   HiitExerciseLog restDuration(Duration restDuration);
@@ -492,6 +603,10 @@ abstract class _$HiitExerciseLogCWProxy {
   HiitExerciseLog weight(double weight);
 
   HiitExerciseLog isSkipped(bool isSkipped);
+
+  HiitExerciseLog startingObjective(StartingObjective? startingObjective);
+
+  HiitExerciseLog startingObjectiveMissed(bool? startingObjectiveMissed);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -506,10 +621,13 @@ abstract class _$HiitExerciseLogCWProxy {
     int? sessionExerciseId,
     String exerciseName,
     int orderInRoundLog,
+    int? exerciseId,
     Duration effortDuration,
     Duration restDuration,
     double weight,
     bool isSkipped,
+    StartingObjective? startingObjective,
+    bool? startingObjectiveMissed,
   });
 }
 
@@ -536,6 +654,9 @@ class _$HiitExerciseLogCWProxyImpl implements _$HiitExerciseLogCWProxy {
       call(orderInRoundLog: orderInRoundLog);
 
   @override
+  HiitExerciseLog exerciseId(int? exerciseId) => call(exerciseId: exerciseId);
+
+  @override
   HiitExerciseLog effortDuration(Duration effortDuration) =>
       call(effortDuration: effortDuration);
 
@@ -548,6 +669,14 @@ class _$HiitExerciseLogCWProxyImpl implements _$HiitExerciseLogCWProxy {
 
   @override
   HiitExerciseLog isSkipped(bool isSkipped) => call(isSkipped: isSkipped);
+
+  @override
+  HiitExerciseLog startingObjective(StartingObjective? startingObjective) =>
+      call(startingObjective: startingObjective);
+
+  @override
+  HiitExerciseLog startingObjectiveMissed(bool? startingObjectiveMissed) =>
+      call(startingObjectiveMissed: startingObjectiveMissed);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -563,10 +692,13 @@ class _$HiitExerciseLogCWProxyImpl implements _$HiitExerciseLogCWProxy {
     Object? sessionExerciseId = const $CopyWithPlaceholder(),
     Object? exerciseName = const $CopyWithPlaceholder(),
     Object? orderInRoundLog = const $CopyWithPlaceholder(),
+    Object? exerciseId = const $CopyWithPlaceholder(),
     Object? effortDuration = const $CopyWithPlaceholder(),
     Object? restDuration = const $CopyWithPlaceholder(),
     Object? weight = const $CopyWithPlaceholder(),
     Object? isSkipped = const $CopyWithPlaceholder(),
+    Object? startingObjective = const $CopyWithPlaceholder(),
+    Object? startingObjectiveMissed = const $CopyWithPlaceholder(),
   }) {
     return HiitExerciseLog(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -588,6 +720,10 @@ class _$HiitExerciseLogCWProxyImpl implements _$HiitExerciseLogCWProxy {
           ? _value.orderInRoundLog
           // ignore: cast_nullable_to_non_nullable
           : orderInRoundLog as int,
+      exerciseId: exerciseId == const $CopyWithPlaceholder()
+          ? _value.exerciseId
+          // ignore: cast_nullable_to_non_nullable
+          : exerciseId as int?,
       effortDuration:
           effortDuration == const $CopyWithPlaceholder() ||
               effortDuration == null
@@ -607,6 +743,15 @@ class _$HiitExerciseLogCWProxyImpl implements _$HiitExerciseLogCWProxy {
           ? _value.isSkipped
           // ignore: cast_nullable_to_non_nullable
           : isSkipped as bool,
+      startingObjective: startingObjective == const $CopyWithPlaceholder()
+          ? _value.startingObjective
+          // ignore: cast_nullable_to_non_nullable
+          : startingObjective as StartingObjective?,
+      startingObjectiveMissed:
+          startingObjectiveMissed == const $CopyWithPlaceholder()
+          ? _value.startingObjectiveMissed
+          // ignore: cast_nullable_to_non_nullable
+          : startingObjectiveMissed as bool?,
     );
   }
 }
@@ -630,6 +775,12 @@ SetLog _$SetLogFromJson(Map<String, dynamic> json) => SetLog(
     (json['rest_duration'] as num).toInt(),
   ),
   isSkipped: json['is_skipped'] as bool? ?? false,
+  startingObjective: json['starting_objective'] == null
+      ? null
+      : StartingObjective.fromJson(
+          json['starting_objective'] as Map<String, dynamic>,
+        ),
+  startingObjectiveMissed: json['starting_objective_missed'] as bool?,
 );
 
 Map<String, dynamic> _$SetLogToJson(SetLog instance) => <String, dynamic>{
@@ -640,12 +791,22 @@ Map<String, dynamic> _$SetLogToJson(SetLog instance) => <String, dynamic>{
   'is_skipped': instance.isSkipped,
 };
 
+StartingObjective _$StartingObjectiveFromJson(Map<String, dynamic> json) =>
+    StartingObjective(
+      weight: (json['weight'] as num).toDouble(),
+      reps: (json['reps'] as num?)?.toInt(),
+    );
+
+Map<String, dynamic> _$StartingObjectiveToJson(StartingObjective instance) =>
+    <String, dynamic>{'reps': instance.reps, 'weight': instance.weight};
+
 ClassicExerciseLog _$ClassicExerciseLogFromJson(Map<String, dynamic> json) =>
     ClassicExerciseLog(
       id: (json['id'] as num).toInt(),
       sessionExerciseId: (json['session_exercise_id'] as num?)?.toInt(),
       exerciseName: json['exercise_name'] as String,
       orderInRoundLog: (json['order_in_round_log'] as num).toInt(),
+      exerciseId: (json['exercise_id'] as num?)?.toInt(),
       sets: (json['sets'] as List<dynamic>)
           .map((e) => SetLog.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -666,9 +827,16 @@ AmrapExerciseLog _$AmrapExerciseLogFromJson(Map<String, dynamic> json) =>
       sessionExerciseId: (json['session_exercise_id'] as num?)?.toInt(),
       exerciseName: json['exercise_name'] as String,
       orderInRoundLog: (json['order_in_round_log'] as num).toInt(),
+      exerciseId: (json['exercise_id'] as num?)?.toInt(),
       repsNumber: (json['reps_number'] as num).toInt(),
       weight: (json['weight'] as num).toDouble(),
       isSkipped: json['is_skipped'] as bool? ?? false,
+      startingObjective: json['starting_objective'] == null
+          ? null
+          : StartingObjective.fromJson(
+              json['starting_objective'] as Map<String, dynamic>,
+            ),
+      startingObjectiveMissed: json['starting_objective_missed'] as bool?,
     );
 
 Map<String, dynamic> _$AmrapExerciseLogToJson(AmrapExerciseLog instance) =>
@@ -688,12 +856,19 @@ EmomExerciseLog _$EmomExerciseLogFromJson(Map<String, dynamic> json) =>
       sessionExerciseId: (json['session_exercise_id'] as num?)?.toInt(),
       exerciseName: json['exercise_name'] as String,
       orderInRoundLog: (json['order_in_round_log'] as num).toInt(),
+      exerciseId: (json['exercise_id'] as num?)?.toInt(),
       duration: const DurationConverter().fromJson(
         (json['duration'] as num).toInt(),
       ),
       repsNumber: (json['reps_number'] as num).toInt(),
       weight: (json['weight'] as num).toDouble(),
       isSkipped: json['is_skipped'] as bool? ?? false,
+      startingObjective: json['starting_objective'] == null
+          ? null
+          : StartingObjective.fromJson(
+              json['starting_objective'] as Map<String, dynamic>,
+            ),
+      startingObjectiveMissed: json['starting_objective_missed'] as bool?,
     );
 
 Map<String, dynamic> _$EmomExerciseLogToJson(EmomExerciseLog instance) =>
@@ -714,6 +889,7 @@ HiitExerciseLog _$HiitExerciseLogFromJson(Map<String, dynamic> json) =>
       sessionExerciseId: (json['session_exercise_id'] as num?)?.toInt(),
       exerciseName: json['exercise_name'] as String,
       orderInRoundLog: (json['order_in_round_log'] as num).toInt(),
+      exerciseId: (json['exercise_id'] as num?)?.toInt(),
       effortDuration: const DurationConverter().fromJson(
         (json['effort_duration'] as num).toInt(),
       ),
@@ -722,6 +898,12 @@ HiitExerciseLog _$HiitExerciseLogFromJson(Map<String, dynamic> json) =>
       ),
       weight: (json['weight'] as num).toDouble(),
       isSkipped: json['is_skipped'] as bool? ?? false,
+      startingObjective: json['starting_objective'] == null
+          ? null
+          : StartingObjective.fromJson(
+              json['starting_objective'] as Map<String, dynamic>,
+            ),
+      startingObjectiveMissed: json['starting_objective_missed'] as bool?,
     );
 
 Map<String, dynamic> _$HiitExerciseLogToJson(

@@ -174,4 +174,70 @@ void main() {
       expect(log.toJson()['sets'][1]['is_skipped'], isTrue);
     });
   });
+
+  group('exercise ID and starting objective, read only', () {
+    test('a classic log reads its exercise ID and, on each set, the starting objective and its verdict', () {
+      final ClassicExerciseLog log = ExerciseLog.fromJson(<String, dynamic>{
+        ..._base('CLASSIC'),
+        'exercise_id': 12,
+        'sets': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'number': 1,
+            'weight': 80,
+            'reps': 6,
+            'rest_duration': 90000,
+            'starting_objective': <String, dynamic>{'reps': 8, 'weight': 80},
+            'starting_objective_missed': true,
+          },
+          <String, dynamic>{
+            'number': 2,
+            'weight': 80,
+            'reps': 8,
+            'rest_duration': 90000,
+          },
+        ],
+      }) as ClassicExerciseLog;
+
+      expect(log.exerciseId, 12);
+      expect(log.sets[0].startingObjective!.reps, 8);
+      expect(log.sets[0].startingObjective!.weight, 80.0);
+      expect(log.sets[0].startingObjectiveMissed, isTrue);
+      expect(log.sets[1].startingObjective, isNull);
+      expect(log.sets[1].startingObjectiveMissed, isNull);
+    });
+
+    test('a HIIT log reads a starting objective without reps', () {
+      final HiitExerciseLog log = ExerciseLog.fromJson(<String, dynamic>{
+        ..._base('HIIT'),
+        'exercise_id': 12,
+        'effort_duration': 30000,
+        'rest_duration': 15000,
+        'weight': 8,
+        'starting_objective': <String, dynamic>{'reps': null, 'weight': 10},
+        'starting_objective_missed': true,
+      }) as HiitExerciseLog;
+
+      expect(log.exerciseId, 12);
+      expect(log.startingObjective!.reps, isNull);
+      expect(log.startingObjective!.weight, 10.0);
+      expect(log.startingObjectiveMissed, isTrue);
+    });
+
+    test('they are never written back', () {
+      final Map<String, dynamic> json = <String, dynamic>{
+        ..._base('AMRAP'),
+        'exercise_id': 12,
+        'reps_number': 10,
+        'weight': 20,
+        'starting_objective': <String, dynamic>{'reps': 12, 'weight': 20},
+        'starting_objective_missed': true,
+      };
+
+      final Map<String, dynamic> written = ExerciseLog.fromJson(json).toJson();
+
+      expect(written.containsKey('exercise_id'), isFalse);
+      expect(written.containsKey('starting_objective'), isFalse);
+      expect(written.containsKey('starting_objective_missed'), isFalse);
+    });
+  });
 }

@@ -16,6 +16,8 @@ class SetLog {
     required this.reps,
     required this.restDuration,
     this.isSkipped = false,
+    this.startingObjective,
+    this.startingObjectiveMissed,
   });
 
   /// Creates a [SetLog] from a JSON object.
@@ -43,6 +45,45 @@ class SetLog {
   /// Absent from older sets, which read as performed.
   @JsonKey(defaultValue: false)
   final bool isSkipped;
+
+  /// The starting objective of this set's place, as the planned session
+  /// snapshot holds it, read only: sent by the server, never written back.
+  ///
+  /// `null` when the session was recorded without a snapshot, with one of an
+  /// unknown version, or when the snapshot has no objective for this place.
+  @JsonKey(includeToJson: false)
+  final StartingObjective? startingObjective;
+
+  /// Whether the set missed its [startingObjective] (« objectif de départ
+  /// non atteint »): a lower weight, or the same weight with fewer
+  /// repetitions. A heavier weight never misses it, and neither does a
+  /// skipped set. Read only, judged by the server.
+  ///
+  /// `null` when there is no [startingObjective] to judge against.
+  @JsonKey(includeToJson: false)
+  final bool? startingObjectiveMissed;
+}
+
+/// The starting objective of one element (« objectif de départ »): the
+/// repetitions and weight planned for its place when the session started,
+/// from the planned session snapshot.
+@JsonSerializable(fieldRename: FieldRename.snake)
+class StartingObjective {
+  /// Creates a [StartingObjective].
+  const StartingObjective({required this.weight, this.reps});
+
+  /// Creates a [StartingObjective] from a JSON object.
+  factory StartingObjective.fromJson(Map<String, dynamic> json) =>
+      _$StartingObjectiveFromJson(json);
+
+  /// The planned number of repetitions; `null` in HIIT, which plans none.
+  final int? reps;
+
+  /// The planned weight, in kilograms.
+  final double weight;
+
+  /// Converts this [StartingObjective] to a JSON object.
+  Map<String, dynamic> toJson() => _$StartingObjectiveToJson(this);
 }
 
 /// A sealed class representing a log for a single exercise performance.
@@ -97,6 +138,13 @@ sealed class ExerciseLog {
   /// The order of this exercise within the round.
   final int orderInRoundLog;
 
+  /// The ID of the exercise performed: the same exercise has the same ID
+  /// across sessions, programs and formats (names are normalized per
+  /// athlete).
+  ///
+  /// Read only: sent by the server, `null` in a log built for creation.
+  int? get exerciseId;
+
   /// Converts this [ExerciseLog] to a JSON object.
   ///
   /// This method must be implemented by all subclasses.
@@ -113,6 +161,7 @@ class ClassicExerciseLog extends ExerciseLog {
     required super.sessionExerciseId,
     required super.exerciseName,
     required super.orderInRoundLog,
+    this.exerciseId,
     required this.sets,
   });
 
@@ -140,6 +189,10 @@ class ClassicExerciseLog extends ExerciseLog {
   final List<SetLog> sets;
 
   @override
+  @JsonKey(includeToJson: false)
+  final int? exerciseId;
+
+  @override
   Map<String, dynamic> toJson() => _$ClassicExerciseLogToJson(this);
 }
 
@@ -153,9 +206,12 @@ class AmrapExerciseLog extends ExerciseLog {
     required super.sessionExerciseId,
     required super.exerciseName,
     required super.orderInRoundLog,
+    this.exerciseId,
     required this.repsNumber,
     required this.weight,
     this.isSkipped = false,
+    this.startingObjective,
+    this.startingObjectiveMissed,
   });
 
   /// A factory for creating an [AmrapExerciseLog] for insertion into the db.
@@ -194,6 +250,27 @@ class AmrapExerciseLog extends ExerciseLog {
   final bool isSkipped;
 
   @override
+  @JsonKey(includeToJson: false)
+  final int? exerciseId;
+
+  /// The starting objective of this exercise's place, as the planned session
+  /// snapshot holds it, read only: sent by the server, never written back.
+  ///
+  /// `null` when the session was recorded without a snapshot, with one of an
+  /// unknown version, or when the snapshot has no objective for this place.
+  @JsonKey(includeToJson: false)
+  final StartingObjective? startingObjective;
+
+  /// Whether the exercise missed its [startingObjective] (« objectif de départ
+  /// non atteint »): a lower weight, or the same weight with fewer
+  /// repetitions. A heavier weight never misses it, and neither does a
+  /// skipped exercise. Read only, judged by the server.
+  ///
+  /// `null` when there is no [startingObjective] to judge against.
+  @JsonKey(includeToJson: false)
+  final bool? startingObjectiveMissed;
+
+  @override
   Map<String, dynamic> toJson() => _$AmrapExerciseLogToJson(this);
 }
 
@@ -207,10 +284,13 @@ class EmomExerciseLog extends ExerciseLog {
     required super.sessionExerciseId,
     required super.exerciseName,
     required super.orderInRoundLog,
+    this.exerciseId,
     required this.duration,
     required this.repsNumber,
     required this.weight,
     this.isSkipped = false,
+    this.startingObjective,
+    this.startingObjectiveMissed,
   });
 
   /// A factory for creating an [EmomExerciseLog] for insertion into the db.
@@ -255,6 +335,27 @@ class EmomExerciseLog extends ExerciseLog {
   final bool isSkipped;
 
   @override
+  @JsonKey(includeToJson: false)
+  final int? exerciseId;
+
+  /// The starting objective of this exercise's place, as the planned session
+  /// snapshot holds it, read only: sent by the server, never written back.
+  ///
+  /// `null` when the session was recorded without a snapshot, with one of an
+  /// unknown version, or when the snapshot has no objective for this place.
+  @JsonKey(includeToJson: false)
+  final StartingObjective? startingObjective;
+
+  /// Whether the exercise missed its [startingObjective] (« objectif de départ
+  /// non atteint »): a lower weight, or the same weight with fewer
+  /// repetitions. A heavier weight never misses it, and neither does a
+  /// skipped exercise. Read only, judged by the server.
+  ///
+  /// `null` when there is no [startingObjective] to judge against.
+  @JsonKey(includeToJson: false)
+  final bool? startingObjectiveMissed;
+
+  @override
   Map<String, dynamic> toJson() => _$EmomExerciseLogToJson(this);
 }
 
@@ -268,10 +369,13 @@ class HiitExerciseLog extends ExerciseLog {
     required super.sessionExerciseId,
     required super.exerciseName,
     required super.orderInRoundLog,
+    this.exerciseId,
     required this.effortDuration,
     required this.restDuration,
     required this.weight,
     this.isSkipped = false,
+    this.startingObjective,
+    this.startingObjectiveMissed,
   });
 
   /// A factory for creating a [HiitExerciseLog] for insertion into the db.
@@ -315,6 +419,27 @@ class HiitExerciseLog extends ExerciseLog {
   /// Absent from older logs, which read as performed.
   @JsonKey(defaultValue: false)
   final bool isSkipped;
+
+  @override
+  @JsonKey(includeToJson: false)
+  final int? exerciseId;
+
+  /// The starting objective of this exercise's place, as the planned session
+  /// snapshot holds it, read only: sent by the server, never written back.
+  ///
+  /// `null` when the session was recorded without a snapshot, with one of an
+  /// unknown version, or when the snapshot has no objective for this place.
+  @JsonKey(includeToJson: false)
+  final StartingObjective? startingObjective;
+
+  /// Whether the exercise missed its [startingObjective] (« objectif de départ
+  /// non atteint »): a lower weight, or the same weight with fewer
+  /// repetitions. A heavier weight never misses it, and neither does a
+  /// skipped exercise. Read only, judged by the server.
+  ///
+  /// `null` when there is no [startingObjective] to judge against.
+  @JsonKey(includeToJson: false)
+  final bool? startingObjectiveMissed;
 
   @override
   Map<String, dynamic> toJson() => _$HiitExerciseLogToJson(this);

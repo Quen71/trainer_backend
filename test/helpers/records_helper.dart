@@ -41,11 +41,12 @@ class RecordsHelper {
 
   /// Records [session] on [on], with [places][i] as the sets performed at the
   /// session's i-th planned exercise. A place left out, or `null`, is not
-  /// recorded.
+  /// recorded. [snapshot] is the planned session snapshot sent with it.
   static Future<CreateSessionLogResponse> recordClassic(
     ClassicSession session, {
     required DateTime on,
     required List<List<SetLog>?> places,
+    PlannedSessionSnapshot<ClassicExerciseParameters>? snapshot,
   }) => HistoryService.createSessionLog(
     ClassicSessionLog.forCreation(
       sessionId: session.id,
@@ -66,6 +67,7 @@ class RecordsHelper {
           ],
         ),
       ],
+      plannedSessionSnapshot: snapshot,
     ),
   );
 
@@ -74,12 +76,14 @@ class RecordsHelper {
   /// that weight; a `null` weight is an element the athlete skipped, holding a
   /// heavy last target ([skippedTarget]) that must never count. [reps] gives
   /// the repetitions of each round (AMRAP and EMOM); by default 15 in AMRAP
-  /// and 12 in EMOM.
+  /// and 12 in EMOM. [snapshot] is the planned session snapshot sent with
+  /// it, of the session's format.
   static Future<CreateSessionLogResponse> recordRounds(
     Session session, {
     required DateTime on,
     required List<double?> weights,
     List<int>? reps,
+    PlannedSessionSnapshot<Object>? snapshot,
   }) {
     final DateTime endedAt = on.add(const Duration(hours: 1));
     RoundLog<T> round<T extends ExerciseLog>(int index, T exercise) =>
@@ -105,6 +109,8 @@ class RecordsHelper {
               ).copyWith(isSkipped: weights[i] == null),
             ),
         ],
+        plannedSessionSnapshot:
+            snapshot as PlannedSessionSnapshot<AmrapExerciseParameters>?,
       ),
       EmomSession() => EmomSessionLog.forCreation(
         sessionId: session.id,
@@ -124,6 +130,8 @@ class RecordsHelper {
               ).copyWith(isSkipped: weights[i] == null),
             ),
         ],
+        plannedSessionSnapshot:
+            snapshot as PlannedSessionSnapshot<EmomExerciseParameters>?,
       ),
       HiitSession() => HiitSessionLog.forCreation(
         sessionId: session.id,
@@ -143,6 +151,8 @@ class RecordsHelper {
               ).copyWith(isSkipped: weights[i] == null),
             ),
         ],
+        plannedSessionSnapshot:
+            snapshot as PlannedSessionSnapshot<HiitExerciseParameters>?,
       ),
       _ => throw ArgumentError('Not a round-based session: $session'),
     };

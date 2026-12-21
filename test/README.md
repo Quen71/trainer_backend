@@ -21,7 +21,7 @@ test/unit/
 │   └── trainer_backend_exception_test.dart   # TrainerBackend*Exception mapping
 ├── models/
 │   └── history/
-│       ├── exercise_log_test.dart             # isSkipped on sets and exercises
+│       ├── exercise_log_test.dart             # isSkipped on sets and exercises; exercise ID and starting objective read, never written
 │       ├── round_log_test.dart                # isCompleted on rounds
 │       ├── session_log_records_test.dart      # Records content read (max weight, reps at a weight, record equalled, main record), unknown record kinds and verdicts left out
 │       └── planned_session_snapshot_test.dart # Planned session snapshot sent and read back, ignored when unreadable
@@ -57,7 +57,7 @@ test/
 ├── helpers/
 │   ├── cleanup_helper.dart      # Test data cleanup
 │   ├── session_log_helper.dart  # Stored sessions, recorded sessions, raw create_session_log, Notes list lookup
-│   └── records_helper.dart      # Sessions recorded at chosen dates with chosen sets, rounds (weights and reps) and skipped elements
+│   └── records_helper.dart      # Sessions recorded at chosen dates with chosen sets, rounds (weights and reps), skipped elements and a planned session snapshot
 ├── integration/
 │   ├── test_setup.dart          # Supabase init + sign-in / cleanup
 │   ├── programs/
@@ -71,6 +71,7 @@ test/
 │   │   ├── planned_session_snapshot_test.dart     # Planned session snapshot kept as sent
 │   │   ├── round_completion_test.dart   # is_completed on round logs
 │   │   ├── records_test.dart            # Records content of a note (ADR 0005)
+│   │   ├── starting_objective_test.dart # Exercise ID and starting objective missed on each element of a note
 │   │   └── session_measures_test.dart    # setSessionLogMeasures + measures in history
 │   ├── profile/
 │   │   └── profile_service_test.dart     # ProfileService (measures consent)
@@ -93,6 +94,7 @@ test/
 | `integration/history/round_completion_test.dart` | `HistoryService` | `is_completed` on each round log: an unfinished last round kept and read back in the detail and the list; a round sent without it reads as completed (raw `create_session_log`) |
 | `integration/history/planned_session_snapshot_test.dart` | `HistoryService` | Planned session snapshot kept as sent (AMRAP duration, EMOM and HIIT round number), read back in the response and the list; a session without one, with an unknown version or with unreadable content (raw `create_session_log`) records and reads normally |
 | `integration/history/records_test.dart` | `HistoryService` | The records content returned by `createSessionLog`, one rule per test: max weight record with the value before and its set, equal weight, first time, only earlier sessions, another format, another program, skipped sets, old 0-rep sets, one exercise at two places, AMRAP / EMOM / HIIT; since the last time of the session: progress (heavier, more reps), equality, no verdict on a drop, heavier with fewer reps, best set vs best set, most recent earlier time, exercise skipped or missing the last time, another session, deleted program session (read through the `get_session_log_records` RPC), AMRAP / EMOM / HIIT, HIIT equality and HIIT without weight; max reps at a weight: with the reps before, a weight never practiced, a heavier weight with as many reps before or in the same session, AMRAP / EMOM rounds, never in HIIT; body weight: most reps in one set, first weight added as a max weight record; record equalled: after a last time below it, not after the same performance, not below the record, record made in another session, no last time, HIIT; main record: max weight, else reps at the heaviest weight, never a record equalled |
+| `integration/history/starting_objective_test.dart` | `HistoryService` | The note read through `get_session_log_by_id` (the `createSessionLog` response and the Notes list): `exercise_id` on each exercise, and on each element the starting objective of its place in the planned session snapshot and whether it is missed: lower weight or same weight with fewer reps (Classic sets), a heavier weight never, a skipped set never, the same exercise at two places, after the program is deleted, without a snapshot, with an unknown version; AMRAP / EMOM rounds, HIIT (weight only) |
 | `integration/history/history_kept_after_deletion_test.dart` | `ProgramsService`, `SessionsService`, `HistoryService`, `AuthService` | Deleting a program, a session or a practised exercise keeps the notes with their names, format and performances; renames leave old notes alone; deleting an account with history succeeds (throwaway account from `create_test_user`) |
 | `integration/history/session_measures_test.dart` | `HistoryService`, `AuthService` | `setSessionLogMeasures` (with / without consent, another athlete's log, partial measures, frozen once written), measures in `fetchUserSessionsLogs` and the profile's logs. Premium account, Free as the other athlete |
 | `integration/profile/profile_service_test.dart` | `ProfileService` | Measures consent granted / refused with date and policy version; every answer in the consent journal; withdrawal erases the account's measures and not another athlete's. Basic account, Free as the other athlete |
