@@ -186,7 +186,7 @@ void main() {
       );
 
       final AmrapScoreRecord record = response.records.amrapScore!.record!;
-      expect(record.kind, AmrapScoreRecordKind.record);
+      expect(record.kind, AmrapScoreRecordKind.maxScore);
       expect(record.previous!.rounds, 2);
       expect(record.previous!.reps, 15);
     });
@@ -198,7 +198,7 @@ void main() {
           const AmrapScoreValue(rounds: 2, reps: 5),
         ], const AmrapScoreValue(rounds: 2, reps: 10));
 
-        expect(score.record!.kind, AmrapScoreRecordKind.record);
+        expect(score.record!.kind, AmrapScoreRecordKind.maxScore);
       },
     );
 
@@ -254,12 +254,12 @@ void main() {
       },
     );
 
-    test('the same score as the most recent time is an equality', () async {
+    test('the same score as the most recent time is no verdict', () async {
       final AmrapScore score = await scoreAfter(<AmrapScoreValue>[
         const AmrapScoreValue(rounds: 3, reps: 4),
       ], const AmrapScoreValue(rounds: 3, reps: 4));
 
-      expect(score.sinceLastTime!.verdict, AmrapScoreVerdict.equal);
+      expect(score.sinceLastTime, isNull);
     });
 
     test('a lower score than the most recent time is no verdict', () async {
@@ -410,7 +410,7 @@ void main() {
       );
 
       final AmrapScore score = response.records.amrapScore!;
-      expect(score.record!.kind, AmrapScoreRecordKind.record);
+      expect(score.record!.kind, AmrapScoreRecordKind.maxScore);
       expect(score.sinceLastTime!.verdict, AmrapScoreVerdict.progress);
     });
 
@@ -436,7 +436,7 @@ void main() {
       );
 
       final AmrapScoreRecord record = response.records.amrapScore!.record!;
-      expect(record.kind, AmrapScoreRecordKind.record);
+      expect(record.kind, AmrapScoreRecordKind.maxScore);
       expect(record.previous!.rounds, 2);
     });
 

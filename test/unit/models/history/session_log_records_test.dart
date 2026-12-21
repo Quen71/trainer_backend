@@ -165,7 +165,7 @@ void main() {
     final AmrapScore score = records.amrapScore!;
     expect(score.rounds, 5);
     expect(score.reps, 12);
-    expect(score.record!.kind, AmrapScoreRecordKind.record);
+    expect(score.record!.kind, AmrapScoreRecordKind.maxScore);
     expect(score.record!.previous!.reps, 3);
     expect(score.sinceLastTime!.verdict, AmrapScoreVerdict.progress);
     expect(score.sinceLastTime!.previous.rounds, 4);
@@ -210,12 +210,14 @@ void main() {
         'weight': 0,
         'reps': 12,
         'round_number': 1,
+        'order_in_round_log': 0,
         'set_number': 1,
       },
       <String, dynamic>{
         'weight': 0,
         'reps': 11,
         'round_number': 1,
+        'order_in_round_log': 0,
         'set_number': 2,
       },
     ],
@@ -255,8 +257,10 @@ void main() {
       expect(session.volume, 23);
       expect(session.star, LoadHistogramStar.full);
       expect(
-        session.elements.map((HistogramElement e) => (e.reps, e.setNumber)),
-        <(int?, int?)>[(12, 1), (11, 2)],
+        session.elements.map(
+          (HistogramElement e) => (e.reps, e.orderInRoundLog, e.setNumber),
+        ),
+        <(int?, int, int?)>[(12, 0, 1), (11, 0, 2)],
       );
     },
   );

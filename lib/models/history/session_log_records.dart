@@ -2,6 +2,19 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'session_log_records.g.dart';
 
+/// [json] when its [key] holds one of the [known] values the server writes,
+/// otherwise `null`: a record of a kind, or a comparison with a verdict, this
+/// package does not know is left out, so that a rule added on the server
+/// never breaks an older app.
+Map<String, dynamic>? _ifKnown(
+  Object? json,
+  String key,
+  Iterable<String> known,
+) {
+  final Map<String, dynamic>? map = json as Map<String, dynamic>?;
+  return map != null && known.contains(map[key]) ? map : null;
+}
+
 /// The records content of a recorded session (« contenu d'une note »),
 /// computed by the backend (ADR 0005 in the app repository): the verdicts of
 /// each of its exercises, decided at the date of the session against the
@@ -45,29 +58,29 @@ class ExerciseRecords {
   /// A record of a kind, or a comparison with a verdict, this package does
   /// not know is left out, so that a rule added on the server never breaks an
   /// older app.
-  factory ExerciseRecords.fromJson(Map<String, dynamic> json) {
-    final Map<String, dynamic>? sinceLastTime =
-        json['since_last_time'] as Map<String, dynamic>?;
-    return _$ExerciseRecordsFromJson(<String, dynamic>{
-      ...json,
-      'records': (json['records'] as List<dynamic>)
-          .where(
-            (dynamic r) => ExerciseRecordKind.values.any(
-              (ExerciseRecordKind k) =>
-                  k.jsonValue == (r as Map<String, dynamic>)['kind'],
-            ),
-          )
-          .toList(),
-      'since_last_time':
-          sinceLastTime != null &&
-              SinceLastTimeVerdict.values.any(
-                (SinceLastTimeVerdict v) =>
-                    v.jsonValue == sinceLastTime['verdict'],
-              )
-          ? sinceLastTime
-          : null,
-    });
-  }
+  factory ExerciseRecords.fromJson(Map<String, dynamic> json) =>
+      _$ExerciseRecordsFromJson(<String, dynamic>{
+        ...json,
+        'records': (json['records'] as List<dynamic>)
+            .map(
+              (dynamic r) => _ifKnown(
+                r,
+                'kind',
+                ExerciseRecordKind.values.map(
+                  (ExerciseRecordKind k) => k.jsonValue,
+                ),
+              ),
+            )
+            .nonNulls
+            .toList(),
+        'since_last_time': _ifKnown(
+          json['since_last_time'],
+          'verdict',
+          SinceLastTimeVerdict.values.map(
+            (SinceLastTimeVerdict v) => v.jsonValue,
+          ),
+        ),
+      });
 
   /// The athlete's exercise.
   final int exerciseId;
@@ -96,23 +109,21 @@ class ExerciseRecords {
 }
 
 /// The kind of an [ExerciseRecord].
+@JsonEnum(valueField: 'jsonValue')
 enum ExerciseRecordKind {
   /// The heaviest weight performed beats every earlier session of the same
   /// exercise in the same format.
-  @JsonValue('max_weight')
   maxWeight('max_weight'),
 
   /// More repetitions in one element at a weight already practiced than
   /// ever at that weight, with no heavier weight ever performed with as many
   /// repetitions. At body weight (0 kg), the most repetitions in one set.
   /// Never in HIIT.
-  @JsonValue('max_reps_at_weight')
   maxRepsAtWeight('max_reps_at_weight'),
 
   /// Record égalé: the best element equals the record (its weight and its
   /// repetitions) after a last time below it. Doing the same performance
   /// again from one time to the next is not one.
-  @JsonValue('equalled')
   equalled('equalled');
 
   const ExerciseRecordKind(this.jsonValue);
@@ -276,7 +287,7 @@ class SinceLastTime {
   final RecordPosition position;
 
   /// What has beaten [current] since in the same program session, redone
-  /// with a better performance (« à l'époque »): heavier with at least as
+  /// with a better performance (« de l'époque »): heavier with at least as
   /// many repetitions, or as heavy with more; `null` while no later time of
   /// the session did better. Another program session never beats it.
   final BeatenSince? beatenSince;
@@ -287,19 +298,17 @@ class SinceLastTime {
 
 /// The verdict of a [SinceLastTime]: only progress and equality are
 /// verdicts, a drop is never one.
+@JsonEnum(valueField: 'jsonValue')
 enum SinceLastTimeVerdict {
   /// Heavier with at least as many repetitions, or the same weight with more
   /// repetitions.
-  @JsonValue('progress')
   progress('progress'),
 
   /// The same weight and the same repetitions.
-  @JsonValue('equal')
   equal('equal'),
 
   /// Heavier with fewer repetitions: both performances are shown, without a
   /// judgement (« 80 kg × 8 → 82,5 kg × 6 »).
-  @JsonValue('heavier_fewer_reps')
   heavierWithFewerReps('heavier_fewer_reps');
 
   const SinceLastTimeVerdict(this.jsonValue);
@@ -345,30 +354,22 @@ class AmrapScore {
   ///
   /// A record of a kind, or a comparison with a verdict, this package does
   /// not know is left out.
-  factory AmrapScore.fromJson(Map<String, dynamic> json) {
-    final Map<String, dynamic>? record =
-        json['record'] as Map<String, dynamic>?;
-    final Map<String, dynamic>? sinceLastTime =
-        json['since_last_time'] as Map<String, dynamic>?;
-    return _$AmrapScoreFromJson(<String, dynamic>{
-      ...json,
-      'record':
-          record != null &&
-              AmrapScoreRecordKind.values.any(
-                (AmrapScoreRecordKind k) => k.jsonValue == record['kind'],
-              )
-          ? record
-          : null,
-      'since_last_time':
-          sinceLastTime != null &&
-              AmrapScoreVerdict.values.any(
-                (AmrapScoreVerdict v) =>
-                    v.jsonValue == sinceLastTime['verdict'],
-              )
-          ? sinceLastTime
-          : null,
-    });
-  }
+  factory AmrapScore.fromJson(Map<String, dynamic> json) =>
+      _$AmrapScoreFromJson(<String, dynamic>{
+        ...json,
+        'record': _ifKnown(
+          json['record'],
+          'kind',
+          AmrapScoreRecordKind.values.map(
+            (AmrapScoreRecordKind k) => k.jsonValue,
+          ),
+        ),
+        'since_last_time': _ifKnown(
+          json['since_last_time'],
+          'verdict',
+          AmrapScoreVerdict.values.map((AmrapScoreVerdict v) => v.jsonValue),
+        ),
+      });
 
   /// The completed rounds holding at least one performed exercise.
   final int rounds;
@@ -380,8 +381,8 @@ class AmrapScore {
   /// program session at equal duration; `null` when it made none.
   final AmrapScoreRecord? record;
 
-  /// The progress or the equality since the most recent of these earlier
-  /// times; `null` when there is none or the score is lower.
+  /// The progress since the most recent of these earlier times; `null` when
+  /// there is none, or the score is the same or lower.
   final AmrapScoreSinceLastTime? sinceLastTime;
 
   /// Converts this [AmrapScore] to a JSON object.
@@ -411,15 +412,14 @@ class AmrapScoreValue {
 }
 
 /// The kind of an [AmrapScoreRecord].
+@JsonEnum(valueField: 'jsonValue')
 enum AmrapScoreRecordKind {
   /// The score beats every earlier time of the same program session at
   /// equal duration.
-  @JsonValue('max_score')
-  record('max_score'),
+  maxScore('max_score'),
 
   /// Record égalé: the score equals the best earlier time after a most
   /// recent time below it.
-  @JsonValue('equalled')
   equalled('equalled');
 
   const AmrapScoreRecordKind(this.jsonValue);
@@ -477,7 +477,7 @@ class AmrapScoreSinceLastTime {
   /// The score of the most recent earlier time.
   final AmrapScoreValue previous;
 
-  /// What has beaten the score since (« à l'époque »): a better score at a
+  /// What has beaten the score since (« de l'époque »): a better score at a
   /// later time of the same program session at equal duration; `null` while
   /// none did better.
   final AmrapScoreBeatenSince? beatenSince;
@@ -520,16 +520,12 @@ class AmrapScoreBeatenSince {
   Map<String, dynamic> toJson() => _$AmrapScoreBeatenSinceToJson(this);
 }
 
-/// The verdict of an [AmrapScoreSinceLastTime]: only progress and equality
-/// are verdicts, a lower score is never one.
+/// The verdict of an [AmrapScoreSinceLastTime]: only progress is a verdict;
+/// the same score, or a lower one, is none.
+@JsonEnum(valueField: 'jsonValue')
 enum AmrapScoreVerdict {
   /// More rounds, or as many rounds with more repetitions.
-  @JsonValue('progress')
-  progress('progress'),
-
-  /// The same rounds and the same repetitions.
-  @JsonValue('equal')
-  equal('equal');
+  progress('progress');
 
   const AmrapScoreVerdict(this.jsonValue);
 
@@ -680,6 +676,7 @@ class HistogramElement {
     required this.weight,
     this.reps,
     required this.roundNumber,
+    required this.orderInRoundLog,
     this.setNumber,
   });
 
@@ -695,6 +692,10 @@ class HistogramElement {
 
   /// The round of the element.
   final int roundNumber;
+
+  /// The place of the exercise in its round, as in [RecordPosition]: it tells
+  /// apart the sets of two places of one exercise.
+  final int orderInRoundLog;
 
   /// The set's number in its exercise, as recorded; `null` outside sets.
   final int? setNumber;

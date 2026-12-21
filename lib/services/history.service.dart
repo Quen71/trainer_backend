@@ -109,9 +109,10 @@ class HistoryService {
   /// Returns the [SessionLogWithRecords]: the note as the Notes list reads
   /// it, and its [SessionLogWithRecords.records].
   ///
-  /// Throws a [TrainerBackendRpcException] with the code `P0002` when the log
-  /// does not exist or belongs to another athlete (the same error for both),
-  /// or if the RPC call fails otherwise.
+  /// Throws a [TrainerBackendHistoryException] with
+  /// [TrainerBackendHistoryErrorCode.sessionLogNotFound] when the log does
+  /// not exist or belongs to another athlete (the same error for both).
+  /// Throws a [TrainerBackendRpcException] if the RPC call fails otherwise.
   /// Throws a [TrainerBackendNetworkException] on network failure.
   /// Throws a [TrainerBackendUnknownException] for any other error.
   static Future<SessionLogWithRecords> fetchSessionLogWithRecords(

@@ -199,7 +199,7 @@ Map<String, dynamic> _$AmrapScoreRecordToJson(AmrapScoreRecord instance) =>
     };
 
 const _$AmrapScoreRecordKindEnumMap = {
-  AmrapScoreRecordKind.record: 'max_score',
+  AmrapScoreRecordKind.maxScore: 'max_score',
   AmrapScoreRecordKind.equalled: 'equalled',
 };
 
@@ -223,10 +223,7 @@ Map<String, dynamic> _$AmrapScoreSinceLastTimeToJson(
   'beaten_since': instance.beatenSince?.toJson(),
 };
 
-const _$AmrapScoreVerdictEnumMap = {
-  AmrapScoreVerdict.progress: 'progress',
-  AmrapScoreVerdict.equal: 'equal',
-};
+const _$AmrapScoreVerdictEnumMap = {AmrapScoreVerdict.progress: 'progress'};
 
 AmrapScoreBeatenSince _$AmrapScoreBeatenSinceFromJson(
   Map<String, dynamic> json,
@@ -327,6 +324,7 @@ HistogramElement _$HistogramElementFromJson(Map<String, dynamic> json) =>
       weight: (json['weight'] as num).toDouble(),
       reps: (json['reps'] as num?)?.toInt(),
       roundNumber: (json['round_number'] as num).toInt(),
+      orderInRoundLog: (json['order_in_round_log'] as num).toInt(),
       setNumber: (json['set_number'] as num?)?.toInt(),
     );
 
@@ -335,5 +333,6 @@ Map<String, dynamic> _$HistogramElementToJson(HistogramElement instance) =>
       'weight': instance.weight,
       'reps': instance.reps,
       'round_number': instance.roundNumber,
+      'order_in_round_log': instance.orderInRoundLog,
       'set_number': instance.setNumber,
     };

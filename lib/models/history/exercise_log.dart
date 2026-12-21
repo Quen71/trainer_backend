@@ -103,6 +103,7 @@ sealed class ExerciseLog {
     required this.sessionExerciseId,
     required this.exerciseName,
     required this.orderInRoundLog,
+    this.exerciseId,
   });
 
   /// A factory for creating an [ExerciseLog] instance from a JSON object.
@@ -143,7 +144,8 @@ sealed class ExerciseLog {
   /// athlete).
   ///
   /// Read only: sent by the server, `null` in a log built for creation.
-  int? get exerciseId;
+  @JsonKey(includeToJson: false)
+  final int? exerciseId;
 
   /// Converts this [ExerciseLog] to a JSON object.
   ///
@@ -161,7 +163,7 @@ class ClassicExerciseLog extends ExerciseLog {
     required super.sessionExerciseId,
     required super.exerciseName,
     required super.orderInRoundLog,
-    this.exerciseId,
+    super.exerciseId,
     required this.sets,
   });
 
@@ -189,10 +191,6 @@ class ClassicExerciseLog extends ExerciseLog {
   final List<SetLog> sets;
 
   @override
-  @JsonKey(includeToJson: false)
-  final int? exerciseId;
-
-  @override
   Map<String, dynamic> toJson() => _$ClassicExerciseLogToJson(this);
 }
 
@@ -206,7 +204,7 @@ class AmrapExerciseLog extends ExerciseLog {
     required super.sessionExerciseId,
     required super.exerciseName,
     required super.orderInRoundLog,
-    this.exerciseId,
+    super.exerciseId,
     required this.repsNumber,
     required this.weight,
     this.isSkipped = false,
@@ -249,10 +247,6 @@ class AmrapExerciseLog extends ExerciseLog {
   @JsonKey(defaultValue: false)
   final bool isSkipped;
 
-  @override
-  @JsonKey(includeToJson: false)
-  final int? exerciseId;
-
   /// The starting objective of this exercise's place, as the planned session
   /// snapshot holds it, read only: sent by the server, never written back.
   ///
@@ -284,7 +278,7 @@ class EmomExerciseLog extends ExerciseLog {
     required super.sessionExerciseId,
     required super.exerciseName,
     required super.orderInRoundLog,
-    this.exerciseId,
+    super.exerciseId,
     required this.duration,
     required this.repsNumber,
     required this.weight,
@@ -334,10 +328,6 @@ class EmomExerciseLog extends ExerciseLog {
   @JsonKey(defaultValue: false)
   final bool isSkipped;
 
-  @override
-  @JsonKey(includeToJson: false)
-  final int? exerciseId;
-
   /// The starting objective of this exercise's place, as the planned session
   /// snapshot holds it, read only: sent by the server, never written back.
   ///
@@ -369,7 +359,7 @@ class HiitExerciseLog extends ExerciseLog {
     required super.sessionExerciseId,
     required super.exerciseName,
     required super.orderInRoundLog,
-    this.exerciseId,
+    super.exerciseId,
     required this.effortDuration,
     required this.restDuration,
     required this.weight,
@@ -419,10 +409,6 @@ class HiitExerciseLog extends ExerciseLog {
   /// Absent from older logs, which read as performed.
   @JsonKey(defaultValue: false)
   final bool isSkipped;
-
-  @override
-  @JsonKey(includeToJson: false)
-  final int? exerciseId;
 
   /// The starting objective of this exercise's place, as the planned session
   /// snapshot holds it, read only: sent by the server, never written back.

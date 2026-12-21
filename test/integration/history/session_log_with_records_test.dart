@@ -129,23 +129,50 @@ void main() {
       });
       await TestSetup.signIn(supabase, TestAccounts.premiumUser);
 
-      Future<TrainerBackendRpcException> errorReading(int id) async {
+      Future<TrainerBackendHistoryException> errorReading(int id) async {
         try {
           await HistoryService.fetchSessionLogWithRecords(id);
-        } on TrainerBackendRpcException catch (e) {
+        } on TrainerBackendHistoryException catch (e) {
           return e;
         }
-        fail('reading note $id did not fail');
+        fail('reading note $id did not fail with a history error');
       }
 
-      final TrainerBackendRpcException others = await errorReading(
+      final TrainerBackendHistoryException others = await errorReading(
         othersLog.id,
       );
-      final TrainerBackendRpcException missing = await errorReading(-1);
-      expect(others.code, 'P0002');
+      final TrainerBackendHistoryException missing = await errorReading(-1);
+      expect(others.code, TrainerBackendHistoryErrorCode.sessionLogNotFound);
+      final PostgrestException othersCause =
+          others.cause! as PostgrestException;
+      final PostgrestException missingCause =
+          missing.cause! as PostgrestException;
       expect(
-        (others.code, others.message, others.details, others.hint),
-        (missing.code, missing.message, missing.details, missing.hint),
+        (others.code, others.message, othersCause.code, othersCause.details),
+        (
+          missing.code,
+          missing.message,
+          missingCause.code,
+          missingCause.details,
+        ),
+      );
+    });
+
+    test('the records content is only read with its note: on its own, the app cannot call it', () async {
+      final SessionLog log = await SessionLogHelper.createRecordedSession();
+
+      await expectLater(
+        supabase.rpc<dynamic>(
+          'get_session_log_records',
+          params: <String, dynamic>{'p_session_log_id': log.id},
+        ),
+        throwsA(
+          isA<PostgrestException>().having(
+            (PostgrestException e) => e.code,
+            'code',
+            '42501',
+          ),
+        ),
       );
     });
   });
@@ -434,7 +461,7 @@ void main() {
 
       final AmrapScore score = (await read(recorded)).records.amrapScore!;
 
-      expect(score.record!.kind, AmrapScoreRecordKind.record);
+      expect(score.record!.kind, AmrapScoreRecordKind.maxScore);
       expect(score.sinceLastTime!.verdict, AmrapScoreVerdict.progress);
       for (final AmrapScoreBeatenSince? beaten in <AmrapScoreBeatenSince?>[
         score.record!.beatenSince,

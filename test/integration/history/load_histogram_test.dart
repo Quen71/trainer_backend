@@ -255,45 +255,47 @@ void main() {
       );
     });
 
-    test(
-      'the same exercise at two places is one entry holding the sets of both',
-      () async {
-        final ClassicSession planned = TestPrograms.createClassicSession(
-          name: 'Classic Session',
-          orderInProgram: 0,
-          exerciseCount: 2,
-        );
-        final ClassicSession session =
-            await SessionLogHelper.storedSession<ClassicSession>(
-              planned.copyWith(
-                exercises: <ClassicExercise>[
-                  planned.exercises[0],
-                  planned.exercises[1].copyWith(name: 'Exercise 1'),
-                ],
-              ),
-            );
-
-        final CreateSessionLogResponse response =
-            await RecordsHelper.recordClassic(
-              session,
-              on: RecordsHelper.daysAgo(1),
-              places: <List<SetLog>>[
-                RecordsHelper.sets(<(double, int)>[(80, 5)]),
-                RecordsHelper.sets(<(double, int)>[(60, 10), (65, 8)]),
+    test('the same exercise at two places is one entry holding the sets of both, each with its place', () async {
+      final ClassicSession planned = TestPrograms.createClassicSession(
+        name: 'Classic Session',
+        orderInProgram: 0,
+        exerciseCount: 2,
+      );
+      final ClassicSession session =
+          await SessionLogHelper.storedSession<ClassicSession>(
+            planned.copyWith(
+              exercises: <ClassicExercise>[
+                planned.exercises[0],
+                planned.exercises[1].copyWith(name: 'Exercise 1'),
               ],
-            );
+            ),
+          );
 
-        final LoadHistogramSession entry = histogramOf(response)
-            .sessions
-            .single;
-        expect(
-          entry.elements.map((HistogramElement e) => (e.weight, e.reps)),
-          <(double, int?)>[(80, 5), (60, 10), (65, 8)],
-        );
-        expect(entry.value, 80);
-        expect(entry.volume, 1520);
-      },
-    );
+      final CreateSessionLogResponse response =
+          await RecordsHelper.recordClassic(
+            session,
+            on: RecordsHelper.daysAgo(1),
+            places: <List<SetLog>>[
+              RecordsHelper.sets(<(double, int)>[(80, 5)]),
+              RecordsHelper.sets(<(double, int)>[(60, 10), (65, 8)]),
+            ],
+          );
+
+      final LoadHistogramSession entry = histogramOf(response).sessions.single;
+      expect(
+        entry.elements.map(
+          (HistogramElement e) =>
+              (e.weight, e.reps, e.orderInRoundLog, e.setNumber),
+        ),
+        <(double, int?, int, int?)>[
+          (80, 5, 0, 1),
+          (60, 10, 1, 1),
+          (65, 8, 1, 2),
+        ],
+      );
+      expect(entry.value, 80);
+      expect(entry.volume, 1520);
+    });
 
     test(
       'in AMRAP and EMOM, each pass or interval with its round, and the volume',
@@ -593,7 +595,7 @@ void main() {
       expect(exerciseOf(response).hasSheet, isTrue);
     });
 
-    test('the first time with later sessions, a sheet', () async {
+    test('the first time, even with later sessions, no sheet', () async {
       final CreateSessionLogResponse response = await recordAround(
         <int, List<(double, int)>>{
           1: <(double, int)>[(80, 5)],
@@ -602,7 +604,7 @@ void main() {
         note: <(double, int)>[(80, 5)],
       );
 
-      expect(exerciseOf(response).hasSheet, isTrue);
+      expect(exerciseOf(response).hasSheet, isFalse);
     });
 
     test('in HIIT never loaded, no sheet; loaded once, a sheet', () async {
