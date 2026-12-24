@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide Session;
 import 'package:trainer_backend/models/api/create_session_log_response.dart';
@@ -1041,6 +1043,71 @@ void main() {
         records.exercises.single.records.single.kind,
         ExerciseRecordKind.maxWeight,
       );
+    });
+
+    test('a note whose session, then program, was deleted reads as before with its whole records content, except what its link to the session gives', () async {
+      final Program program = await ProgramsService.createFullProgram(
+        TestPrograms.createProgramWithMultipleSessions(
+          name: 'Program for Records',
+          sessionCount: 2,
+        ),
+      );
+      final ClassicSession session = program.sessions.first as ClassicSession;
+      Future<CreateSessionLogResponse> recordOn(int daysAgo, double weight) =>
+          RecordsHelper.recordClassic(
+            session,
+            on: RecordsHelper.daysAgo(daysAgo),
+            places: <List<SetLog>>[
+              RecordsHelper.sets(<(double, int)>[(weight, 5)]),
+            ],
+          );
+      await recordOn(3, 80);
+      final int noteId = (await recordOn(2, 85)).sessionLog.id;
+      await recordOn(1, 90);
+
+      Future<Map<String, dynamic>> readNote() async => jsonDecode(
+        jsonEncode(await HistoryService.fetchSessionLogWithRecords(noteId)),
+      ) as Map<String, dynamic>;
+
+      // What the link gives: the IDs of the session and of its exercise, the
+      // last time, and which bars of the histogram are of the same session.
+      final Map<String, dynamic> expected = await readNote();
+      final Map<String, dynamic> note =
+          expected['session_log'] as Map<String, dynamic>;
+      final Map<String, dynamic> loggedExercise =
+          (((note['rounds'] as List<dynamic>).single
+                          as Map<String, dynamic>)['exercises']
+                      as List<dynamic>)
+                  .single
+              as Map<String, dynamic>;
+      final Map<String, dynamic> content =
+          ((expected['records'] as Map<String, dynamic>)['exercises']
+                      as List<dynamic>)
+                  .single
+              as Map<String, dynamic>;
+      final List<Map<String, dynamic>> bars =
+          ((content['histogram'] as Map<String, dynamic>)['sessions']
+                  as List<dynamic>)
+              .cast<Map<String, dynamic>>();
+      expect(note['session_id'], session.id);
+      expect(content['records'], hasLength(1));
+      expect(content['since_last_time'], isNotNull);
+      expect(
+        bars.map((Map<String, dynamic> bar) => bar['is_same_session']),
+        <bool>[true, true, true],
+      );
+      note['session_id'] = null;
+      loggedExercise['session_exercise_id'] = null;
+      content['since_last_time'] = null;
+      for (final Map<String, dynamic> bar in bars) {
+        bar['is_same_session'] = bar['session_log_id'] == noteId;
+      }
+
+      await ProgramsService.deleteSession(session.id);
+      expect(await readNote(), expected, reason: 'session deleted');
+
+      await ProgramsService.deleteProgram(program.id);
+      expect(await readNote(), expected, reason: 'then program deleted');
     });
 
     for (final (String format, Future<Session> Function() stored, int? reps)
