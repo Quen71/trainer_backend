@@ -95,6 +95,68 @@ void main() {
     });
   });
 
+  group('the ID of the session a note comes from', () {
+    test('is copied into the note when it is recorded', () async {
+      final ClassicSession session =
+          await SessionLogHelper.storedSession<ClassicSession>(
+            TestPrograms.createSimpleProgram().sessions.first,
+          );
+      final CreateSessionLogResponse recorded =
+          await HistoryService.createSessionLog(
+            TestSessionLogs.createClassicSessionLog(
+              sessionId: session.id,
+              sessionExerciseId: session.exercises.first.id,
+            ),
+          );
+
+      expect(await SessionLogHelper.sessionIdsOf(recorded.sessionLog.id), (
+        live: session.id,
+        atRecording: session.id,
+      ));
+    });
+
+    test('stays in the note when the session, then a whole program, is '
+        'deleted, while the ordinary link is emptied', () async {
+      final Program program = await ProgramsService.createFullProgram(
+        TestPrograms.createProgramWithMultipleSessions(
+          name: 'Program Deleted After Its Session',
+          sessionCount: 2,
+        ),
+      );
+      final List<ClassicSession> sessions = program.sessions
+          .cast<ClassicSession>();
+      final List<int> notes = <int>[
+        for (final ClassicSession session in sessions)
+          (await HistoryService.createSessionLog(
+            TestSessionLogs.createClassicSessionLog(
+              sessionId: session.id,
+              sessionExerciseId: session.exercises.first.id,
+            ),
+          )).sessionLog.id,
+      ];
+
+      await ProgramsService.deleteSession(sessions.first.id);
+
+      expect(await SessionLogHelper.sessionIdsOf(notes.first), (
+        live: null,
+        atRecording: sessions.first.id,
+      ));
+      expect(await SessionLogHelper.sessionIdsOf(notes.last), (
+        live: sessions.last.id,
+        atRecording: sessions.last.id,
+      ));
+
+      await ProgramsService.deleteProgram(program.id);
+
+      for (final (int i, int note) in notes.indexed) {
+        expect(await SessionLogHelper.sessionIdsOf(note), (
+          live: null,
+          atRecording: sessions[i].id,
+        ));
+      }
+    });
+  });
+
   group('removing a practised exercise from its session', () {
     test('succeeds and keeps the note of that exercise', () async {
       final Program program = await ProgramsService.createFullProgram(

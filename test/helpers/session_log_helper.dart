@@ -91,4 +91,24 @@ class SessionLogHelper {
     );
     return logs.singleWhere((SessionLog l) => l.id == sessionLogId);
   }
+
+  /// Returns the two session IDs the signed-in athlete's log [sessionLogId]
+  /// holds: the live link, emptied when the session is deleted, and the copy
+  /// taken at recording, which stays.
+  ///
+  /// Read from the table: no call of the package returns the copy, which only
+  /// the server uses, to judge past weeks (ADR 0007 in the app repository).
+  static Future<({int? live, int? atRecording})> sessionIdsOf(
+    int sessionLogId,
+  ) async {
+    final Map<String, dynamic> row = await TrainerAPI.client
+        .from('session_logs')
+        .select('session_id, session_id_at_recording')
+        .eq('id', sessionLogId)
+        .single();
+    return (
+      live: row['session_id'] as int?,
+      atRecording: row['session_id_at_recording'] as int?,
+    );
+  }
 }

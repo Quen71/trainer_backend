@@ -133,7 +133,9 @@ class SubscriptionSummaryLimits {
   @JsonKey(name: 'max_sessions_per_program')
   final int? maxSessionsPerProgram;
 
-  /// Number of days to retain session history.
+  /// Number of days of session history the athlete can read.
+  ///
+  /// Null means no limit: the whole history.
   @JsonKey(name: 'history_days')
   final int? historyDays;
 

@@ -23,6 +23,8 @@ class SessionLoggerScreen extends StatefulWidget {
 
 class _SessionLoggerScreenState extends State<SessionLoggerScreen> {
   // --- State Variables ---
+  /// When the session started, in the phone's local time: its date is the
+  /// local day sent with the log, so it must not be converted to UTC.
   late final DateTime _startTime;
   late final List<Exercise> _sortedExercises;
 
@@ -251,8 +253,9 @@ class _SessionLoggerScreenState extends State<SessionLoggerScreen> {
           return AmrapSessionLog.forCreation(
             sessionId: s.id,
             name: s.name,
-            startedAt: _startTime,
-            endedAt: DateTime.now(),
+            startedAt: _startTime.toUtc(),
+            endedAt: DateTime.now().toUtc(),
+            localDay: _startTime,
             rounds: rounds,
           );
         }(),
@@ -284,8 +287,9 @@ class _SessionLoggerScreenState extends State<SessionLoggerScreen> {
           return EmomSessionLog.forCreation(
             sessionId: s.id,
             name: s.name,
-            startedAt: _startTime,
-            endedAt: DateTime.now(),
+            startedAt: _startTime.toUtc(),
+            endedAt: DateTime.now().toUtc(),
+            localDay: _startTime,
             rounds: rounds,
           );
         }(),
@@ -319,8 +323,9 @@ class _SessionLoggerScreenState extends State<SessionLoggerScreen> {
           return HiitSessionLog.forCreation(
             sessionId: s.id,
             name: s.name,
-            startedAt: _startTime,
-            endedAt: DateTime.now(),
+            startedAt: _startTime.toUtc(),
+            endedAt: DateTime.now().toUtc(),
+            localDay: _startTime,
             rounds: rounds,
           );
         }(),
@@ -364,8 +369,9 @@ class _SessionLoggerScreenState extends State<SessionLoggerScreen> {
     return ClassicSessionLog.forCreation(
       sessionId: widget.session.id,
       name: widget.session.name,
-      startedAt: _startTime,
-      endedAt: DateTime.now(),
+      startedAt: _startTime.toUtc(),
+      endedAt: DateTime.now().toUtc(),
+      localDay: _startTime,
       rounds: <RoundLog<ClassicExerciseLog>>[roundLog],
     );
   }
