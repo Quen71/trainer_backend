@@ -1,5 +1,6 @@
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
+import 'package:trainer_backend/models/history/converters/calendar_day_converter.dart';
 import 'package:trainer_backend/models/history/exercise_log.dart';
 import 'package:trainer_backend/models/history/planned_session_snapshot.dart';
 import 'package:trainer_backend/models/history/round_log.dart';
@@ -28,6 +29,7 @@ sealed class SessionLog {
     required this.programName,
     required this.startedAt,
     required this.endedAt,
+    this.localDay,
     this.measures,
   });
 
@@ -72,6 +74,19 @@ sealed class SessionLog {
   /// The timestamp when the session ended. Can be null if in progress.
   final DateTime endedAt;
 
+  /// The local day of the session: the date on the athlete's phone when the
+  /// session really started, pauses included (ADR 0006 in the app
+  /// repository). Only its year, month and day count; it is read back at
+  /// midnight.
+  ///
+  /// It can differ from the day of [startedAt], which is the end minus the
+  /// active time. The server keeps it as sent and never derives it again.
+  ///
+  /// `null` only in a log built without it: the server then keeps the day of
+  /// [startedAt] in Paris, and always returns one.
+  @CalendarDayConverter()
+  final DateTime? localDay;
+
   /// The session measures kept with this session, completed after the fact.
   ///
   /// `null` when the session has no measure.
@@ -102,6 +117,7 @@ class ClassicSessionLog extends SessionLog {
     required super.programName,
     required super.startedAt,
     required super.endedAt,
+    super.localDay,
     required this.rounds,
     super.measures,
     this.plannedSessionSnapshot,
@@ -115,6 +131,7 @@ class ClassicSessionLog extends SessionLog {
     required String name,
     required DateTime startedAt,
     required DateTime endedAt,
+    DateTime? localDay,
     required List<RoundLog<ClassicExerciseLog>> rounds,
     PlannedSessionSnapshot<ClassicExerciseParameters>? plannedSessionSnapshot,
   }) => ClassicSessionLog(
@@ -124,6 +141,7 @@ class ClassicSessionLog extends SessionLog {
     programName: '',
     startedAt: startedAt,
     endedAt: endedAt,
+    localDay: localDay,
     rounds: rounds,
     plannedSessionSnapshot: plannedSessionSnapshot,
   );
@@ -159,6 +177,7 @@ class AmrapSessionLog extends SessionLog {
     required super.programName,
     required super.startedAt,
     required super.endedAt,
+    super.localDay,
     required this.rounds,
     super.measures,
     this.plannedSessionSnapshot,
@@ -172,6 +191,7 @@ class AmrapSessionLog extends SessionLog {
     required String name,
     required DateTime startedAt,
     required DateTime endedAt,
+    DateTime? localDay,
     required List<RoundLog<AmrapExerciseLog>> rounds,
     PlannedSessionSnapshot<AmrapExerciseParameters>? plannedSessionSnapshot,
   }) => AmrapSessionLog(
@@ -181,6 +201,7 @@ class AmrapSessionLog extends SessionLog {
     programName: '',
     startedAt: startedAt,
     endedAt: endedAt,
+    localDay: localDay,
     rounds: rounds,
     plannedSessionSnapshot: plannedSessionSnapshot,
   );
@@ -212,6 +233,7 @@ class EmomSessionLog extends SessionLog {
     required super.programName,
     required super.startedAt,
     required super.endedAt,
+    super.localDay,
     required this.rounds,
     super.measures,
     this.plannedSessionSnapshot,
@@ -225,6 +247,7 @@ class EmomSessionLog extends SessionLog {
     required String name,
     required DateTime startedAt,
     required DateTime endedAt,
+    DateTime? localDay,
     required List<RoundLog<EmomExerciseLog>> rounds,
     PlannedSessionSnapshot<EmomExerciseParameters>? plannedSessionSnapshot,
   }) => EmomSessionLog(
@@ -234,6 +257,7 @@ class EmomSessionLog extends SessionLog {
     programName: '',
     startedAt: startedAt,
     endedAt: endedAt,
+    localDay: localDay,
     rounds: rounds,
     plannedSessionSnapshot: plannedSessionSnapshot,
   );
@@ -265,6 +289,7 @@ class HiitSessionLog extends SessionLog {
     required super.programName,
     required super.startedAt,
     required super.endedAt,
+    super.localDay,
     required this.rounds,
     super.measures,
     this.plannedSessionSnapshot,
@@ -278,6 +303,7 @@ class HiitSessionLog extends SessionLog {
     required String name,
     required DateTime startedAt,
     required DateTime endedAt,
+    DateTime? localDay,
     required List<RoundLog<HiitExerciseLog>> rounds,
     PlannedSessionSnapshot<HiitExerciseParameters>? plannedSessionSnapshot,
   }) => HiitSessionLog(
@@ -287,6 +313,7 @@ class HiitSessionLog extends SessionLog {
     programName: '',
     startedAt: startedAt,
     endedAt: endedAt,
+    localDay: localDay,
     rounds: rounds,
     plannedSessionSnapshot: plannedSessionSnapshot,
   );
