@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide Session;
 import 'package:trainer_backend/models/subscriptions/subscription_limits_with_usage.dart';
+import 'package:trainer_backend/models/subscriptions/subscription_summary.dart';
 import 'package:trainer_backend/models/training/program.dart';
 import 'package:trainer_backend/models/training/session.dart';
 import 'package:trainer_backend/services/programs.service.dart';
 import 'package:trainer_backend/services/subscriptions.service.dart';
+import 'package:trainer_backend/utils/subscription_summary.utils.dart';
 
 import '../../fixtures/test_accounts.dart';
 import '../../fixtures/test_programs.dart';
@@ -16,6 +18,7 @@ import '../test_setup.dart';
 /// - Unlimited programs (999999)
 /// - Unlimited sessions per program (999999)
 /// - Unlimited exercises per session (999999)
+/// - The whole history (historyDays empty)
 ///
 /// Tests ensure users can exceed all Basic Plan limits without errors.
 void main() {
@@ -38,15 +41,35 @@ void main() {
     });
 
     // --- Group 1: Verify limits equal 999999 ---
-    test('should return 999999 for all subscription limits', () async {
+    test('should return 999999 for the programs, sessions and exercises limits', () async {
       // Act
       final SubscriptionLimitsWithUsage limits =
           await SubscriptionsService.getUserLimitsWithUsage();
 
-      // Assert: Verify all limits are set to 999999 (virtually unlimited)
+      // Assert: Verify these limits are set to 999999 (virtually unlimited)
       expect(limits.limits.maxPrograms, equals(999999));
       expect(limits.limits.maxSessionsPerProgram, equals(999999));
       expect(limits.limits.maxExercisesPerSession, equals(999999));
+    });
+
+    test('should give the whole history in the subscription summary', () async {
+      // Act
+      final SubscriptionSummary summary =
+          await SubscriptionsService.getUserSubscriptionSummary();
+
+      // Assert: maxPrograms shows the limits of the plan were really read
+      expect(summary.limits.maxPrograms, equals(999999));
+      expect(summary.limits.historyDays, isNull);
+    });
+
+    test('should give the whole history in the limits of the offer', () async {
+      // Act
+      final SubscriptionSummaryLimits limits =
+          await SubscriptionSummaryUtils.getEntitlementLimits('Premium');
+
+      // Assert: maxPrograms shows the limits of the plan were really read
+      expect(limits.maxPrograms, equals(999999));
+      expect(limits.historyDays, isNull);
     });
 
     // --- Group 2: Exceed Basic limits (5 programs) ---
