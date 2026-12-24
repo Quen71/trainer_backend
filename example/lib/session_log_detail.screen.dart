@@ -122,7 +122,9 @@ class SessionLogDetailScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               _InfoRow(label: 'Type', value: type),
-              _InfoRow(label: 'Started', value: DateFormat.yMMMd().add_Hms().format(log.startedAt)),
+              _InfoRow(label: 'Started', value: DateFormat.yMMMd().add_Hms().format(log.startedAt.toLocal())),
+              if (log.localDay != null)
+                _InfoRow(label: 'Local day', value: DateFormat.yMMMd().format(log.localDay!)),
               _InfoRow(label: 'Duration', value: duration),
               _InfoRow(label: 'Rounds/Sets', value: roundCount.toString()),
             ],

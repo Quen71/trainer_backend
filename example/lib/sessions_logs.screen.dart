@@ -109,7 +109,7 @@ class _SessionLogCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String formattedDate = DateFormat.yMMMd().add_Hms().format(log.startedAt);
+    final String formattedDate = DateFormat.yMMMd().add_Hms().format(log.startedAt.toLocal());
 
     final (String type, String durationStr, String details) = switch (log) {
       ClassicSessionLog l => (
