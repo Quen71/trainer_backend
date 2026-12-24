@@ -69,11 +69,13 @@ class RecordsHelper {
 
   /// Records [session] on [on], with [places][i] as the sets performed at the
   /// session's i-th planned exercise. A place left out, or `null`, is not
-  /// recorded. [snapshot] is the planned session snapshot sent with it.
+  /// recorded. [snapshot] is the planned session snapshot sent with it, and
+  /// [localDay] its local day; without one, the server takes the day of [on].
   static Future<CreateSessionLogResponse> recordClassic(
     ClassicSession session, {
     required DateTime on,
     required List<List<SetLog>?> places,
+    DateTime? localDay,
     PlannedSessionSnapshot<ClassicExerciseParameters>? snapshot,
   }) => HistoryService.createSessionLog(
     ClassicSessionLog.forCreation(
@@ -81,6 +83,7 @@ class RecordsHelper {
       name: session.name,
       startedAt: on,
       endedAt: on.add(const Duration(hours: 1)),
+      localDay: localDay,
       rounds: <RoundLog<ClassicExerciseLog>>[
         RoundLog<ClassicExerciseLog>.forCreation(
           roundNumber: 1,
@@ -198,13 +201,15 @@ class RecordsHelper {
   ///
   /// The planned session snapshot sent with it has the AMRAP [duration] and
   /// the planned exercises the rounds reach, each with an objective of 15
-  /// repetitions at 20 kg; a `null` [duration] sends no snapshot.
+  /// repetitions at 20 kg; a `null` [duration] sends no snapshot. [localDay]
+  /// is its local day; without one, the server takes the day of [on].
   static AmrapSessionLog amrapLog(
     AmrapSession session, {
     required DateTime on,
     required List<List<int?>> rounds,
     bool lastRoundUnfinished = false,
     Duration? duration = amrapDuration,
+    DateTime? localDay,
   }) {
     final int placeCount = rounds.fold(
       0,
@@ -216,6 +221,7 @@ class RecordsHelper {
       name: session.name,
       startedAt: on,
       endedAt: on.add(amrapDuration),
+      localDay: localDay,
       rounds: <RoundLog<AmrapExerciseLog>>[
         for (int i = 0; i < rounds.length; i++)
           RoundLog<AmrapExerciseLog>.forCreation(
@@ -259,6 +265,7 @@ class RecordsHelper {
     required List<List<int?>> rounds,
     bool lastRoundUnfinished = false,
     Duration? duration = amrapDuration,
+    DateTime? localDay,
   }) => HistoryService.createSessionLog(
     amrapLog(
       session,
@@ -266,6 +273,7 @@ class RecordsHelper {
       rounds: rounds,
       lastRoundUnfinished: lastRoundUnfinished,
       duration: duration,
+      localDay: localDay,
     ),
   );
 }

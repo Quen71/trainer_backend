@@ -85,6 +85,10 @@ BeatenSince _$BeatenSinceFromJson(Map<String, dynamic> json) => BeatenSince(
   current: ElementPerformance.fromJson(json['current'] as Map<String, dynamic>),
   sessionLogId: (json['session_log_id'] as num).toInt(),
   startedAt: DateTime.parse(json['started_at'] as String),
+  localDay: _$JsonConverterFromJson<String, DateTime>(
+    json['local_day'],
+    const CalendarDayConverter().fromJson,
+  ),
   gap: ElementPerformance.fromJson(json['gap'] as Map<String, dynamic>),
 );
 
@@ -93,8 +97,22 @@ Map<String, dynamic> _$BeatenSinceToJson(BeatenSince instance) =>
       'current': instance.current.toJson(),
       'session_log_id': instance.sessionLogId,
       'started_at': instance.startedAt.toIso8601String(),
+      'local_day': _$JsonConverterToJson<String, DateTime>(
+        instance.localDay,
+        const CalendarDayConverter().toJson,
+      ),
       'gap': instance.gap.toJson(),
     };
+
+Value? _$JsonConverterFromJson<Json, Value>(
+  Object? json,
+  Value? Function(Json json) fromJson,
+) => json == null ? null : fromJson(json as Json);
+
+Json? _$JsonConverterToJson<Json, Value>(
+  Value? value,
+  Json? Function(Value value) toJson,
+) => value == null ? null : toJson(value);
 
 RecordPosition _$RecordPositionFromJson(Map<String, dynamic> json) =>
     RecordPosition(
@@ -231,6 +249,10 @@ AmrapScoreBeatenSince _$AmrapScoreBeatenSinceFromJson(
   current: AmrapScoreValue.fromJson(json['current'] as Map<String, dynamic>),
   sessionLogId: (json['session_log_id'] as num).toInt(),
   startedAt: DateTime.parse(json['started_at'] as String),
+  localDay: _$JsonConverterFromJson<String, DateTime>(
+    json['local_day'],
+    const CalendarDayConverter().fromJson,
+  ),
   gap: AmrapScoreValue.fromJson(json['gap'] as Map<String, dynamic>),
 );
 
@@ -240,6 +262,10 @@ Map<String, dynamic> _$AmrapScoreBeatenSinceToJson(
   'current': instance.current.toJson(),
   'session_log_id': instance.sessionLogId,
   'started_at': instance.startedAt.toIso8601String(),
+  'local_day': _$JsonConverterToJson<String, DateTime>(
+    instance.localDay,
+    const CalendarDayConverter().toJson,
+  ),
   'gap': instance.gap.toJson(),
 };
 
@@ -287,6 +313,10 @@ LoadHistogramSession _$LoadHistogramSessionFromJson(
 ) => LoadHistogramSession(
   sessionLogId: (json['session_log_id'] as num).toInt(),
   startedAt: DateTime.parse(json['started_at'] as String),
+  localDay: _$JsonConverterFromJson<String, DateTime>(
+    json['local_day'],
+    const CalendarDayConverter().fromJson,
+  ),
   sessionName: json['session_name'] as String,
   isSameSession: json['is_same_session'] as bool,
   value: (json['value'] as num).toDouble(),
@@ -306,6 +336,10 @@ Map<String, dynamic> _$LoadHistogramSessionToJson(
 ) => <String, dynamic>{
   'session_log_id': instance.sessionLogId,
   'started_at': instance.startedAt.toIso8601String(),
+  'local_day': _$JsonConverterToJson<String, DateTime>(
+    instance.localDay,
+    const CalendarDayConverter().toJson,
+  ),
   'session_name': instance.sessionName,
   'is_same_session': instance.isSameSession,
   'value': instance.value,
