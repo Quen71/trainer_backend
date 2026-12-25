@@ -17,6 +17,7 @@ These cover pure Dart behaviour: exception mapping, validators, and similar code
 
 ```
 test/unit/
+├── bundled_env_test.dart                                    # The .env shipped in the apps holds public keys only
 ├── exceptions/
 │   ├── trainer_backend_exception_test.dart                  # TrainerBackend*Exception mapping
 │   ├── trainer_backend_history_exception_test.dart          # RpcGuard: a note missing or another athlete's → TrainerBackendHistoryException
