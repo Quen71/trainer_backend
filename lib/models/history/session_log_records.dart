@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:trainer_backend/models/history/converters/calendar_day_converter.dart';
 
 part 'session_log_records.g.dart';
 
@@ -200,6 +201,7 @@ class BeatenSince {
     required this.current,
     required this.sessionLogId,
     required this.startedAt,
+    this.localDay,
     required this.gap,
   });
 
@@ -217,6 +219,14 @@ class BeatenSince {
 
   /// When the session [sessionLogId] started: the current record's date.
   final DateTime startedAt;
+
+  /// The day kept with the session [sessionLogId], as `SessionLog.localDay`:
+  /// the date on the athlete's phone when it really started, pauses included.
+  /// Read back at midnight; it can differ from the day of [startedAt].
+  ///
+  /// `null` only from a server that does not give it yet.
+  @CalendarDayConverter()
+  final DateTime? localDay;
 
   /// [current] minus the element of the verdict: the kg gained, and the
   /// repetitions gained (negative when fewer; `null` in HIIT).
@@ -495,6 +505,7 @@ class AmrapScoreBeatenSince {
     required this.current,
     required this.sessionLogId,
     required this.startedAt,
+    this.localDay,
     required this.gap,
   });
 
@@ -511,6 +522,14 @@ class AmrapScoreBeatenSince {
 
   /// When the session [sessionLogId] started: the current score's date.
   final DateTime startedAt;
+
+  /// The day kept with the session [sessionLogId], as `SessionLog.localDay`:
+  /// the date on the athlete's phone when it really started, pauses included.
+  /// Read back at midnight; it can differ from the day of [startedAt].
+  ///
+  /// `null` only from a server that does not give it yet.
+  @CalendarDayConverter()
+  final DateTime? localDay;
 
   /// [current] minus the session's score: the rounds gained, and the
   /// repetitions gained (negative when fewer).
@@ -622,6 +641,7 @@ class LoadHistogramSession {
   const LoadHistogramSession({
     required this.sessionLogId,
     required this.startedAt,
+    this.localDay,
     required this.sessionName,
     required this.isSameSession,
     required this.value,
@@ -639,6 +659,14 @@ class LoadHistogramSession {
 
   /// When the session started.
   final DateTime startedAt;
+
+  /// The day kept with the session, as `SessionLog.localDay`: the date on the
+  /// athlete's phone when it really started, pauses included. Read back at
+  /// midnight; it can differ from the day of [startedAt].
+  ///
+  /// `null` only from a server that does not give it yet.
+  @CalendarDayConverter()
+  final DateTime? localDay;
 
   /// The session's name, as it was when recorded.
   final String sessionName;

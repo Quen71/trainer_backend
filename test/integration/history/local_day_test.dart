@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide Session;
+import 'package:trainer_backend/models/api/create_session_log_response.dart';
 import 'package:trainer_backend/trainer_backend.dart';
 
 import '../../fixtures/test_accounts.dart';
 import '../../fixtures/test_programs.dart';
 import '../../fixtures/test_session_logs.dart';
+import '../../helpers/records_helper.dart';
 import '../../helpers/session_log_helper.dart';
 import '../test_setup.dart';
 
@@ -112,5 +114,102 @@ void main() {
 
       expect(recorded.localDay, parisDay, reason: '$startedAt');
     }
+  });
+
+  group('records content', () {
+    // The session that beats the note started on Sunday 13 at 23:50 in Paris
+    // with a 15-minute pause: its started_at falls on Monday 14.
+    final DateTime beatenOn = DateTime.utc(2026, 12, 13, 23, 5);
+    final DateTime beatenDay = DateTime(2026, 12, 13);
+
+    test('each bar of the histogram, and what has beaten a record or a progress since, come with the day kept with their session', () async {
+      final ClassicSession session =
+          await SessionLogHelper.storedSession<ClassicSession>(
+            TestPrograms.createClassicSession(
+              name: 'Classic Session',
+              orderInProgram: 0,
+            ),
+          );
+      Future<CreateSessionLogResponse> record(
+        DateTime on,
+        DateTime localDay,
+        double weight,
+      ) => RecordsHelper.recordClassic(
+        session,
+        on: on,
+        localDay: localDay,
+        places: <List<SetLog>>[
+          RecordsHelper.sets(<(double, int)>[(weight, 5)]),
+        ],
+      );
+      await record(DateTime.utc(2026, 12, 9, 10), DateTime(2026, 12, 9), 80);
+      final CreateSessionLogResponse recorded = await record(
+        DateTime.utc(2026, 12, 11, 23, 5),
+        DateTime(2026, 12, 11),
+        85,
+      );
+      final CreateSessionLogResponse later = await record(
+        beatenOn,
+        beatenDay,
+        90,
+      );
+
+      final ExerciseRecords exercise =
+          (await HistoryService.fetchSessionLogWithRecords(
+            recorded.sessionLog.id,
+          )).records.exercises.single;
+
+      expect(
+        exercise.histogram.sessions.map((LoadHistogramSession s) => s.localDay),
+        <DateTime>[DateTime(2026, 12, 9), DateTime(2026, 12, 11), beatenDay],
+      );
+      for (final (String verdict, BeatenSince? beaten)
+          in <(String, BeatenSince?)>[
+            ('record', exercise.records.single.beatenSince),
+            ('since last time', exercise.sinceLastTime!.beatenSince),
+          ]) {
+        expect(beaten!.sessionLogId, later.sessionLog.id, reason: verdict);
+        expect(beaten.localDay, beatenDay, reason: verdict);
+      }
+    });
+
+    test('what has beaten an AMRAP score since comes with the day kept with its session', () async {
+      final AmrapSession session = await SessionLogHelper.storedAmrapSession();
+      Future<CreateSessionLogResponse> score(
+        DateTime on,
+        DateTime localDay,
+        int rounds,
+      ) => RecordsHelper.recordAmrap(
+        session,
+        on: on,
+        localDay: localDay,
+        rounds: List<List<int?>>.filled(rounds, <int?>[15]),
+      );
+      await score(DateTime.utc(2026, 12, 9, 10), DateTime(2026, 12, 9), 2);
+      final CreateSessionLogResponse recorded = await score(
+        DateTime.utc(2026, 12, 11, 10),
+        DateTime(2026, 12, 11),
+        3,
+      );
+      final CreateSessionLogResponse later = await score(
+        beatenOn,
+        beatenDay,
+        4,
+      );
+
+      final AmrapScore amrapScore =
+          (await HistoryService.fetchSessionLogWithRecords(
+            recorded.sessionLog.id,
+          )).records.amrapScore!;
+
+      for (final (String verdict, AmrapScoreBeatenSince? beaten)
+          in <(String, AmrapScoreBeatenSince?)>[
+            ('record', amrapScore.record!.beatenSince),
+            ('since last time', amrapScore.sinceLastTime!.beatenSince),
+          ]) {
+        expect(beaten!.sessionLogId, later.sessionLog.id, reason: verdict);
+        expect(beaten.localDay, beatenDay, reason: verdict);
+      }
+    });
   });
 }

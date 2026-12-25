@@ -319,4 +319,64 @@ void main() {
     expect(beaten.sessionLogId, 43);
     expect(beaten.gap.rounds, 1);
   });
+
+  group('the day kept with a session', () {
+    /// A session started on Sunday 13 at 23:50 in Paris with a 15-minute
+    /// pause: its started_at falls on Monday 14 there, its day is Sunday 13.
+    const String startedAt = '2026-12-13T23:05:00Z';
+    final DateTime day = DateTime(2026, 12, 13);
+
+    Map<String, dynamic> beatenSince(
+      Map<String, dynamic> performance,
+      Map<String, dynamic> localDay,
+    ) => <String, dynamic>{
+      'current': performance,
+      'session_log_id': 42,
+      'started_at': startedAt,
+      ...localDay,
+      'gap': performance,
+    };
+
+    /// Each date of a session in the records content, read then written, with
+    /// [localDay] as the server gives it.
+    Map<String, (DateTime?, Object?)> daysRead(Map<String, dynamic> localDay) {
+      final LoadHistogramSession bar = LoadHistogramSession.fromJson(
+        <String, dynamic>{
+          ...histogramSession(null),
+          'started_at': startedAt,
+          ...localDay,
+        },
+      );
+      final BeatenSince record = BeatenSince.fromJson(
+        beatenSince(<String, dynamic>{'weight': 95, 'reps': 2}, localDay),
+      );
+      final AmrapScoreBeatenSince score = AmrapScoreBeatenSince.fromJson(
+        beatenSince(<String, dynamic>{'rounds': 4, 'reps': 5}, localDay),
+      );
+      return <String, (DateTime?, Object?)>{
+        'histogram': (bar.localDay, bar.toJson()['local_day']),
+        'record': (record.localDay, record.toJson()['local_day']),
+        'score': (score.localDay, score.toJson()['local_day']),
+      };
+    }
+
+    test('is read as a date alone, apart from the day of started_at', () {
+      expect(
+        daysRead(<String, dynamic>{'local_day': '2026-12-13'}),
+        <String, (DateTime?, Object?)>{
+          'histogram': (day, '2026-12-13'),
+          'record': (day, '2026-12-13'),
+          'score': (day, '2026-12-13'),
+        },
+      );
+    });
+
+    test('left out by a server that does not give it yet, reads as none', () {
+      expect(daysRead(<String, dynamic>{}), <String, (DateTime?, Object?)>{
+        'histogram': (null, null),
+        'record': (null, null),
+        'score': (null, null),
+      });
+    });
+  });
 }
