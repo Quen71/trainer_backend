@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide Session;
+import 'package:trainer_backend/exceptions/exceptions.export.dart';
 import 'package:trainer_backend/models/training/program.dart';
 import 'package:trainer_backend/models/training/session.dart';
 import 'package:trainer_backend/services/programs.service.dart';
@@ -20,6 +23,8 @@ import '../test_setup.dart';
 /// - [ProgramsService.deleteProgram]
 /// - [ProgramsService.addProgramToFavorites]
 /// - [ProgramsService.removeProgramFromFavorites]
+/// - [ProgramsService.fetchFavoritePrograms]
+/// - [ProgramsService.fetchProgram]
 ///
 /// Uses [TestAccounts.premiumUser] to avoid subscription limit interference.
 ///
@@ -677,6 +682,140 @@ void main() {
           await ProgramsService.removeProgramFromFavorites(created.id);
       expect(afterRemove.isFavorite, isFalse);
     });
+  });
+
+  // ---------------------------------------------------------------------------
+  // fetchFavoritePrograms
+  // ---------------------------------------------------------------------------
+
+  group('fetchFavoritePrograms', () {
+    test('returns every favorite, even older than the 10 latest programs, the '
+        'most recent program first', () async {
+      final List<Program> created = <Program>[];
+      addTearDown(() async {
+        for (final Program program in created) {
+          await ProgramsService.deleteProgram(program.id);
+        }
+      });
+      for (int i = 0; i < 12; i++) {
+        created.add(
+          await ProgramsService.createFullProgram(
+            TestPrograms.createSimpleProgram(name: 'Program $i'),
+          ),
+        );
+      }
+      // The oldest is marked last: the date of the program orders the list,
+      // not the date it was marked.
+      await ProgramsService.addProgramToFavorites(created[11].id);
+      await ProgramsService.addProgramToFavorites(created[1].id);
+      await ProgramsService.addProgramToFavorites(created[0].id);
+
+      final List<Program> favorites =
+          await ProgramsService.fetchFavoritePrograms();
+
+      expect(favorites.map((Program p) => p.name), <String>[
+        'Program 11',
+        'Program 1',
+        'Program 0',
+      ]);
+    });
+
+    test('returns each favorite whole, as the list of programs does', () async {
+      final Program created = await ProgramsService.createFullProgram(
+        TestPrograms.createMixedTypeProgram(name: 'Whole Favorite'),
+      );
+      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      await ProgramsService.addProgramToFavorites(created.id);
+
+      final Program favorite =
+          (await ProgramsService.fetchFavoritePrograms()).single;
+
+      final Program listed = (await ProgramsService.fetchUserPrograms(page: 0))
+          .singleWhere((Program p) => p.id == created.id);
+      expect(favorite.isFavorite, isTrue);
+      expect(favorite.sessions, hasLength(4));
+      expect(jsonEncode(favorite), jsonEncode(listed));
+    });
+
+    test('returns an empty list without a favorite', () async {
+      final Program created = await ProgramsService.createFullProgram(
+        TestPrograms.createSimpleProgram(name: 'Not a Favorite'),
+      );
+      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+
+      expect(await ProgramsService.fetchFavoritePrograms(), isEmpty);
+    });
+
+    test("never returns another athlete's favorite", () async {
+      final Program created = await ProgramsService.createFullProgram(
+        TestPrograms.createSimpleProgram(name: 'Favorite of Premium'),
+      );
+      addTearDown(() async {
+        await TestSetup.signIn(supabase, TestAccounts.premiumUser);
+        await ProgramsService.deleteProgram(created.id);
+      });
+      await ProgramsService.addProgramToFavorites(created.id);
+      await TestSetup.signInAndCleanup(supabase, TestAccounts.freeUser);
+
+      expect(await ProgramsService.fetchFavoritePrograms(), isEmpty);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // fetchProgram
+  // ---------------------------------------------------------------------------
+
+  group('fetchProgram', () {
+    /// The code of the refusal to read the program [id]; fails when it is
+    /// read.
+    Future<TrainerBackendProgramErrorCode> refusalOf(int id) async {
+      try {
+        await ProgramsService.fetchProgram(id);
+      } on TrainerBackendProgramException catch (error) {
+        return error.code;
+      }
+      fail('The program $id was read');
+    }
+
+    test('returns the program whole, as the list of programs does', () async {
+      final Program created = await ProgramsService.createFullProgram(
+        TestPrograms.createMixedTypeProgram(name: 'Program by ID'),
+      );
+      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+
+      final Program fetched = await ProgramsService.fetchProgram(created.id);
+
+      final Program listed = (await ProgramsService.fetchUserPrograms(page: 0))
+          .singleWhere((Program p) => p.id == created.id);
+      expect(fetched.id, created.id);
+      expect(fetched.sessions, hasLength(4));
+      expect(jsonEncode(fetched), jsonEncode(listed));
+    });
+
+    test(
+      "another athlete's program gives the same error as a missing one",
+      () async {
+        final Program created = await ProgramsService.createFullProgram(
+          TestPrograms.createSimpleProgram(name: 'Program of Premium'),
+        );
+        addTearDown(() async {
+          await TestSetup.signIn(supabase, TestAccounts.premiumUser);
+          await ProgramsService.deleteProgram(created.id);
+        });
+        await TestSetup.signIn(supabase, TestAccounts.freeUser);
+
+        expect(
+          await refusalOf(created.id),
+          TrainerBackendProgramErrorCode.programNotFound,
+          reason: "another athlete's",
+        );
+        expect(
+          await refusalOf(999999999),
+          TrainerBackendProgramErrorCode.programNotFound,
+          reason: 'missing',
+        );
+      },
+    );
   });
 }
 
