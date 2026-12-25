@@ -67,6 +67,8 @@ A Flutter package providing a complete client-side SDK to interact with the Trai
     PROD_ANON_KEY=YOUR_PROD_SUPABASE_ANON_KEY
     ```
 
+    Put nothing else in it: this file is an asset, so every app built with the package ships it, readable by anyone who has the app. Keep secrets such as the database password in `database.env` (gitignored, never bundled). `test/unit/bundled_env_test.dart` checks it.
+
 3.  **Important**: The package needs access to this `.env` file. Ensure you declare it in your `pubspec.yaml` assets. The package loader specifically looks for `packages/trainer_backend/.env`.
 
     ```yaml
