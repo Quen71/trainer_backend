@@ -92,6 +92,20 @@ class SessionLogHelper {
     return logs.singleWhere((SessionLog l) => l.id == sessionLogId);
   }
 
+  /// Returns whether the signed-in athlete's log [sessionLogId] is kept as
+  /// having made a record; `null` when it is not known.
+  ///
+  /// Read from the table: no call of the package returns it, which only the
+  /// server uses, to find the last record without computing every session.
+  static Future<bool?> hasRecordOf(int sessionLogId) async {
+    final Map<String, dynamic> row = await TrainerAPI.client
+        .from('session_logs')
+        .select('has_record')
+        .eq('id', sessionLogId)
+        .single();
+    return row['has_record'] as bool?;
+  }
+
   /// Returns the two session IDs the signed-in athlete's log [sessionLogId]
   /// holds: the live link, emptied when the session is deleted, and the copy
   /// taken at recording, which stays.

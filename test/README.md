@@ -21,12 +21,14 @@ test/unit/
 ├── exceptions/
 │   ├── trainer_backend_exception_test.dart                  # TrainerBackend*Exception mapping
 │   ├── trainer_backend_history_exception_test.dart          # RpcGuard: a note missing or another athlete's → TrainerBackendHistoryException
+│   ├── trainer_backend_program_exception_test.dart          # RpcGuard: a program missing or another athlete's → TrainerBackendProgramException
 │   └── trainer_backend_session_measures_exception_test.dart # RpcGuard: refused measures writes → TrainerBackendSessionMeasuresException
 └── models/
     ├── api/
     │   └── create_session_log_response_test.dart # records content optional: built and read without it
     └── history/
         ├── exercise_log_test.dart             # isSkipped on sets and exercises; exercise ID and starting objective read, never written
+        ├── latest_training_test.dart          # Last session and last record read, a record of an unknown kind left out
         ├── planned_session_snapshot_test.dart # Planned session snapshot sent and read back, ignored when unreadable
         ├── round_log_test.dart                # isCompleted on rounds
         ├── session_log_local_day_test.dart    # Local day sent as a date alone and read back, in the four formats
@@ -60,7 +62,7 @@ test/
 │   └── README.md                # Fixtures documentation
 ├── helpers/
 │   ├── cleanup_helper.dart      # Test data cleanup
-│   ├── session_log_helper.dart  # Stored sessions, recorded sessions, raw create_session_log, Notes list lookup, session IDs a note holds
+│   ├── session_log_helper.dart  # Stored sessions, recorded sessions, raw create_session_log, Notes list lookup, session IDs a note holds, whether it is kept as having made a record
 │   └── records_helper.dart      # Sessions recorded at chosen dates with chosen sets, rounds (weights and reps), AMRAP rounds (several exercises, unfinished last round, snapshot duration), skipped elements, a planned session snapshot and a local day
 ├── integration/
 │   ├── test_setup.dart          # Supabase init + sign-in / cleanup
@@ -74,6 +76,7 @@ test/
 │   │   ├── history_kept_after_deletion_test.dart  # Notes kept after deletions and renames
 │   │   ├── planned_session_snapshot_test.dart     # Planned session snapshot kept as sent
 │   │   ├── round_completion_test.dart   # is_completed on round logs
+│   │   ├── latest_training_test.dart    # Last session and last record, within the limits of the offer
 │   │   ├── local_day_test.dart          # Local day kept with each recorded session (ADR 0006)
 │   │   ├── records_test.dart            # Records content of a note (ADR 0005)
 │   │   ├── amrap_score_test.dart        # AMRAP score in the records content of a note
@@ -95,12 +98,13 @@ test/
 
 | Test file | Service(s) | Main methods / theme |
 |-----------|------------|----------------------|
-| `integration/programs/programs_service_test.dart` | `ProgramsService` | `createFullProgram`, `fetchUserPrograms`, `updateFullProgram`, `addSessionToProgram`, `deleteSession`, `deleteProgram`, favorites — Classic, AMRAP, EMOM, HIIT session types |
+| `integration/programs/programs_service_test.dart` | `ProgramsService` | `createFullProgram`, `fetchUserPrograms`, `updateFullProgram`, `addSessionToProgram`, `deleteSession`, `deleteProgram`, favorites — Classic, AMRAP, EMOM, HIIT session types; `fetchFavoritePrograms`: every favorite, older than the 10 latest programs included, the most recent program first, whole, none, never another athlete's; `fetchProgram`: whole, another athlete's program gives the same `TrainerBackendProgramException` as a missing one |
 | `integration/programs/exercise_names_test.dart` | `ProgramsService`, `SessionsService` | One exercise per name whatever the case or spaces, accents count; the last spelling typed shows in every session |
 | `integration/sessions/sessions_service_test.dart` | `SessionsService` (+ creation via `ProgramsService`) | `updateFullSession` for all four session types |
 | `integration/history/history_service_test.dart` | `HistoryService` | `createSessionLog`, `fetchUserSessionsLogs` for all four log types; "skipped elements" group: skipped sets and exercises kept with the athlete's last target, and what the next session's objectives start from |
 | `integration/history/round_completion_test.dart` | `HistoryService` | `is_completed` on each round log: an unfinished last round kept and read back in the detail and the list; a round sent without it reads as completed (raw `create_session_log`) |
 | `integration/history/local_day_test.dart` | `HistoryService`, `AuthService` | Local day of a recorded session: the day sent is kept and read back in the response, the list, the detail and the profile; kept as sent when it is neither the day of `started_at` nor that of the recording; a session sent without one (raw `create_session_log`, as the installed app does) takes the day of `started_at` in Paris, winter and summer; in the records content, each bar of the histogram and what has beaten a record, a progress or an AMRAP score since come with the day kept with their session |
+| `integration/history/latest_training_test.dart` | `HistoryService` | `fetchLatestTraining`, one rule per test: last session (name, local day, duration, note), the last one done and not the last recorded, one without a performed element ignored, none, never another athlete's; last record: of the last session that made one, none, a record or an AMRAP score equalled does not count, max weight before reps at a weight, first exercise between two of a kind, AMRAP score before all; whether a session made one is kept from the recording on (read from the table), and follows a session recorded later but done before, the deletion of an earlier note and of the program session of an AMRAP score; limits: 7th day visible and 8th hidden in Free, a record too old beside a visible session, no limit in Premium; the phone's date used one day away from the date in Paris, ignored further. Premium account, Free for the limits |
 | `integration/history/planned_session_snapshot_test.dart` | `HistoryService` | Planned session snapshot kept as sent (AMRAP duration, EMOM and HIIT round number), read back in the response and the list; a session without one, with an unknown version or with unreadable content (raw `create_session_log`) records and reads normally |
 | `integration/history/records_test.dart` | `HistoryService` | The records content returned by `createSessionLog`, one rule per test: max weight record with the value before and its set, equal weight, first time, only earlier sessions, another format, another program, skipped sets, old 0-rep sets, one exercise at two places, AMRAP / EMOM / HIIT; since the last time of the session: progress (heavier, more reps), equality, no verdict on a drop, heavier with fewer reps, best set vs best set, most recent earlier time, exercise skipped or missing the last time, another session, deleted program session (read through `fetchSessionLogWithRecords`), session then program deleted (the note and its whole records content as before, except what the link to the session gives), AMRAP / EMOM / HIIT, HIIT equality and HIIT without weight; max reps at a weight: with the reps before, a weight never practiced, a heavier weight with as many reps before or in the same session, AMRAP / EMOM rounds, never in HIIT; body weight: most reps in one set, first weight added as a max weight record; record equalled: after a last time below it, not after the same performance, not below the record, record made in another session, no last time, HIIT; main record: max weight, else reps at the heaviest weight, never a record equalled |
 | `integration/history/amrap_score_test.dart` | `HistoryService` | The AMRAP score in the records content returned by `createSessionLog`, one rule per test: completed rounds then reps of the unfinished round, a fully skipped round not counted, a skipped exercise of the unfinished round adds no reps, no score in another format; record (beats every earlier time, with the best score before), more reps at equal rounds, more reps with fewer rounds is none, never the first time, record equalled after a most recent time below it, not after the same score; since the most recent time: progress with its score, nothing for the same score or a drop; times compared: not another duration, not without a snapshot or with an unknown version (earlier or the note itself), even with changed exercises and reps, despite skipped elements and missed objectives, not another program session, not a later time, nothing after the program session is deleted (read through `fetchSessionLogWithRecords`) |
