@@ -90,9 +90,12 @@ sealed class LatestRecord {
   /// the server never breaks an older app.
   static LatestRecord? fromJsonIfKnown(Map<String, dynamic>? json) =>
       switch (json?['kind']) {
-        LatestAmrapRecord.kind => LatestAmrapRecord.fromJson(json!),
-        'max_weight' ||
-        'max_reps_at_weight' => LatestExerciseRecord.fromJson(json!),
+        LatestAmrapRecord.jsonKind => LatestAmrapRecord.fromJson(json!),
+        final String kind
+            when ExerciseRecordKind.values.any(
+              (ExerciseRecordKind k) => k.jsonValue == kind,
+            ) =>
+          LatestExerciseRecord.fromJson(json!),
         _ => null,
       };
 
@@ -172,14 +175,14 @@ class LatestAmrapRecord extends LatestRecord {
       _$LatestAmrapRecordFromJson(json);
 
   /// The kind of this record as the server writes it.
-  static const String kind = 'max_score';
+  static const String jsonKind = 'max_score';
 
   /// The score that made the record.
   final AmrapScoreValue score;
 
   @override
   Map<String, dynamic> toJson() => <String, dynamic>{
-    'kind': kind,
+    'kind': jsonKind,
     ..._$LatestAmrapRecordToJson(this),
   };
 }

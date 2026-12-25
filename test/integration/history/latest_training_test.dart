@@ -390,7 +390,7 @@ void main() {
     });
   });
 
-  group('last record, once read,', () {
+  group('last record kept', () {
     tearDown(() async {
       await TestSetup.signInAndCleanup(supabase, TestAccounts.premiumUser);
     });
@@ -407,6 +407,15 @@ void main() {
         <(double, int)>[(weight, 5)],
       ],
     );
+
+    test('is known from the recording on, before any read', () async {
+      final ClassicSession session = await storedClassic();
+      final SessionLog first = await lift(session, daysAgo: 2, weight: 80);
+      final SessionLog second = await lift(session, daysAgo: 1, weight: 85);
+
+      expect(await SessionLogHelper.hasRecordOf(first.id), isFalse);
+      expect(await SessionLogHelper.hasRecordOf(second.id), isTrue);
+    });
 
     test('follows a session recorded later but done before', () async {
       final ClassicSession session = await storedClassic();
