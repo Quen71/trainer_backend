@@ -164,6 +164,12 @@ Full lifecycle management for training programs (CRUD, sessions, favorites).
 // Fetch paginated programs
 final List<Program> programs = await ProgramsService.fetchUserPrograms(page: 0, pageSize: 10);
 
+// Fetch every favorite, whole, the most recent program first (no pagination)
+final List<Program> favorites = await ProgramsService.fetchFavoritePrograms();
+
+// Fetch one program by its ID
+final Program program = await ProgramsService.fetchProgram(programId);
+
 // Create a complete program with sessions and exercises
 final Program created = await ProgramsService.createFullProgram(newProgram);
 
@@ -188,6 +194,8 @@ final Program unfaved = await ProgramsService.removeProgramFromFavorites(program
 ```
 
 > **Subscription limits**: `createFullProgram` and `addSessionToProgram` may throw `PostgrestException` with codes like `LIMIT_EXCEEDED:MAX_PROGRAMS:X/Y`, `LIMIT_EXCEEDED:MAX_SESSIONS:X/Y`, `LIMIT_EXCEEDED:MAX_EXERCISES:X/Y`, `SUBSCRIPTION_INACTIVE`, or `SUBSCRIPTION_EXPIRED`.
+
+> **Errors**: `fetchProgram` throws a `TrainerBackendProgramException` with `TrainerBackendProgramErrorCode.programNotFound` for a program that does not exist and for another athlete's program alike.
 
 ### Sessions (`SessionsService`)
 
@@ -217,6 +225,16 @@ final List<SessionLog> logs = await HistoryService.fetchUserSessionsLogs(page: 0
 // (no cache): each verdict tells whether a later session has beaten it since
 // (« de l'époque »)
 final SessionLogWithRecords note = await HistoryService.fetchSessionLogWithRecords(sessionLogId);
+
+// Read the last session and the last record in one call, within the history
+// the athlete's offer gives access to; `today` is the date on the phone
+final LatestTraining latest = await HistoryService.fetchLatestTraining(today: DateTime.now());
+final String? recordText = switch (latest.record) {
+  LatestExerciseRecord(:final String exerciseName, :final double value) => '$exerciseName: $value',
+  LatestAmrapRecord(:final String sessionName, :final AmrapScoreValue score) => '$sessionName: ${score.rounds} rounds',
+  null => null,
+};
+// latest.isSessionHidden: there is a last session, too old for the offer
 ```
 
 > **Errors**: `fetchSessionLogWithRecords` throws a `TrainerBackendHistoryException` with `TrainerBackendHistoryErrorCode.sessionLogNotFound` for a note that does not exist and for another athlete's note alike; `setSessionLogMeasures` throws a `TrainerBackendSessionMeasuresException` when it refuses a write.
