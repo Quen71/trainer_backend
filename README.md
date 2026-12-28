@@ -120,8 +120,12 @@ AuthService.onAuthStateChange.listen((state) {
   } else if (state is AppAuthLoading) {
     // Transitioning between states
   }
+}, onError: (Object error) {
+  // Unexpected error: report it. The stream stays open.
 });
 ```
+
+A token refresh that fails offline emits nothing: the user stays signed in and the refresh is tried again.
 
 Sign up and confirm via OTP:
 

@@ -30,6 +30,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  http: ^1.7.0
   copy_with_extension_gen: ^18.0.1
   json_serializable: ^6.15.2
   build_runner: ^2.17.1

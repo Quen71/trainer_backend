@@ -23,16 +23,18 @@ test/unit/
 │   ├── trainer_backend_history_exception_test.dart          # RpcGuard: a note missing or another athlete's → TrainerBackendHistoryException
 │   ├── trainer_backend_program_exception_test.dart          # RpcGuard: a program missing or another athlete's → TrainerBackendProgramException
 │   └── trainer_backend_session_measures_exception_test.dart # RpcGuard: refused measures writes → TrainerBackendSessionMeasuresException
-└── models/
-    ├── api/
-    │   └── create_session_log_response_test.dart # records content optional: built and read without it
-    └── history/
-        ├── exercise_log_test.dart             # isSkipped on sets and exercises; exercise ID and starting objective read, never written
-        ├── latest_training_test.dart          # Last session and last record read, a record of an unknown kind left out
-        ├── planned_session_snapshot_test.dart # Planned session snapshot sent and read back, ignored when unreadable
-        ├── round_log_test.dart                # isCompleted on rounds
-        ├── session_log_local_day_test.dart    # Local day sent as a date alone and read back, in the four formats
-        └── session_log_records_test.dart      # Records content read (max weight, reps at a weight, record equalled, main record, AMRAP score, load histogram with each element's place, beaten since, local day of each session dated), unknown record kinds, verdicts and stars left out
+├── models/
+│   ├── api/
+│   │   └── create_session_log_response_test.dart # records content optional: built and read without it
+│   └── history/
+│       ├── exercise_log_test.dart             # isSkipped on sets and exercises; exercise ID and starting objective read, never written
+│       ├── latest_training_test.dart          # Last session and last record read, a record of an unknown kind left out
+│       ├── planned_session_snapshot_test.dart # Planned session snapshot sent and read back, ignored when unreadable
+│       ├── round_log_test.dart                # isCompleted on rounds
+│       ├── session_log_local_day_test.dart    # Local day sent as a date alone and read back, in the four formats
+│       └── session_log_records_test.dart      # Records content read (max weight, reps at a weight, record equalled, main record, AMRAP score, load histogram with each element's place, beaten since, local day of each session dated), unknown record kinds, verdicts and stars left out
+└── services/
+    └── auth_service_state_stream_test.dart    # Auth stream over a fake HTTP client: kept open and signed in when a refresh fails offline, signed out when it is refused, other errors received
 ```
 
 Run them with:

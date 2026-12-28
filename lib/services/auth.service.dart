@@ -39,6 +39,15 @@ class AuthService {
   /// **Sign-out Events** (signedOut, userDeleted):
   /// - Emits [AppAuthLoading] followed by [AppUnauthenticated]
   /// - UI should clear user data and redirect to login screen
+  /// - Also what a refresh token refused by the server leads to
+  ///
+  /// **Errors** never close the stream: later events still arrive.
+  /// - While a session is open, an [AuthRetryableFetchException] (no network, or
+  ///   a server answering 5xx) is not emitted: the user stays signed in and
+  ///   Supabase tries the refresh again. It is only logged, as a warning of the
+  ///   `supabase.auth` logger.
+  /// - Any other error, and a network error while signed out, is emitted as an
+  ///   error of the stream: listen with `onError`.
   ///
   /// Example usage:
   /// ```dart
@@ -56,54 +65,70 @@ class AuthService {
   static Stream<AppAuthState> get onAuthStateChange async* {
     yield const AppAuthInitial();
 
-    await for (final AuthState data
-        in TrainerAPI.authManager.onAuthStateChange) {
-      final AuthChangeEvent event = data.event;
-      final Session? session = data.session;
+    bool hasSession = false;
 
-      switch (event) {
-        case AuthChangeEvent.passwordRecovery:
-          // User is recovering their password via OTP
-          yield const AppAuthLoading();
-          if (session != null) {
-            yield AppAuthPasswordRecovery(session.user);
-          }
-          break;
+    // `yield*` and not `await for`, which ends this stream on the first error.
+    yield* TrainerAPI.authManager.onAuthStateChange
+        .handleError(
+          // Supabase has already logged it, and tries the refresh again.
+          (Object _) {},
+          test: (dynamic error) =>
+              hasSession && error is AuthRetryableFetchException,
+        )
+        .expand((AuthState data) {
+          hasSession = data.session != null;
 
-        case AuthChangeEvent.tokenRefreshed:
-          // Automatic token refresh - should be transparent to the user
-          // No loading state to avoid UI flicker
-          // The isTokenRefresh flag tells the UI to skip data refetch
-          if (session != null) {
-            yield AppAuthenticated(session.user, isTokenRefresh: true);
-          } else {
-            yield const AppUnauthenticated();
-          }
-          break;
+          return _toAppAuthStates(data);
+        });
+  }
 
-        case AuthChangeEvent.signedIn:
-        case AuthChangeEvent.initialSession:
-        case AuthChangeEvent.userUpdated:
-        case AuthChangeEvent.mfaChallengeVerified:
-          // Real authentication events that require full UI response
-          // Show loading state, then authenticated state with isTokenRefresh: false
-          yield const AppAuthLoading();
-          if (session != null) {
-            yield AppAuthenticated(session.user);
-          } else {
-            yield const AppUnauthenticated();
-          }
-          break;
+  /// The states the app goes through for one Supabase authentication event.
+  static Iterable<AppAuthState> _toAppAuthStates(AuthState data) sync* {
+    final AuthChangeEvent event = data.event;
+    final Session? session = data.session;
 
-        case AuthChangeEvent.signedOut:
-        // Never emitted by Supabase, but the switch must stay exhaustive.
-        // ignore: deprecated_member_use
-        case AuthChangeEvent.userDeleted:
-          // User explicitly signed out or account was deleted
-          yield const AppAuthLoading();
+    switch (event) {
+      case AuthChangeEvent.passwordRecovery:
+        // User is recovering their password via OTP
+        yield const AppAuthLoading();
+        if (session != null) {
+          yield AppAuthPasswordRecovery(session.user);
+        }
+        break;
+
+      case AuthChangeEvent.tokenRefreshed:
+        // Automatic token refresh - should be transparent to the user
+        // No loading state to avoid UI flicker
+        // The isTokenRefresh flag tells the UI to skip data refetch
+        if (session != null) {
+          yield AppAuthenticated(session.user, isTokenRefresh: true);
+        } else {
           yield const AppUnauthenticated();
-          break;
-      }
+        }
+        break;
+
+      case AuthChangeEvent.signedIn:
+      case AuthChangeEvent.initialSession:
+      case AuthChangeEvent.userUpdated:
+      case AuthChangeEvent.mfaChallengeVerified:
+        // Real authentication events that require full UI response
+        // Show loading state, then authenticated state with isTokenRefresh: false
+        yield const AppAuthLoading();
+        if (session != null) {
+          yield AppAuthenticated(session.user);
+        } else {
+          yield const AppUnauthenticated();
+        }
+        break;
+
+      case AuthChangeEvent.signedOut:
+      // Never emitted by Supabase, but the switch must stay exhaustive.
+      // ignore: deprecated_member_use
+      case AuthChangeEvent.userDeleted:
+        // User explicitly signed out or account was deleted
+        yield const AppAuthLoading();
+        yield const AppUnauthenticated();
+        break;
     }
   }
 
