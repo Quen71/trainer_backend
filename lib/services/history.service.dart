@@ -2,6 +2,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trainer_backend/clients/trainer.api.dart';
 import 'package:trainer_backend/exceptions/exceptions.export.dart';
 import 'package:trainer_backend/models/api/create_session_log_response.dart';
+import 'package:trainer_backend/models/history/converters/calendar_day_converter.dart';
+import 'package:trainer_backend/models/history/latest_training.dart';
 import 'package:trainer_backend/models/history/session_log.dart';
 import 'package:trainer_backend/models/history/session_log_with_records.dart';
 import 'package:trainer_backend/models/history/session_measures.dart';
@@ -125,6 +127,35 @@ class HistoryService {
         params: <String, dynamic>{'p_session_log_id': sessionLogId},
       );
       return SessionLogWithRecords.fromJson(data as Map<String, dynamic>);
+    },
+  );
+
+  /// Reads the last session of the signed-in athlete and their last record,
+  /// in one call, within the history their offer gives access to.
+  ///
+  /// - [today]: The date on the athlete's phone; only its year, month and day
+  ///   are sent. The server uses it when it is at most one day away from its
+  ///   own date, in Paris, which it takes otherwise.
+  ///
+  /// Returns a [LatestTraining]. An athlete without a session, or without a
+  /// record, gets one without [LatestTraining.session] or
+  /// [LatestTraining.record]: it is no error.
+  ///
+  /// Throws a [TrainerBackendRpcException] if the RPC call fails.
+  /// Throws a [TrainerBackendNetworkException] on network failure.
+  /// Throws a [TrainerBackendUnknownException] for any other error.
+  static Future<LatestTraining> fetchLatestTraining({
+    required DateTime today,
+  }) => RpcGuard.run(
+    operation: 'fetchLatestTraining',
+    body: () async {
+      final dynamic data = await _client.rpc(
+        'get_latest_training',
+        params: <String, dynamic>{
+          'p_today': const CalendarDayConverter().toJson(today),
+        },
+      );
+      return LatestTraining.fromJson(data as Map<String, dynamic>);
     },
   );
 

@@ -2,12 +2,15 @@ import 'dart:developer';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide Session;
+import 'package:trainer_backend/models/history/latest_training.dart';
+import 'package:trainer_backend/models/history/session_log_records.dart';
 import 'package:trainer_backend/models/training/enums/session_style.dart';
 import 'package:trainer_backend/models/training/exercise.dart';
 import 'package:trainer_backend/models/training/parameters/exercise_parameters.dart';
 import 'package:trainer_backend/models/training/program.dart';
 import 'package:trainer_backend/models/training/session.dart';
 import 'package:trainer_backend/services/auth.service.dart';
+import 'package:trainer_backend/services/history.service.dart';
 import 'package:trainer_backend/services/programs.service.dart';
 import 'package:trainer_backend_example/profile_test.screen.dart';
 import 'package:trainer_backend_example/program_detail.screen.dart';
@@ -64,6 +67,21 @@ class _HomeTestScreenState extends State<HomeTestScreen> {
             ElevatedButton(
               onPressed: _isLoading ? null : _testFetchUserPrograms,
               child: const Text('Fetch My Programs'),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 10,
+              alignment: WrapAlignment.center,
+              children: <Widget>[
+                ElevatedButton(
+                  onPressed: _testFetchFavoritePrograms,
+                  child: const Text('Fetch My Favorites'),
+                ),
+                ElevatedButton(
+                  onPressed: _testFetchLatestTraining,
+                  child: const Text('Latest Training'),
+                ),
+              ],
             ),
             const SizedBox(height: 10),
             Wrap(
@@ -333,6 +351,41 @@ class _HomeTestScreenState extends State<HomeTestScreen> {
       _isLoading = false;
     });
   }
+
+  /// Reads every favorite, then the first one again by its ID.
+  Future<void> _testFetchFavoritePrograms() => _handleApiCall<String>(
+        () async {
+          final List<Program> favorites = await ProgramsService.fetchFavoritePrograms();
+          if (favorites.isEmpty) return 'No favorite';
+          final Program first = await ProgramsService.fetchProgram(favorites.first.id);
+          return '${favorites.length} favorites, the most recent: "${first.name}" (${first.sessions.length} sessions)';
+        },
+        onSuccess: (String message) => message,
+      );
+
+  Future<void> _testFetchLatestTraining() => _handleApiCall<LatestTraining>(
+        () => HistoryService.fetchLatestTraining(today: DateTime.now()),
+        onSuccess: (LatestTraining latest) {
+          final LatestSession? session = latest.session;
+          final String sessionText = session != null
+              ? '${session.sessionName}, ${session.duration.inMinutes} min'
+              : latest.isSessionHidden
+                  ? 'too old for the offer'
+                  : 'none';
+          final String recordText = switch (latest.record) {
+            LatestExerciseRecord(
+              :final ExerciseRecordKind kind,
+              :final String exerciseName,
+              :final double value,
+            ) =>
+              '$exerciseName, $value ${kind == ExerciseRecordKind.maxWeight ? 'kg' : 'reps'}',
+            LatestAmrapRecord(:final String sessionName, :final AmrapScoreValue score) =>
+              '$sessionName, ${score.rounds} rounds + ${score.reps} reps',
+            null => 'none',
+          };
+          return 'Last session: $sessionText. Last record: $recordText';
+        },
+      );
 
   Future<void> _toggleFavoriteStatus(Program program, int index) async {
     await _handleApiCall<Program>(

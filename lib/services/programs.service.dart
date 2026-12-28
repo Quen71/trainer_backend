@@ -73,6 +73,49 @@ class ProgramsService {
     },
   );
 
+  /// Fetches every favorite program of the current user, without pagination.
+  ///
+  /// Each [Program] is whole, as [fetchUserPrograms] returns it, the most
+  /// recent program first: the date it was marked as a favorite does not
+  /// count.
+  ///
+  /// Returns an empty list if the user has no favorite.
+  ///
+  /// Throws a [TrainerBackendRpcException] if the RPC call fails.
+  /// Throws a [TrainerBackendNetworkException] on network failure.
+  /// Throws a [TrainerBackendUnknownException] for any other error.
+  static Future<List<Program>> fetchFavoritePrograms() => RpcGuard.run(
+    operation: 'fetchFavoritePrograms',
+    body: () async {
+      final dynamic response = await _client.rpc('get_favorite_programs');
+
+      return (response as List<dynamic>).map((dynamic p) => Program.fromJson(p as Map<String, dynamic>)).toList();
+    },
+  );
+
+  /// Fetches one program of the current user by its ID.
+  ///
+  /// - [programId]: The ID of the program to read.
+  ///
+  /// Returns the whole [Program], as [fetchUserPrograms] returns it.
+  ///
+  /// Throws a [TrainerBackendProgramException] with
+  /// [TrainerBackendProgramErrorCode.programNotFound] when the program does
+  /// not exist or belongs to another athlete (the same error for both).
+  /// Throws a [TrainerBackendRpcException] if the RPC call fails otherwise.
+  /// Throws a [TrainerBackendNetworkException] on network failure.
+  /// Throws a [TrainerBackendUnknownException] for any other error.
+  static Future<Program> fetchProgram(int programId) => RpcGuard.run(
+    operation: 'fetchProgram',
+    body: () async {
+      final dynamic data = await _client.rpc(
+        'get_program',
+        params: <String, dynamic>{'p_program_id': programId},
+      );
+      return Program.fromJson(data as Map<String, dynamic>);
+    },
+  );
+
   /// Updates an existing program's metadata and the order of its sessions.
   ///
   /// This method updates the program's `name` and `description`. It also
