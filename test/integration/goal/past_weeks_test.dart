@@ -42,6 +42,15 @@ void main() {
     await TestSetup.signInAndCleanup(supabase, TestAccounts.premiumUser);
   });
 
+  /// Signs in as [TestAccounts.freeUser], whose data is erased at the end of
+  /// the test, even a failed one.
+  Future<void> signInAsFree() async {
+    addTearDown(
+      () => TestSetup.signInAndCleanup(supabase, TestAccounts.freeUser),
+    );
+    await TestSetup.signInAndCleanup(supabase, TestAccounts.freeUser);
+  }
+
   Future<ClassicSession> storedSession() async =>
       (await WeeklyGoalHelper.storedSessions(1)).single;
 
@@ -458,7 +467,7 @@ void main() {
 
     test("never comes from another athlete's", () async {
       await savedGoalSince(1);
-      await TestSetup.signInAndCleanup(supabase, TestAccounts.freeUser);
+      await signInAsFree();
       await helper.joker(-7);
 
       await TestSetup.signIn(supabase, TestAccounts.premiumUser);
@@ -469,7 +478,6 @@ void main() {
         week.days.map((TrainingWeekDay d) => d.joker),
         everyElement(isNull),
       );
-      await TestSetup.signInAndCleanup(supabase, TestAccounts.freeUser);
     });
   });
 
@@ -589,7 +597,7 @@ void main() {
 
     test('keeps its tick and its days, without its name nor its note; done 7 '
         'days ago, it still shows', () async {
-      await TestSetup.signInAndCleanup(supabase, TestAccounts.freeUser);
+      await signInAsFree();
       final List<ClassicSession> sessions = await doneAroundTheLimit();
 
       final TrainingWeek week = (await helper.read()).pastWeeks.single;
@@ -615,11 +623,10 @@ void main() {
       expect(shown.isHidden, isFalse);
       expect(shown.sessionName, sessions[1].name);
       expect(shown.sessionLogId, isNotNull);
-      await TestSetup.signInAndCleanup(supabase, TestAccounts.freeUser);
     });
 
     test('still counts in its week and in the Semaines de suite', () async {
-      await TestSetup.signInAndCleanup(supabase, TestAccounts.freeUser);
+      await signInAsFree();
       final ClassicSession session = await savedGoalSince(5);
       for (int weeks = 1; weeks <= 5; weeks++) {
         await helper.record(session, -7 * weeks);
@@ -630,11 +637,10 @@ void main() {
       expect(read.streak, 5);
       expect(read.pastWeeks.last.counts, (done: 1, target: 1, extra: 0));
       expect(read.pastWeeks.last.on(helper.day(-28)).single.isHidden, isTrue);
-      await TestSetup.signInAndCleanup(supabase, TestAccounts.freeUser);
     });
 
     test('is hidden, one not done is not: it keeps its name', () async {
-      await TestSetup.signInAndCleanup(supabase, TestAccounts.freeUser);
+      await signInAsFree();
       final ClassicSession session = await savedGoalSince(3);
 
       final TrainingWeekSession placed = (await helper.read()).pastWeeks.last
@@ -644,7 +650,6 @@ void main() {
       expect(placed.state, notDone);
       expect(placed.sessionName, session.name);
       expect(placed.sessionId, session.id);
-      await TestSetup.signInAndCleanup(supabase, TestAccounts.freeUser);
     });
 
     test('does not exist in an offer without a limit', () async {

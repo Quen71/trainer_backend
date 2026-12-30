@@ -377,6 +377,10 @@ void main() {
         supabase,
         TestAccount(email: email, password: password, userId: '', plan: null),
       );
+      bool isDeleted = false;
+      addTearDown(() async {
+        if (!isDeleted) await AuthService.deleteAccount();
+      });
       final ClassicSession session = (await WeeklyGoalHelper.storedSessions(1))
           .single;
       final WeeklyGoalPlacement placement = helper.placement(session, 0);
@@ -387,6 +391,7 @@ void main() {
       expect(await versionCount(), 2);
 
       await AuthService.deleteAccount();
+      isDeleted = true;
 
       // The access token outlives the account: its rows would still be read.
       expect(await versionCount(), 0);
