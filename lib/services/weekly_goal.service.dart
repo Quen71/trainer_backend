@@ -28,7 +28,8 @@ class WeeklyGoalService {
   static SupabaseClient get _client => TrainerAPI.client;
 
   /// Reads the Objectif de la semaine of the signed-in athlete, their current
-  /// week, their last four finished weeks and their Semaines de suite.
+  /// week, their last four finished weeks, their Semaines de suite and their
+  /// Prochaine séance.
   ///
   /// The Jokers are taken into account in every week. A session done beyond
   /// the history the offer of the athlete gives access to comes without its

@@ -63,6 +63,15 @@ void main() {
       },
     ],
     'streak': 4,
+    'next_sessions': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'day': '2027-01-04',
+        'session_id': 12,
+        'session_name': 'Push',
+        'program_id': 3,
+        'program_name': 'PPL',
+      },
+    ],
     'has_program': true,
   };
 
@@ -84,6 +93,12 @@ void main() {
     expect(overview.pastWeeks.single.verdict, TrainingWeekVerdict.missed);
     expect(overview.pastWeeks.single.streakLength, 0);
     expect(overview.streak, 4);
+    final NextSession next = overview.nextSessions.single;
+    expect(next.day, DateTime(2027, 1, 4));
+    expect(next.sessionId, 12);
+    expect(next.sessionName, 'Push');
+    expect(next.programId, 3);
+    expect(next.programName, 'PPL');
     expect(overview.toJson(), answer());
   });
 
@@ -146,11 +161,13 @@ void main() {
     final TrainingWeekOverview overview = TrainingWeekOverview.fromJson(
       answer(verdict: 'no_goal')
         ..['goal'] = null
-        ..['streak'] = null,
+        ..['streak'] = null
+        ..['next_sessions'] = <Map<String, dynamic>>[],
     );
 
     expect(overview.goal, isNull);
     expect(overview.streak, isNull);
+    expect(overview.nextSessions, isEmpty);
     expect(overview.currentWeek.verdict, TrainingWeekVerdict.noGoal);
   });
 

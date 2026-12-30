@@ -20,6 +20,9 @@ TrainingWeekOverview _$TrainingWeekOverviewFromJson(
       .map((e) => TrainingWeek.fromJson(e as Map<String, dynamic>))
       .toList(),
   streak: (json['streak'] as num?)?.toInt(),
+  nextSessions: (json['next_sessions'] as List<dynamic>)
+      .map((e) => NextSession.fromJson(e as Map<String, dynamic>))
+      .toList(),
   hasProgram: json['has_program'] as bool,
 );
 
@@ -31,8 +34,26 @@ Map<String, dynamic> _$TrainingWeekOverviewToJson(
   'current_week': instance.currentWeek.toJson(),
   'past_weeks': instance.pastWeeks.map((e) => e.toJson()).toList(),
   'streak': instance.streak,
+  'next_sessions': instance.nextSessions.map((e) => e.toJson()).toList(),
   'has_program': instance.hasProgram,
 };
+
+NextSession _$NextSessionFromJson(Map<String, dynamic> json) => NextSession(
+  day: const CalendarDayConverter().fromJson(json['day'] as String),
+  sessionId: (json['session_id'] as num).toInt(),
+  sessionName: json['session_name'] as String,
+  programId: (json['program_id'] as num).toInt(),
+  programName: json['program_name'] as String,
+);
+
+Map<String, dynamic> _$NextSessionToJson(NextSession instance) =>
+    <String, dynamic>{
+      'day': const CalendarDayConverter().toJson(instance.day),
+      'session_id': instance.sessionId,
+      'session_name': instance.sessionName,
+      'program_id': instance.programId,
+      'program_name': instance.programName,
+    };
 
 TrainingWeek _$TrainingWeekFromJson(Map<String, dynamic> json) => TrainingWeek(
   days: (json['days'] as List<dynamic>)

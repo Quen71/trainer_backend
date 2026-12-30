@@ -15,6 +15,7 @@ class TrainingWeekOverview {
     required this.currentWeek,
     required this.pastWeeks,
     this.streak,
+    required this.nextSessions,
     required this.hasProgram,
   });
 
@@ -42,11 +43,57 @@ class TrainingWeekOverview {
   /// count the whole history, whatever the offer of the athlete.
   final int? streak;
 
+  /// The Prochaine séance: the nearest placed session, [today] included,
+  /// neither done nor excused by a Joker; if need be, one of the next week.
+  /// Empty without an Objectif de la semaine.
+  ///
+  /// Those of [today] still to do, one or two, in the order they were placed.
+  /// Otherwise a single one, on a later [NextSession.day]: what [today] holds
+  /// in [currentWeek] then tells a Jour de repos
+  /// ([TrainingWeekDay.isRestDay]) from a day whose sessions are done.
+  final List<NextSession> nextSessions;
+
   /// Whether the athlete has at least one program.
   final bool hasProgram;
 
   /// Converts this [TrainingWeekOverview] to a JSON object.
   Map<String, dynamic> toJson() => _$TrainingWeekOverviewToJson(this);
+}
+
+/// A Prochaine séance: a placed session to do on [day].
+@JsonSerializable(fieldRename: FieldRename.snake)
+class NextSession {
+  /// Creates a [NextSession].
+  const NextSession({
+    required this.day,
+    required this.sessionId,
+    required this.sessionName,
+    required this.programId,
+    required this.programName,
+  });
+
+  /// Creates a [NextSession] from a JSON object.
+  factory NextSession.fromJson(Map<String, dynamic> json) =>
+      _$NextSessionFromJson(json);
+
+  /// The day it is placed on, [TrainingWeekOverview.today] or later.
+  @CalendarDayConverter()
+  final DateTime day;
+
+  /// The program session; it always exists.
+  final int sessionId;
+
+  /// Its current name.
+  final String sessionName;
+
+  /// Its program.
+  final int programId;
+
+  /// The current name of its program.
+  final String programName;
+
+  /// Converts this [NextSession] to a JSON object.
+  Map<String, dynamic> toJson() => _$NextSessionToJson(this);
 }
 
 /// One week of the athlete.
