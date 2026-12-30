@@ -186,11 +186,20 @@ final Program withNewSession = await ProgramsService.addSessionToProgram(
   session: newSession,
 );
 
-// Delete a session (returns the updated program)
-final Program afterDelete = await ProgramsService.deleteSession(sessionId);
+// Delete a session (returns the updated program). It also leaves the Objectif
+// de la semaine, from the current week on. `today` is the date on the phone;
+// without it, the server takes the date in Paris
+final Program afterDelete = await ProgramsService.deleteSession(
+  sessionId,
+  today: DateTime.now(),
+);
 
-// Delete a program entirely (returns the deleted program ID)
-final int deletedId = await ProgramsService.deleteProgram(programId);
+// Delete a program entirely (returns the deleted program ID); its sessions
+// leave the Objectif de la semaine the same way
+final int deletedId = await ProgramsService.deleteProgram(
+  programId,
+  today: DateTime.now(),
+);
 
 // Favorites
 final Program faved = await ProgramsService.addProgramToFavorites(programId);
