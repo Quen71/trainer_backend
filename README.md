@@ -255,7 +255,8 @@ final TrainingWeekOverview overview = await WeeklyGoalService.fetchTrainingWeek(
   firstWeekday: DateTime.monday,
 );
 // overview.goal: null without a goal; the week then holds the sessions done
-// overview.currentWeek: seven days with their sessions, the count, the verdict
+// overview.currentWeek: seven days with their sessions, the count (doneCount of
+// targetCount), the extra sessions (extraCount), the verdict
 
 // Save the whole goal, all or nothing: one or two sessions per weekday, those
 // of one weekday in the order they were placed. Returns the week up to date
@@ -331,7 +332,7 @@ The package includes a comprehensive set of data models to represent all backend
 - **`CreateSessionLogResponse`**: The recorded `sessionLog`, the updated session preview and its `records` (a `SessionLogRecords`).
 - **`SessionLogRecords`**: The records content of a note, computed by the backend at the date of its session: per exercise (`ExerciseRecords`) its records, its progress since the last time, its Histogramme des charges and whether it has a sheet; the AMRAP score for an AMRAP note. Each verdict carries `beatenSince` once a later session has beaten it (« de l'époque »). Each session it dates, a bar of the histogram or a `beatenSince`, has its `localDay` next to its `startedAt`: the day kept with that session.
 - **`SessionLogWithRecords`**: A note (`sessionLog`) with its `records`, as `fetchSessionLogWithRecords` returns it.
-- **`TrainingWeekOverview`**: The Objectif de la semaine (`goal`, a `WeeklyGoal`), the current week (a `TrainingWeek`) and whether the athlete has a program. Each `TrainingWeekDay` holds its sessions with their state, the day they are placed on, the day they were done and their note.
+- **`TrainingWeekOverview`**: The Objectif de la semaine (`goal`, a `WeeklyGoal`), the current week (a `TrainingWeek`) and whether the athlete has a program. Each `TrainingWeekDay` holds its sessions with their state, the day they are placed on, the day they were done and their note. A placed session done early or caught up is on both days: `done` on the day it was done, `doneAnotherDay` on its planned one. One placed on a day already passed is `startsNextWeek`, unless it was already done; `TrainingWeek.startsNextWeek` tells when the whole goal is so.
 - **`SubscriptionSummary`**: Active subscription with entitlement, product info, and limits.
 - **`FeatureAccess`**: Result of a feature access check (`hasAccess`, `featureKey`, `limits`).
 - **`SubscriptionLimitsWithUsage`**: Subscription limits combined with current usage counts.
