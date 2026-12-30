@@ -7,6 +7,7 @@ import 'package:trainer_backend/services/subscriptions.service.dart';
 import 'package:trainer_backend/trainer_backend.configuration.dart';
 import 'package:trainer_backend_example/auth_test.screen.dart';
 import 'package:trainer_backend_example/home_test.screen.dart';
+import 'package:trainer_backend_example/weekly_goal_test.screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,6 +30,9 @@ class MyApp extends StatelessWidget {
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.greenAccent),
         ),
+        routes: <String, WidgetBuilder>{
+          WeeklyGoalTestScreen.routeName: (BuildContext context) => const WeeklyGoalTestScreen(),
+        },
         home: StreamBuilder<AppAuthState>(
           stream: AuthService.onAuthStateChange,
           builder: (BuildContext context, AsyncSnapshot<AppAuthState> snapshot) {
