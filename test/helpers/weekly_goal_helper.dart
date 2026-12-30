@@ -58,18 +58,20 @@ class WeeklyGoalHelper {
       );
 
   /// Creates a program of [count] Classic sessions named `Session 1`,
-  /// `Session 2`…, of one exercise each, and returns them as stored.
+  /// `Session 2`…, of one exercise each, and returns it as stored.
   ///
   /// Cleanup is left to the caller.
-  static Future<List<ClassicSession>> storedSessions(
-    int count, {
-    String programName = 'Program for Weekly Goal',
-  }) async => (await ProgramsService.createFullProgram(
-    TestPrograms.createProgramWithMultipleSessions(
-      name: programName,
-      sessionCount: count,
-    ),
-  )).sessions.cast<ClassicSession>();
+  static Future<Program> storedProgram(int count) =>
+      ProgramsService.createFullProgram(
+        TestPrograms.createProgramWithMultipleSessions(
+          name: 'Program for Weekly Goal',
+          sessionCount: count,
+        ),
+      );
+
+  /// The sessions of a [storedProgram].
+  static Future<List<ClassicSession>> storedSessions(int count) async =>
+      (await storedProgram(count)).sessions.cast<ClassicSession>();
 
   /// Records [session] on the day [offset] days after [today] and returns its
   /// note. With [performed] false, its only set is skipped.

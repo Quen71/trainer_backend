@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart' hide Session;
 import 'package:trainer_backend/clients/trainer.api.dart';
 import 'package:trainer_backend/exceptions/exceptions.export.dart';
+import 'package:trainer_backend/models/history/converters/calendar_day_converter.dart';
 import 'package:trainer_backend/models/training/program.dart';
 import 'package:trainer_backend/models/training/session.dart';
 import 'package:trainer_backend/utils/rpc.guard.dart';
@@ -168,41 +169,60 @@ class ProgramsService {
     },
   );
 
-  /// Deletes a session from its program.
+  /// Deletes a session from its program, and from the athlete's Objectif de
+  /// la semaine in the same operation: all or nothing.
+  ///
+  /// The session leaves the goal from the current week on; the weeks that
+  /// have ended keep it.
   ///
   /// - [sessionId]: The ID of the session to delete.
+  /// - [today]: The date on the athlete's phone, which tells the current week.
+  ///   Without it, or more than one day away from the date in Paris, the
+  ///   server takes the latter.
   ///
   /// Returns a [Future] with the updated [Program] object after session deletion.
   ///
   /// Throws a [TrainerBackendRpcException] if the RPC call fails.
   /// Throws a [TrainerBackendNetworkException] on network failure.
   /// Throws a [TrainerBackendUnknownException] for any other error.
-  static Future<Program> deleteSession(int sessionId) => RpcGuard.run(
+  static Future<Program> deleteSession(int sessionId, {DateTime? today}) => RpcGuard.run(
     operation: 'deleteSession',
     body: () async {
       final dynamic data = await _client.rpc(
         'delete_session_from_program',
-        params: <String, dynamic>{'p_session_id': sessionId},
+        params: <String, dynamic>{
+          'p_session_id': sessionId,
+          if (today != null) 'p_today': const CalendarDayConverter().toJson(today),
+        },
       );
       return Program.fromJson(data as Map<String, dynamic>);
     },
   );
 
-  /// Deletes a program and all its associated data.
+  /// Deletes a program and all its associated data, and takes its sessions out
+  /// of the athlete's Objectif de la semaine in the same operation: all or
+  /// nothing.
+  ///
+  /// The sessions leave the goal from the current week on; the weeks that have
+  /// ended keep them.
   ///
   /// - [programId]: The ID of the program to delete.
+  /// - [today]: The date on the athlete's phone, as in [deleteSession].
   ///
   /// Returns a [Future] with the ID of the deleted program.
   ///
   /// Throws a [TrainerBackendRpcException] if the RPC call fails.
   /// Throws a [TrainerBackendNetworkException] on network failure.
   /// Throws a [TrainerBackendUnknownException] for any other error.
-  static Future<int> deleteProgram(int programId) => RpcGuard.run(
+  static Future<int> deleteProgram(int programId, {DateTime? today}) => RpcGuard.run(
     operation: 'deleteProgram',
     body: () async {
       final dynamic deletedId = await _client.rpc(
         'delete_program',
-        params: <String, dynamic>{'p_program_id': programId},
+        params: <String, dynamic>{
+          'p_program_id': programId,
+          if (today != null) 'p_today': const CalendarDayConverter().toJson(today),
+        },
       );
       return deletedId as int;
     },
