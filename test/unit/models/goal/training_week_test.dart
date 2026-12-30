@@ -45,6 +45,7 @@ void main() {
       ],
       'done_count': 1,
       'target_count': 1,
+      'extra_count': 2,
       'verdict': verdict,
     },
     'has_program': true,
@@ -62,6 +63,7 @@ void main() {
         overview.currentWeek.days.first.sessions.single;
     expect(session.state, TrainingWeekSessionState.done);
     expect(session.doneDay, DateTime(2026, 12, 28));
+    expect(overview.currentWeek.extraCount, 2);
     expect(overview.currentWeek.verdict, TrainingWeekVerdict.inProgress);
     expect(overview.toJson(), answer());
   });
@@ -82,6 +84,22 @@ void main() {
 
     expect(overview.goal, isNull);
     expect(overview.currentWeek.verdict, TrainingWeekVerdict.noGoal);
+  });
+
+  test('the week tells when its whole goal starts the next one', () {
+    TrainingWeek week({required String state, required String verdict}) =>
+        TrainingWeekOverview.fromJson(answer(state: state, verdict: verdict))
+            .currentWeek;
+
+    expect(
+      week(state: 'starts_next_week', verdict: 'no_goal').startsNextWeek,
+      isTrue,
+    );
+    expect(
+      week(state: 'starts_next_week', verdict: 'in_progress').startsNextWeek,
+      isFalse,
+    );
+    expect(week(state: 'done', verdict: 'no_goal').startsNextWeek, isFalse);
   });
 
   test('a state or a verdict this package does not know is left out, and the '

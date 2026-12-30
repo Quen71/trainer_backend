@@ -46,6 +46,7 @@ class TrainingWeek {
     required this.days,
     required this.doneCount,
     required this.targetCount,
+    required this.extraCount,
     this.verdict,
   });
 
@@ -59,13 +60,29 @@ class TrainingWeek {
   /// How many placed sessions are done (« 2 » in « 2 sur 3 séances »).
   final int doneCount;
 
-  /// How many are to be done (« 3 »); 0 without an Objectif de la semaine.
+  /// How many are to be done (« 3 »); 0 without an Objectif de la semaine, or
+  /// when it [startsNextWeek].
   final int targetCount;
+
+  /// How many Séances en plus were done (« +1 »): every session done that is
+  /// not one of [doneCount].
+  final int extraCount;
 
   /// How the server judges the week; `null` for a verdict this package does
   /// not know, so that a rule added on the server never breaks an older app.
   @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
   final TrainingWeekVerdict? verdict;
+
+  /// Whether the whole Objectif de la semaine starts the following week:
+  /// every session was placed on a day already passed, and none is done.
+  bool get startsNextWeek =>
+      verdict == TrainingWeekVerdict.noGoal &&
+      days.any(
+        (TrainingWeekDay day) => day.sessions.any(
+          (TrainingWeekSession session) =>
+              session.state == TrainingWeekSessionState.startsNextWeek,
+        ),
+      );
 
   /// Converts this [TrainingWeek] to a JSON object.
   Map<String, dynamic> toJson() => _$TrainingWeekToJson(this);
@@ -77,7 +94,11 @@ enum TrainingWeekVerdict {
   /// The week is not over, nor réussie yet.
   inProgress('in_progress'),
 
-  /// The week has no Objectif de la semaine: it is not judged.
+  /// Semaine réussie: every session to be done is done.
+  met('met'),
+
+  /// The week has no Objectif de la semaine, or one that only starts the
+  /// following week ([TrainingWeek.startsNextWeek]): it is not judged.
   noGoal('no_goal');
 
   const TrainingWeekVerdict(this.jsonValue);
@@ -114,6 +135,10 @@ class TrainingWeekDay {
 
   /// The placed sessions of this day in the order they were placed, then the
   /// other sessions done on it in the order they were done.
+  ///
+  /// A placed session done on another day is in both: here as
+  /// [TrainingWeekSessionState.doneAnotherDay], and as
+  /// [TrainingWeekSessionState.done] on the day it was done.
   final List<TrainingWeekSession> sessions;
 
   /// Whether this is a Jour de repos: no session placed, none done.
@@ -159,8 +184,8 @@ class TrainingWeekSession {
   /// Where the session stands.
   final TrainingWeekSessionState state;
 
-  /// The day the session is placed on; `null` when it was done without being
-  /// placed.
+  /// The day the session is placed on, before or after [doneDay] when it was
+  /// caught up or done early; `null` for a Séance en plus.
   @CalendarDayConverter()
   final DateTime? plannedDay;
 
@@ -178,8 +203,12 @@ class TrainingWeekSession {
 /// Where a session of a week stands.
 @JsonEnum(valueField: 'jsonValue')
 enum TrainingWeekSessionState {
-  /// Recorded with at least one performed element.
+  /// Recorded on this day with at least one performed element.
   done('done'),
+
+  /// Placed on this day, and done early or caught up on another one of the
+  /// week, its [TrainingWeekSession.doneDay].
+  doneAnotherDay('done_another_day'),
 
   /// Placed today, not done yet.
   today('today'),
@@ -188,7 +217,12 @@ enum TrainingWeekSessionState {
   upcoming('upcoming'),
 
   /// Séance à rattraper: its day has passed without it being done.
-  toCatchUp('to_catch_up');
+  toCatchUp('to_catch_up'),
+
+  /// Placed on a day already passed, and not done by then: it starts the
+  /// following week. Never to catch up, nor counted in
+  /// [TrainingWeek.targetCount].
+  startsNextWeek('starts_next_week');
 
   const TrainingWeekSessionState(this.jsonValue);
 

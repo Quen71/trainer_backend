@@ -16,7 +16,12 @@ void main() {
   late WeeklyGoalHelper helper;
 
   const TrainingWeekSessionState done = TrainingWeekSessionState.done;
+  const TrainingWeekSessionState doneAnotherDay =
+      TrainingWeekSessionState.doneAnotherDay;
   const TrainingWeekSessionState toCatchUp = TrainingWeekSessionState.toCatchUp;
+  const TrainingWeekSessionState upcoming = TrainingWeekSessionState.upcoming;
+  const TrainingWeekSessionState startsNextWeek =
+      TrainingWeekSessionState.startsNextWeek;
 
   setUpAll(() async {
     supabase = await TestSetup.initializeSupabase();
@@ -118,7 +123,7 @@ void main() {
         TrainingWeekSessionState.today,
       ]);
       expect(week.statesOn(helper.day(1)), <TrainingWeekSessionState>[
-        TrainingWeekSessionState.upcoming,
+        upcoming,
       ]);
       expect(week.days.where((TrainingWeekDay d) => d.isRestDay), hasLength(4));
       final TrainingWeekSession missed = week.on(helper.day(-1)).single;
@@ -208,6 +213,474 @@ void main() {
     });
   });
 
+  group('done on another day', () {
+    test('early: shown on the day it was done, its planned day tells '
+        'it', () async {
+      final ClassicSession session = await storedSession();
+      await helper.save(<WeeklyGoalPlacement>[helper.placement(session, 2)]);
+
+      final SessionLog note = await helper.record(session, 0);
+
+      final TrainingWeek week = (await helper.read()).currentWeek;
+      final TrainingWeekSession shown = week.on(helper.today).single;
+      expect(shown.state, done);
+      expect(shown.plannedDay, helper.day(2));
+      expect(shown.doneDay, helper.today);
+      expect(shown.sessionLogId, note.id);
+      final TrainingWeekSession planned = week.on(helper.day(2)).single;
+      expect(planned.state, doneAnotherDay);
+      expect(planned.sessionId, session.id);
+      expect(planned.plannedDay, helper.day(2));
+      expect(planned.doneDay, helper.today);
+      expect(planned.sessionLogId, note.id);
+      expect(week.doneCount, 1);
+      expect(week.targetCount, 1);
+    });
+
+    test('caught up: shown on the day it was done, its planned day is no '
+        'longer to catch up', () async {
+      final ClassicSession session = await storedSession();
+      await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(session, -1),
+      ], phoneDay: helper.day(-1));
+
+      await helper.record(session, 0);
+
+      final TrainingWeek week = (await helper.read()).currentWeek;
+      expect(week.on(helper.today).single.state, done);
+      expect(week.on(helper.today).single.plannedDay, helper.day(-1));
+      expect(week.statesOn(helper.day(-1)), <TrainingWeekSessionState>[
+        doneAnotherDay,
+      ]);
+      expect(week.doneCount, 1);
+    });
+
+    test('only within its week: done the day before the week starts, it is '
+        'still to do', () async {
+      final ClassicSession session = await storedSession();
+      await helper.save(<WeeklyGoalPlacement>[helper.placement(session, 0)]);
+
+      await helper.record(session, -1);
+
+      final TrainingWeek week = (await helper.read(todayAt: 0)).currentWeek;
+      expect(week.statesOn(helper.today), <TrainingWeekSessionState>[
+        TrainingWeekSessionState.today,
+      ]);
+      expect(week.doneCount, 0);
+      expect(week.extraCount, 0);
+    });
+
+    test('comes after the sessions placed on the day it was done', () async {
+      final List<ClassicSession> sessions =
+          await WeeklyGoalHelper.storedSessions(2);
+      await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(sessions[0], 2),
+        helper.placement(sessions[1], 0),
+      ]);
+
+      await helper.record(sessions[0], 0);
+
+      expect(
+        (await helper.read()).currentWeek
+            .on(helper.today)
+            .map((TrainingWeekSession s) => s.sessionId),
+        <int>[sessions[1].id, sessions[0].id],
+      );
+    });
+  });
+
+  group('a session placed several times, done once, ticks', () {
+    test('that of the day rather than the one missed', () async {
+      final ClassicSession session = await storedSession();
+      await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(session, -1),
+        helper.placement(session, 0),
+      ], phoneDay: helper.day(-1));
+
+      await helper.record(session, 0);
+
+      final TrainingWeek week = (await helper.read()).currentWeek;
+      expect(week.statesOn(helper.day(-1)), <TrainingWeekSessionState>[
+        toCatchUp,
+      ]);
+      expect(week.on(helper.today).single.plannedDay, helper.today);
+      expect(week.doneCount, 1);
+    });
+
+    test('the oldest missed rather than the latest', () async {
+      final ClassicSession session = await storedSession();
+      final DateTime tomorrow = helper.day(1);
+      await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(session, 0),
+        helper.placement(session, -1),
+      ], phoneDay: helper.day(-1));
+
+      await helper.record(session, 1);
+
+      final TrainingWeek week = (await helper.read(phoneDay: tomorrow))
+          .currentWeek;
+      expect(week.statesOn(helper.day(-1)), <TrainingWeekSessionState>[
+        doneAnotherDay,
+      ]);
+      expect(week.statesOn(helper.today), <TrainingWeekSessionState>[
+        toCatchUp,
+      ]);
+      expect(week.on(tomorrow).single.plannedDay, helper.day(-1));
+    });
+
+    test('the one missed rather than the next to come', () async {
+      final ClassicSession session = await storedSession();
+      await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(session, -1),
+        helper.placement(session, 1),
+      ], phoneDay: helper.day(-1));
+
+      await helper.record(session, 0);
+
+      final TrainingWeek week = (await helper.read()).currentWeek;
+      expect(week.statesOn(helper.day(-1)), <TrainingWeekSessionState>[
+        doneAnotherDay,
+      ]);
+      expect(week.statesOn(helper.day(1)), <TrainingWeekSessionState>[
+        upcoming,
+      ]);
+    });
+
+    test('the next to come rather than a later one', () async {
+      final ClassicSession session = await storedSession();
+      await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(session, 2),
+        helper.placement(session, 1),
+      ]);
+
+      await helper.record(session, 0);
+
+      final TrainingWeek week = (await helper.read()).currentWeek;
+      expect(week.statesOn(helper.day(1)), <TrainingWeekSessionState>[
+        doneAnotherDay,
+      ]);
+      expect(week.statesOn(helper.day(2)), <TrainingWeekSessionState>[
+        upcoming,
+      ]);
+    });
+  });
+
+  test('a session done early then again on its day ticks the next one to '
+      'come: what the first ticked stays', () async {
+    final ClassicSession session = await storedSession();
+    await helper.save(<WeeklyGoalPlacement>[
+      helper.placement(session, 0),
+      helper.placement(session, 2),
+    ], phoneDay: helper.day(-1));
+    await helper.record(session, -1);
+
+    await helper.record(session, 0);
+
+    final TrainingWeek week = (await helper.read()).currentWeek;
+    expect(week.on(helper.day(-1)).single.plannedDay, helper.today);
+    expect(week.statesOn(helper.today), <TrainingWeekSessionState>[
+      doneAnotherDay,
+      done,
+    ]);
+    expect(week.on(helper.today).last.plannedDay, helper.day(2));
+    expect(week.doneCount, 2);
+  });
+
+  group('extra session', () {
+    test('a session that is not placed counts apart, on the day it was '
+        'done', () async {
+      final List<ClassicSession> sessions =
+          await WeeklyGoalHelper.storedSessions(2);
+      await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(sessions[0], 1),
+      ]);
+
+      await helper.record(sessions[1], 0);
+
+      final TrainingWeek week = (await helper.read()).currentWeek;
+      expect(week.on(helper.today).single.state, done);
+      expect(week.on(helper.today).single.plannedDay, isNull);
+      expect(week.extraCount, 1);
+      expect(week.doneCount, 0);
+      expect(week.targetCount, 1);
+    });
+
+    test('a placed session done once more than planned', () async {
+      final ClassicSession session = await storedSession();
+      await helper.save(<WeeklyGoalPlacement>[helper.placement(session, 0)]);
+
+      await helper.record(session, 0);
+      await helper.record(session, 0, minute: 90);
+
+      final TrainingWeek week = (await helper.read()).currentWeek;
+      expect(week.statesOn(helper.today), <TrainingWeekSessionState>[
+        done,
+        done,
+      ]);
+      expect(week.extraCount, 1);
+      expect(week.doneCount, 1);
+      expect(week.targetCount, 1);
+    });
+
+    test('a session without any performed element is none', () async {
+      final ClassicSession session = await storedSession();
+
+      await helper.record(session, 0, performed: false);
+
+      expect((await helper.read()).currentWeek.extraCount, 0);
+    });
+
+    test('a session done, then removed from the goal, becomes one: 2 of 3 '
+        'turns into 1 of 2 and 1 extra', () async {
+      final List<ClassicSession> sessions =
+          await WeeklyGoalHelper.storedSessions(3);
+      final List<WeeklyGoalPlacement> goal = <WeeklyGoalPlacement>[
+        helper.placement(sessions[0], 0),
+        helper.placement(sessions[1], 0),
+        helper.placement(sessions[2], 1),
+      ];
+      await helper.save(goal);
+      await helper.record(sessions[0], 0);
+      await helper.record(sessions[1], 0, minute: 90);
+      final TrainingWeek before = (await helper.read()).currentWeek;
+      expect(
+        (before.doneCount, before.targetCount, before.extraCount),
+        (2, 3, 0),
+      );
+
+      final TrainingWeek week = (await helper.save(goal.sublist(1)))
+          .currentWeek;
+
+      expect((week.doneCount, week.targetCount, week.extraCount), (1, 2, 1));
+      expect(week.on(helper.today).last.sessionId, sessions[0].id);
+      expect(week.on(helper.today).last.plannedDay, isNull);
+    });
+  });
+
+  group('week whose goal is met', () {
+    test('as soon as every placed session is done, on its day or not, before '
+        'the week ends', () async {
+      final List<ClassicSession> sessions =
+          await WeeklyGoalHelper.storedSessions(2);
+      await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(sessions[0], 0),
+        helper.placement(sessions[1], 2),
+      ]);
+
+      await helper.record(sessions[0], 0);
+      expect(
+        (await helper.read()).currentWeek.verdict,
+        TrainingWeekVerdict.inProgress,
+      );
+      await helper.record(sessions[1], 0, minute: 90);
+
+      expect(
+        (await helper.read()).currentWeek.verdict,
+        TrainingWeekVerdict.met,
+      );
+    });
+
+    test('never thanks to an extra session', () async {
+      final List<ClassicSession> sessions =
+          await WeeklyGoalHelper.storedSessions(2);
+      await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(sessions[0], 0),
+      ]);
+
+      await helper.record(sessions[1], 0);
+
+      expect(
+        (await helper.read()).currentWeek.verdict,
+        TrainingWeekVerdict.inProgress,
+      );
+    });
+  });
+
+  group('a session placed on a day already passed', () {
+    test('starts the next week: neither to catch up nor to be '
+        'done', () async {
+      final List<ClassicSession> sessions =
+          await WeeklyGoalHelper.storedSessions(2);
+
+      final TrainingWeek week = (await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(sessions[0], -1),
+        helper.placement(sessions[1], 1),
+      ])).currentWeek;
+
+      final TrainingWeekSession placed = week.on(helper.day(-1)).single;
+      expect(placed.state, startsNextWeek);
+      expect(placed.plannedDay, helper.day(-1));
+      expect(placed.sessionId, sessions[0].id);
+      expect(week.targetCount, 1);
+      expect(week.verdict, TrainingWeekVerdict.inProgress);
+      expect(week.startsNextWeek, isFalse);
+    });
+
+    test('is to be done the next week', () async {
+      final ClassicSession session = await storedSession();
+      await helper.save(<WeeklyGoalPlacement>[helper.placement(session, -1)]);
+
+      // Today is the last day of the week: tomorrow starts the next one.
+      final TrainingWeek week = (await helper.read(
+        todayAt: 6,
+        phoneDay: helper.day(1),
+      )).currentWeek;
+
+      expect(week.days.first.day, helper.day(1));
+      expect(week.statesOn(helper.day(6)), <TrainingWeekSessionState>[
+        upcoming,
+      ]);
+      expect(week.targetCount, 1);
+    });
+
+    test('counts this week when it was already done on that day', () async {
+      final ClassicSession session = await storedSession();
+      await helper.record(session, -1);
+
+      final TrainingWeek week = (await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(session, -1),
+      ])).currentWeek;
+
+      expect(week.statesOn(helper.day(-1)), <TrainingWeekSessionState>[done]);
+      expect(week.doneCount, 1);
+      expect(week.targetCount, 1);
+      expect(week.extraCount, 0);
+    });
+
+    test('counts this week when it was already done on another '
+        'day', () async {
+      final ClassicSession session = await storedSession();
+      await helper.record(session, -1);
+
+      final TrainingWeek week = (await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(session, -2),
+      ])).currentWeek;
+
+      expect(week.on(helper.day(-1)).single.plannedDay, helper.day(-2));
+      expect(week.statesOn(helper.day(-2)), <TrainingWeekSessionState>[
+        doneAnotherDay,
+      ]);
+      expect(week.doneCount, 1);
+      expect(week.targetCount, 1);
+    });
+
+    test('done on a later day than its placement, still starts the next week: '
+        'it is an extra session', () async {
+      final ClassicSession session = await storedSession();
+      await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(session, -2),
+      ], phoneDay: helper.day(-1));
+
+      await helper.record(session, 0);
+
+      final TrainingWeek week = (await helper.read()).currentWeek;
+      expect(week.statesOn(helper.day(-2)), <TrainingWeekSessionState>[
+        startsNextWeek,
+      ]);
+      expect(week.on(helper.today).single.plannedDay, isNull);
+      expect(week.extraCount, 1);
+      expect(week.targetCount, 0);
+    });
+
+    test('is ticked after the same session really missed, which would '
+        'otherwise be to catch up again', () async {
+      final ClassicSession session = await storedSession();
+      final DateTime tomorrow = helper.day(1);
+      await helper.save(<WeeklyGoalPlacement>[helper.placement(session, 0)]);
+      await helper.record(session, 1);
+
+      final TrainingWeek week = (await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(session, -1),
+        helper.placement(session, 0),
+      ], phoneDay: tomorrow)).currentWeek;
+
+      expect(week.on(tomorrow).single.plannedDay, helper.today);
+      expect(week.statesOn(helper.day(-1)), <TrainingWeekSessionState>[
+        startsNextWeek,
+      ]);
+      expect(week.verdict, TrainingWeekVerdict.met);
+    });
+
+    test('is ticked before the same session to come', () async {
+      final ClassicSession session = await storedSession();
+      await helper.record(session, -1);
+
+      final TrainingWeek week = (await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(session, -2),
+        helper.placement(session, 1),
+      ])).currentWeek;
+
+      expect(week.on(helper.day(-1)).single.plannedDay, helper.day(-2));
+      expect(week.statesOn(helper.day(1)), <TrainingWeekSessionState>[
+        upcoming,
+      ]);
+      expect(week.doneCount, 1);
+      expect(week.targetCount, 2);
+    });
+
+    test('when all of them are, the week tells it and is not '
+        'judged', () async {
+      final List<ClassicSession> sessions =
+          await WeeklyGoalHelper.storedSessions(2);
+
+      final TrainingWeekOverview saved = await helper.save(
+        <WeeklyGoalPlacement>[
+          helper.placement(sessions[0], -2),
+          helper.placement(sessions[1], -1),
+        ],
+      );
+
+      expect(saved.goal!.sessions, hasLength(2));
+      expect(saved.currentWeek.startsNextWeek, isTrue);
+      expect(saved.currentWeek.verdict, TrainingWeekVerdict.noGoal);
+      expect(saved.currentWeek.doneCount, 0);
+      expect(saved.currentWeek.targetCount, 0);
+    });
+  });
+
+  group('name of a session', () {
+    test('done, it keeps that of the day on both its days; not done, it takes '
+        'the current one', () async {
+      final ClassicSession session = await storedSession();
+      await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(session, 1),
+        helper.placement(session, 2),
+      ]);
+      await helper.record(session, 0);
+
+      await SessionsService.updateFullSession(
+        session.copyWith(name: 'Push renamed'),
+      );
+
+      final TrainingWeek week = (await helper.read()).currentWeek;
+      expect(week.on(helper.today).single.sessionName, 'Session 1');
+      expect(week.on(helper.day(1)).single.sessionName, 'Session 1');
+      expect(week.on(helper.day(2)).single.sessionName, 'Push renamed');
+    });
+
+    test('done then deleted, it keeps that of the day and its note, without '
+        'its ID', () async {
+      final List<ClassicSession> sessions =
+          await WeeklyGoalHelper.storedSessions(2);
+      await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(sessions[0], 0),
+        helper.placement(sessions[1], 1),
+      ]);
+      final SessionLog note = await helper.record(sessions[0], 0);
+
+      await ProgramsService.deleteSession(sessions[0].id);
+
+      final TrainingWeekSession shown = (await helper.read()).currentWeek
+          .on(helper.today)
+          .single;
+      expect(shown.state, done);
+      expect(shown.sessionName, 'Session 1');
+      expect(shown.sessionLogId, note.id);
+      expect(shown.sessionId, isNull);
+      expect(shown.programId, isNull);
+    });
+  });
+
   group('without a goal', () {
     test('the week comes with the sessions done, not judged', () async {
       final ClassicSession session = await storedSession();
@@ -220,6 +693,7 @@ void main() {
       expect(read.currentWeek.verdict, TrainingWeekVerdict.noGoal);
       expect(read.currentWeek.doneCount, 0);
       expect(read.currentWeek.targetCount, 0);
+      expect(read.currentWeek.extraCount, 1);
       final TrainingWeekSession session0 = read.currentWeek
           .on(helper.day(-1))
           .single;

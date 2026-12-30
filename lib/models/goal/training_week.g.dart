@@ -34,6 +34,7 @@ TrainingWeek _$TrainingWeekFromJson(Map<String, dynamic> json) => TrainingWeek(
       .toList(),
   doneCount: (json['done_count'] as num).toInt(),
   targetCount: (json['target_count'] as num).toInt(),
+  extraCount: (json['extra_count'] as num).toInt(),
   verdict: $enumDecodeNullable(
     _$TrainingWeekVerdictEnumMap,
     json['verdict'],
@@ -46,11 +47,13 @@ Map<String, dynamic> _$TrainingWeekToJson(TrainingWeek instance) =>
       'days': instance.days.map((e) => e.toJson()).toList(),
       'done_count': instance.doneCount,
       'target_count': instance.targetCount,
+      'extra_count': instance.extraCount,
       'verdict': _$TrainingWeekVerdictEnumMap[instance.verdict],
     };
 
 const _$TrainingWeekVerdictEnumMap = {
   TrainingWeekVerdict.inProgress: 'in_progress',
+  TrainingWeekVerdict.met: 'met',
   TrainingWeekVerdict.noGoal: 'no_goal',
 };
 
@@ -107,9 +110,11 @@ Map<String, dynamic> _$TrainingWeekSessionToJson(
 
 const _$TrainingWeekSessionStateEnumMap = {
   TrainingWeekSessionState.done: 'done',
+  TrainingWeekSessionState.doneAnotherDay: 'done_another_day',
   TrainingWeekSessionState.today: 'today',
   TrainingWeekSessionState.upcoming: 'upcoming',
   TrainingWeekSessionState.toCatchUp: 'to_catch_up',
+  TrainingWeekSessionState.startsNextWeek: 'starts_next_week',
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(
