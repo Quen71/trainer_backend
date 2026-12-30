@@ -3,10 +3,11 @@ import 'package:trainer_backend/trainer_backend.dart';
 
 void main() {
   /// An answer of the server whose first day holds a session in [state], and
-  /// whose week has [verdict].
+  /// whose week has [verdict] and [startsNextWeek].
   Map<String, dynamic> answer({
     String state = 'done',
     String verdict = 'in_progress',
+    bool startsNextWeek = false,
     String? joker,
   }) => <String, dynamic>{
     'today': '2026-12-29',
@@ -37,6 +38,7 @@ void main() {
               'planned_day': '2026-12-28',
               'done_day': '2026-12-28',
               'session_log_id': 40,
+              'is_hidden': false,
             },
           ],
         },
@@ -50,6 +52,7 @@ void main() {
       'target_count': 1,
       'extra_count': 2,
       'verdict': verdict,
+      'starts_next_week': startsNextWeek,
       'streak_length': 4,
     },
     'past_weeks': <Map<String, dynamic>>[
@@ -59,6 +62,7 @@ void main() {
         'target_count': 2,
         'extra_count': 0,
         'verdict': 'missed',
+        'starts_next_week': false,
         'streak_length': 0,
       },
     ],
@@ -135,6 +139,7 @@ void main() {
     ]) {
       session[key] = null;
     }
+    session['is_hidden'] = true;
 
     final TrainingWeekSession hidden = TrainingWeekOverview.fromJson(json)
         .currentWeek
@@ -171,20 +176,19 @@ void main() {
     expect(overview.currentWeek.verdict, TrainingWeekVerdict.noGoal);
   });
 
-  test('the week tells when its whole goal starts the next one', () {
-    TrainingWeek week({required String state, required String verdict}) =>
-        TrainingWeekOverview.fromJson(answer(state: state, verdict: verdict))
-            .currentWeek;
+  test('the week tells when its whole goal starts the next one, as the server '
+      'says it', () {
+    TrainingWeek week({required bool startsNextWeek}) =>
+        TrainingWeekOverview.fromJson(
+          answer(
+            state: 'starts_next_week',
+            verdict: 'no_goal',
+            startsNextWeek: startsNextWeek,
+          ),
+        ).currentWeek;
 
-    expect(
-      week(state: 'starts_next_week', verdict: 'no_goal').startsNextWeek,
-      isTrue,
-    );
-    expect(
-      week(state: 'starts_next_week', verdict: 'in_progress').startsNextWeek,
-      isFalse,
-    );
-    expect(week(state: 'done', verdict: 'no_goal').startsNextWeek, isFalse);
+    expect(week(startsNextWeek: true).startsNextWeek, isTrue);
+    expect(week(startsNextWeek: false).startsNextWeek, isFalse);
   });
 
   test('a state or a verdict this package does not know is left out, and the '

@@ -106,6 +106,7 @@ class TrainingWeek {
     required this.targetCount,
     required this.extraCount,
     this.verdict,
+    required this.startsNextWeek,
     required this.streakLength,
   });
 
@@ -133,20 +134,14 @@ class TrainingWeek {
   @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
   final TrainingWeekVerdict? verdict;
 
+  /// Whether the whole Objectif de la semaine starts the following week:
+  /// every session was placed on a day already passed, and none was already
+  /// done.
+  final bool startsNextWeek;
+
   /// The length of the Semaines de suite this week belongs to, counted between
   /// two missed weeks; 0 for a missed week, which belongs to none.
   final int streakLength;
-
-  /// Whether the whole Objectif de la semaine starts the following week:
-  /// every session was placed on a day already passed, and none is done.
-  bool get startsNextWeek =>
-      verdict == TrainingWeekVerdict.noGoal &&
-      days.any(
-        (TrainingWeekDay day) => day.sessions.any(
-          (TrainingWeekSession session) =>
-              session.state == TrainingWeekSessionState.startsNextWeek,
-        ),
-      );
 
   /// Converts this [TrainingWeek] to a JSON object.
   Map<String, dynamic> toJson() => _$TrainingWeekToJson(this);
@@ -270,6 +265,7 @@ class TrainingWeekSession {
     this.plannedDay,
     this.doneDay,
     this.sessionLogId,
+    required this.isHidden,
   });
 
   /// Creates a [TrainingWeekSession] from a JSON object.
@@ -308,7 +304,7 @@ class TrainingWeekSession {
 
   /// Whether the session was done too long ago for the offer of the athlete:
   /// it keeps its [state] and its days, without its name nor its note.
-  bool get isHidden => sessionName == null;
+  final bool isHidden;
 
   /// Converts this [TrainingWeekSession] to a JSON object.
   Map<String, dynamic> toJson() => _$TrainingWeekSessionToJson(this);
@@ -341,8 +337,8 @@ enum TrainingWeekSessionState {
   /// [TrainingWeek.targetCount].
   excused('excused'),
 
-  /// Placed on a day already passed, and not done by then: it starts the
-  /// following week. Never to catch up, nor counted in
+  /// Placed on a day already passed, and not already done at that moment: it
+  /// starts the following week. Never to catch up, nor counted in
   /// [TrainingWeek.targetCount].
   startsNextWeek('starts_next_week');
 

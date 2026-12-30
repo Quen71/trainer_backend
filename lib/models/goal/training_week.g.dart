@@ -67,6 +67,7 @@ TrainingWeek _$TrainingWeekFromJson(Map<String, dynamic> json) => TrainingWeek(
     json['verdict'],
     unknownValue: JsonKey.nullForUndefinedEnumValue,
   ),
+  startsNextWeek: json['starts_next_week'] as bool,
   streakLength: (json['streak_length'] as num).toInt(),
 );
 
@@ -77,6 +78,7 @@ Map<String, dynamic> _$TrainingWeekToJson(TrainingWeek instance) =>
       'target_count': instance.targetCount,
       'extra_count': instance.extraCount,
       'verdict': _$TrainingWeekVerdictEnumMap[instance.verdict],
+      'starts_next_week': instance.startsNextWeek,
       'streak_length': instance.streakLength,
     };
 
@@ -132,6 +134,7 @@ TrainingWeekSession _$TrainingWeekSessionFromJson(Map<String, dynamic> json) =>
         const CalendarDayConverter().fromJson,
       ),
       sessionLogId: (json['session_log_id'] as num?)?.toInt(),
+      isHidden: json['is_hidden'] as bool,
     );
 
 Map<String, dynamic> _$TrainingWeekSessionToJson(
@@ -151,6 +154,7 @@ Map<String, dynamic> _$TrainingWeekSessionToJson(
     const CalendarDayConverter().toJson,
   ),
   'session_log_id': instance.sessionLogId,
+  'is_hidden': instance.isHidden,
 };
 
 const _$TrainingWeekSessionStateEnumMap = {
