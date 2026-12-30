@@ -13,6 +13,8 @@ class TrainingWeekOverview {
     required this.today,
     this.goal,
     required this.currentWeek,
+    required this.pastWeeks,
+    this.streak,
     required this.hasProgram,
   });
 
@@ -20,7 +22,7 @@ class TrainingWeekOverview {
   factory TrainingWeekOverview.fromJson(Map<String, dynamic> json) =>
       _$TrainingWeekOverviewFromJson(json);
 
-  /// The day the server judged the week on: the date the phone sent, or the
+  /// The day the server judged the weeks on: the date the phone sent, or the
   /// date in Paris when the phone's was too far from it.
   @CalendarDayConverter()
   final DateTime today;
@@ -30,6 +32,15 @@ class TrainingWeekOverview {
 
   /// The week holding [today].
   final TrainingWeek currentWeek;
+
+  /// The last finished weeks, the most recent first: four, or fewer when the
+  /// first Objectif de la semaine is more recent, none before its week.
+  final List<TrainingWeek> pastWeeks;
+
+  /// The Semaines de suite, [currentWeek] included as soon as it is
+  /// [TrainingWeekVerdict.met]; `null` without an Objectif de la semaine. They
+  /// count the whole history, whatever the offer of the athlete.
+  final int? streak;
 
   /// Whether the athlete has at least one program.
   final bool hasProgram;
@@ -48,6 +59,7 @@ class TrainingWeek {
     required this.targetCount,
     required this.extraCount,
     this.verdict,
+    required this.streakLength,
   });
 
   /// Creates a [TrainingWeek] from a JSON object.
@@ -60,8 +72,9 @@ class TrainingWeek {
   /// How many placed sessions are done (« 2 » in « 2 sur 3 séances »).
   final int doneCount;
 
-  /// How many are to be done (« 3 »); 0 without an Objectif de la semaine, or
-  /// when it [startsNextWeek].
+  /// How many are to be done (« 3 »), those excused by a Joker and not done
+  /// left out; 0 without an Objectif de la semaine, when it [startsNextWeek],
+  /// or when the week is [TrainingWeekVerdict.excused].
   final int targetCount;
 
   /// How many Séances en plus were done (« +1 »): every session done that is
@@ -72,6 +85,10 @@ class TrainingWeek {
   /// not know, so that a rule added on the server never breaks an older app.
   @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
   final TrainingWeekVerdict? verdict;
+
+  /// The length of the Semaines de suite this week belongs to, counted between
+  /// two missed weeks; 0 for a missed week, which belongs to none.
+  final int streakLength;
 
   /// Whether the whole Objectif de la semaine starts the following week:
   /// every session was placed on a day already passed, and none is done.
@@ -94,8 +111,17 @@ enum TrainingWeekVerdict {
   /// The week is not over, nor réussie yet.
   inProgress('in_progress'),
 
-  /// Semaine réussie: every session to be done is done.
+  /// Semaine réussie: every placed session is done or excused, and at least
+  /// one is done.
   met('met'),
+
+  /// Semaine manquée: over without being [met] nor [excused]. The only one
+  /// that interrupts the Semaines de suite.
+  missed('missed'),
+
+  /// Semaine excusée: every placed session is excused by a Joker and none is
+  /// done. It neither interrupts the Semaines de suite nor adds to them.
+  excused('excused'),
 
   /// The week has no Objectif de la semaine, or one that only starts the
   /// following week ([TrainingWeek.startsNextWeek]): it is not judged.
@@ -111,7 +137,11 @@ enum TrainingWeekVerdict {
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class TrainingWeekDay {
   /// Creates a [TrainingWeekDay].
-  const TrainingWeekDay({required this.day, required this.sessions});
+  const TrainingWeekDay({
+    required this.day,
+    this.joker,
+    required this.sessions,
+  });
 
   /// Creates a [TrainingWeekDay] from a JSON object. A session in a state
   /// this package does not know is left out, so that a rule added on the
@@ -133,6 +163,13 @@ class TrainingWeekDay {
   @CalendarDayConverter()
   final DateTime day;
 
+  /// The Joker of this day, by its reason; `null` without one.
+  ///
+  /// A reason this package does not know reads as [JokerReason.other]: the
+  /// day is excused all the same.
+  @JsonKey(unknownEnumValue: JokerReason.other)
+  final JokerReason? joker;
+
   /// The placed sessions of this day in the order they were placed, then the
   /// other sessions done on it in the order they were done.
   ///
@@ -148,6 +185,30 @@ class TrainingWeekDay {
   Map<String, dynamic> toJson() => _$TrainingWeekDayToJson(this);
 }
 
+/// Why an athlete excuses a day with a Joker. None is about health.
+@JsonEnum(valueField: 'jsonValue')
+enum JokerReason {
+  /// Vacances.
+  vacation('vacation'),
+
+  /// Travail.
+  work('work'),
+
+  /// Famille.
+  family('family'),
+
+  /// Repos.
+  rest('rest'),
+
+  /// Autre.
+  other('other');
+
+  const JokerReason(this.jsonValue);
+
+  /// The reason as the server writes it.
+  final String jsonValue;
+}
+
 /// A session of a [TrainingWeekDay]: placed there by the Objectif de la
 /// semaine, done there, or both.
 @JsonSerializable(fieldRename: FieldRename.snake)
@@ -155,9 +216,9 @@ class TrainingWeekSession {
   /// Creates a [TrainingWeekSession].
   const TrainingWeekSession({
     this.sessionId,
-    required this.sessionName,
+    this.sessionName,
     this.programId,
-    required this.programName,
+    this.programName,
     required this.state,
     this.plannedDay,
     this.doneDay,
@@ -168,18 +229,20 @@ class TrainingWeekSession {
   factory TrainingWeekSession.fromJson(Map<String, dynamic> json) =>
       _$TrainingWeekSessionFromJson(json);
 
-  /// The program session; `null` once it is deleted.
+  /// The program session; `null` once it is deleted, or when the session
+  /// [isHidden].
   final int? sessionId;
 
   /// The name of the session: on the day it was done, otherwise the current
-  /// one.
-  final String sessionName;
+  /// one, or the last one known once it is deleted. `null` when the session
+  /// [isHidden].
+  final String? sessionName;
 
-  /// The program of the session; `null` once the session is deleted.
+  /// The program of the session; `null` as [sessionId].
   final int? programId;
 
   /// The name of the program, as [sessionName].
-  final String programName;
+  final String? programName;
 
   /// Where the session stands.
   final TrainingWeekSessionState state;
@@ -193,8 +256,12 @@ class TrainingWeekSession {
   @CalendarDayConverter()
   final DateTime? doneDay;
 
-  /// The note of the session; `null` when it is not done.
+  /// The note of the session; `null` when it is not done or [isHidden].
   final int? sessionLogId;
+
+  /// Whether the session was done too long ago for the offer of the athlete:
+  /// it keeps its [state] and its days, without its name nor its note.
+  bool get isHidden => sessionName == null;
 
   /// Converts this [TrainingWeekSession] to a JSON object.
   Map<String, dynamic> toJson() => _$TrainingWeekSessionToJson(this);
@@ -216,8 +283,16 @@ enum TrainingWeekSessionState {
   /// Placed on a day to come.
   upcoming('upcoming'),
 
-  /// Séance à rattraper: its day has passed without it being done.
+  /// Séance à rattraper: its day has passed without it being done, and the
+  /// week is not over.
   toCatchUp('to_catch_up'),
+
+  /// Not done, in a week that is over.
+  notDone('not_done'),
+
+  /// Not done, and excused by the Joker of its day: not counted in
+  /// [TrainingWeek.targetCount].
+  excused('excused'),
 
   /// Placed on a day already passed, and not done by then: it starts the
   /// following week. Never to catch up, nor counted in

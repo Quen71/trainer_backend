@@ -2,6 +2,7 @@ import 'package:trainer_backend/trainer_backend.dart';
 
 import '../fixtures/test_programs.dart';
 import 'records_helper.dart';
+import 'service_role_helper.dart';
 
 /// Goals and weeks for the signed-in athlete, on any day of the year.
 ///
@@ -57,6 +58,28 @@ class WeeklyGoalHelper {
         firstWeekday: firstWeekdayWithTodayAt(todayAt),
       );
 
+  /// Saves [sessions] as the goal on the day [on] days after [today], which
+  /// must be passed ([on] is negative). Without any, the goal was emptied.
+  ///
+  /// [placedOn] is the day they were placed on, [on] by default: a session
+  /// placed on a day already passed starts the next week. Save the oldest goal
+  /// first: the last one saved prevails.
+  Future<void> saveInPast(
+    List<WeeklyGoalPlacement> sessions, {
+    required int on,
+    int? placedOn,
+  }) => ServiceRoleHelper.saveGoal(
+    sessions,
+    savedOn: day(on),
+    placedOn: day(placedOn ?? on),
+    today: today,
+  );
+
+  /// Puts a Joker on the day [offset] days after [today], which must be passed
+  /// ([offset] is negative).
+  Future<void> joker(int offset, {JokerReason reason = JokerReason.work}) =>
+      ServiceRoleHelper.saveJoker(day(offset), reason: reason, today: today);
+
   /// Creates a program of [count] Classic sessions named `Session 1`,
   /// `Session 2`…, of one exercise each, and returns it as stored.
   ///
@@ -97,6 +120,10 @@ extension TrainingWeekReading on TrainingWeek {
   /// The sessions of [day].
   List<TrainingWeekSession> on(DateTime day) =>
       days.singleWhere((TrainingWeekDay d) => d.day == day).sessions;
+
+  /// The three counts of the week.
+  ({int done, int target, int extra}) get counts =>
+      (done: doneCount, target: targetCount, extra: extraCount);
 
   /// The state of each session of [day].
   List<TrainingWeekSessionState> statesOn(DateTime day) =>

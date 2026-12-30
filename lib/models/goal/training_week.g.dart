@@ -16,6 +16,10 @@ TrainingWeekOverview _$TrainingWeekOverviewFromJson(
   currentWeek: TrainingWeek.fromJson(
     json['current_week'] as Map<String, dynamic>,
   ),
+  pastWeeks: (json['past_weeks'] as List<dynamic>)
+      .map((e) => TrainingWeek.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  streak: (json['streak'] as num?)?.toInt(),
   hasProgram: json['has_program'] as bool,
 );
 
@@ -25,6 +29,8 @@ Map<String, dynamic> _$TrainingWeekOverviewToJson(
   'today': const CalendarDayConverter().toJson(instance.today),
   'goal': instance.goal?.toJson(),
   'current_week': instance.currentWeek.toJson(),
+  'past_weeks': instance.pastWeeks.map((e) => e.toJson()).toList(),
+  'streak': instance.streak,
   'has_program': instance.hasProgram,
 };
 
@@ -40,6 +46,7 @@ TrainingWeek _$TrainingWeekFromJson(Map<String, dynamic> json) => TrainingWeek(
     json['verdict'],
     unknownValue: JsonKey.nullForUndefinedEnumValue,
   ),
+  streakLength: (json['streak_length'] as num).toInt(),
 );
 
 Map<String, dynamic> _$TrainingWeekToJson(TrainingWeek instance) =>
@@ -49,17 +56,25 @@ Map<String, dynamic> _$TrainingWeekToJson(TrainingWeek instance) =>
       'target_count': instance.targetCount,
       'extra_count': instance.extraCount,
       'verdict': _$TrainingWeekVerdictEnumMap[instance.verdict],
+      'streak_length': instance.streakLength,
     };
 
 const _$TrainingWeekVerdictEnumMap = {
   TrainingWeekVerdict.inProgress: 'in_progress',
   TrainingWeekVerdict.met: 'met',
+  TrainingWeekVerdict.missed: 'missed',
+  TrainingWeekVerdict.excused: 'excused',
   TrainingWeekVerdict.noGoal: 'no_goal',
 };
 
 TrainingWeekDay _$TrainingWeekDayFromJson(Map<String, dynamic> json) =>
     TrainingWeekDay(
       day: const CalendarDayConverter().fromJson(json['day'] as String),
+      joker: $enumDecodeNullable(
+        _$JokerReasonEnumMap,
+        json['joker'],
+        unknownValue: JokerReason.other,
+      ),
       sessions: (json['sessions'] as List<dynamic>)
           .map((e) => TrainingWeekSession.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -68,15 +83,24 @@ TrainingWeekDay _$TrainingWeekDayFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$TrainingWeekDayToJson(TrainingWeekDay instance) =>
     <String, dynamic>{
       'day': const CalendarDayConverter().toJson(instance.day),
+      'joker': _$JokerReasonEnumMap[instance.joker],
       'sessions': instance.sessions.map((e) => e.toJson()).toList(),
     };
+
+const _$JokerReasonEnumMap = {
+  JokerReason.vacation: 'vacation',
+  JokerReason.work: 'work',
+  JokerReason.family: 'family',
+  JokerReason.rest: 'rest',
+  JokerReason.other: 'other',
+};
 
 TrainingWeekSession _$TrainingWeekSessionFromJson(Map<String, dynamic> json) =>
     TrainingWeekSession(
       sessionId: (json['session_id'] as num?)?.toInt(),
-      sessionName: json['session_name'] as String,
+      sessionName: json['session_name'] as String?,
       programId: (json['program_id'] as num?)?.toInt(),
-      programName: json['program_name'] as String,
+      programName: json['program_name'] as String?,
       state: $enumDecode(_$TrainingWeekSessionStateEnumMap, json['state']),
       plannedDay: _$JsonConverterFromJson<String, DateTime>(
         json['planned_day'],
@@ -114,6 +138,8 @@ const _$TrainingWeekSessionStateEnumMap = {
   TrainingWeekSessionState.today: 'today',
   TrainingWeekSessionState.upcoming: 'upcoming',
   TrainingWeekSessionState.toCatchUp: 'to_catch_up',
+  TrainingWeekSessionState.notDone: 'not_done',
+  TrainingWeekSessionState.excused: 'excused',
   TrainingWeekSessionState.startsNextWeek: 'starts_next_week',
 };
 

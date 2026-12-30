@@ -27,8 +27,12 @@ class WeeklyGoalService {
   /// A private getter for the Supabase client instance.
   static SupabaseClient get _client => TrainerAPI.client;
 
-  /// Reads the Objectif de la semaine of the signed-in athlete and their
-  /// current week.
+  /// Reads the Objectif de la semaine of the signed-in athlete, their current
+  /// week, their last four finished weeks and their Semaines de suite.
+  ///
+  /// The Jokers are taken into account in every week. A session done beyond
+  /// the history the offer of the athlete gives access to comes without its
+  /// name nor its note ([TrainingWeekSession.isHidden]), but still counts.
   ///
   /// Without an Objectif de la semaine, the week comes with the sessions done
   /// in it and is not judged ([TrainingWeekVerdict.noGoal]): it is no error.

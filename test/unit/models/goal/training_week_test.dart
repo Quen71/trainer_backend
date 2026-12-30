@@ -7,6 +7,7 @@ void main() {
   Map<String, dynamic> answer({
     String state = 'done',
     String verdict = 'in_progress',
+    String? joker,
   }) => <String, dynamic>{
     'today': '2026-12-29',
     'goal': <String, dynamic>{
@@ -25,6 +26,7 @@ void main() {
       'days': <Map<String, dynamic>>[
         <String, dynamic>{
           'day': '2026-12-28',
+          'joker': joker,
           'sessions': <Map<String, dynamic>>[
             <String, dynamic>{
               'session_id': 12,
@@ -40,6 +42,7 @@ void main() {
         },
         <String, dynamic>{
           'day': '2026-12-29',
+          'joker': null,
           'sessions': <Map<String, dynamic>>[],
         },
       ],
@@ -47,7 +50,19 @@ void main() {
       'target_count': 1,
       'extra_count': 2,
       'verdict': verdict,
+      'streak_length': 4,
     },
+    'past_weeks': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'days': <Map<String, dynamic>>[],
+        'done_count': 0,
+        'target_count': 2,
+        'extra_count': 0,
+        'verdict': 'missed',
+        'streak_length': 0,
+      },
+    ],
+    'streak': 4,
     'has_program': true,
   };
 
@@ -65,7 +80,57 @@ void main() {
     expect(session.doneDay, DateTime(2026, 12, 28));
     expect(overview.currentWeek.extraCount, 2);
     expect(overview.currentWeek.verdict, TrainingWeekVerdict.inProgress);
+    expect(overview.currentWeek.streakLength, 4);
+    expect(overview.pastWeeks.single.verdict, TrainingWeekVerdict.missed);
+    expect(overview.pastWeeks.single.streakLength, 0);
+    expect(overview.streak, 4);
     expect(overview.toJson(), answer());
+  });
+
+  test('each reason of a Joker is read, one this package does not know as '
+      'another reason', () {
+    JokerReason? read(String? reason) =>
+        TrainingWeekOverview.fromJson(answer(joker: reason))
+            .currentWeek
+            .days
+            .first
+            .joker;
+
+    expect(read(null), isNull);
+    expect(read('vacation'), JokerReason.vacation);
+    expect(read('work'), JokerReason.work);
+    expect(read('family'), JokerReason.family);
+    expect(read('rest'), JokerReason.rest);
+    expect(read('other'), JokerReason.other);
+    expect(read('moving_house'), JokerReason.other);
+  });
+
+  test('a session hidden by the offer keeps its state and its days', () {
+    final Map<String, dynamic> json = answer();
+    final Map<String, dynamic> session =
+        // ignore: avoid_dynamic_calls
+        json['current_week']['days'][0]['sessions'][0] as Map<String, dynamic>;
+    expect(TrainingWeekSession.fromJson(session).isHidden, isFalse);
+    for (final String key in <String>[
+      'session_id',
+      'session_name',
+      'program_id',
+      'program_name',
+      'session_log_id',
+    ]) {
+      session[key] = null;
+    }
+
+    final TrainingWeekSession hidden = TrainingWeekOverview.fromJson(json)
+        .currentWeek
+        .days
+        .first
+        .sessions
+        .single;
+
+    expect(hidden.isHidden, isTrue);
+    expect(hidden.state, TrainingWeekSessionState.done);
+    expect(hidden.doneDay, DateTime(2026, 12, 28));
   });
 
   test('a day without a session is a rest day', () {
@@ -79,10 +144,13 @@ void main() {
 
   test('without a goal, the week still reads', () {
     final TrainingWeekOverview overview = TrainingWeekOverview.fromJson(
-      answer(verdict: 'no_goal')..['goal'] = null,
+      answer(verdict: 'no_goal')
+        ..['goal'] = null
+        ..['streak'] = null,
     );
 
     expect(overview.goal, isNull);
+    expect(overview.streak, isNull);
     expect(overview.currentWeek.verdict, TrainingWeekVerdict.noGoal);
   });
 
