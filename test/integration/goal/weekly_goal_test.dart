@@ -360,6 +360,25 @@ void main() {
     });
   });
 
+  test('the versions of the goal cannot be deleted directly, even by their '
+      'athlete: only deletions empty it', () async {
+    final ClassicSession session = (await WeeklyGoalHelper.storedSessions(1))
+        .single;
+    final TrainingWeekOverview saved = await helper.save(<WeeklyGoalPlacement>[
+      helper.placement(session, 0),
+    ]);
+
+    await expectLater(
+      supabase
+          .from('weekly_goal_versions')
+          .delete()
+          .eq('user_id', supabase.auth.currentUser!.id),
+      throwsA(WeeklyGoalHelper.isPermissionDenied),
+    );
+
+    expect((await helper.read()).toJson(), saved.toJson());
+  });
+
   group('deleting the account', () {
     test('erases the goal and its versions', () async {
       final int stamp = DateTime.now().millisecondsSinceEpoch;

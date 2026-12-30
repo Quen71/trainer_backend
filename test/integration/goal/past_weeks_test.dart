@@ -512,6 +512,20 @@ void main() {
     });
   });
 
+  test('a Joker cannot be deleted directly, even by its athlete', () async {
+    await helper.joker(-7);
+
+    await expectLater(
+      supabase
+          .from('jokers')
+          .delete()
+          .eq('user_id', supabase.auth.currentUser!.id),
+      throwsA(WeeklyGoalHelper.isPermissionDenied),
+    );
+
+    expect(await supabase.from('jokers').select('day'), hasLength(1));
+  });
+
   group('Semaines de suite', () {
     test('are the weeks met in a row, over the whole history', () async {
       final ClassicSession session = await savedGoalSince(6);

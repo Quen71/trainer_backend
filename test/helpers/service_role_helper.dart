@@ -7,12 +7,13 @@ import 'package:trainer_backend/trainer_backend.dart';
 
 import '../fixtures/test_accounts.dart';
 
-/// Writes what no call of the app can: goals and Jokers dated in the past.
+/// Does what no call of the app can: writes goals and Jokers dated in the past,
+/// and erases them after a test.
 ///
 /// It is the only place that reads the key `TEST_SERVICE_ROLE_KEY` of the test
-/// project, which bypasses every rule of access. It only writes for the test
-/// account signed in, and only before today: everything else goes through the
-/// services of the package.
+/// project, which bypasses every rule of access. It only touches the goals and
+/// Jokers of the test account signed in, and only writes them before today:
+/// everything else goes through the services of the package.
 class ServiceRoleHelper {
   ServiceRoleHelper._();
 
@@ -29,15 +30,15 @@ class ServiceRoleHelper {
     final String value = dotenv.env[name] ?? Platform.environment[name] ?? '';
     if (value.isEmpty) {
       throw StateError(
-        'Missing $name in unit-test.env: the tests on finished weeks need it '
-        'to write goals and Jokers dated in the past. See "Environment '
-        'variables" in test/README.md.',
+        'Missing $name in unit-test.env: the tests on the weekly goal need it '
+        'to write goals and Jokers dated in the past, and to erase them. See '
+        '"Environment variables" in test/README.md.',
       );
     }
     return value;
   }
 
-  /// The test account signed in, the only one this class writes for.
+  /// The test account signed in, the only one this class touches.
   static String get _userId {
     final User? user = TrainerAPI.client.auth.currentUser;
     final Set<String> testEmails = <String>{
@@ -46,7 +47,7 @@ class ServiceRoleHelper {
       TestAccounts.premiumUser.email,
     };
     if (user == null || !testEmails.contains(user.email)) {
-      throw StateError('The service key only writes for the test accounts.');
+      throw StateError('The service key only serves the test accounts.');
     }
     return user.id;
   }
@@ -117,4 +118,19 @@ class ServiceRoleHelper {
     'day': _pastDay(day, today),
     'reason': reason.jsonValue,
   });
+
+  /// Erases every version of the goal and every Joker of the athlete.
+  ///
+  /// Reads them as the athlete first: without any, the key is not needed, so
+  /// the tests that save no goal run without it.
+  static Future<void> eraseGoalsAndJokers() async {
+    for (final String table in <String>['weekly_goal_versions', 'jokers']) {
+      final List<Map<String, dynamic>> rows = await TrainerAPI.client
+          .from(table)
+          .select('user_id')
+          .limit(1);
+      if (rows.isEmpty) continue;
+      await _admin.from(table).delete().eq('user_id', _userId);
+    }
+  }
 }

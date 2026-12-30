@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'service_role_helper.dart';
+
 /// Helper class for cleaning up test data after each test.
 ///
 /// Removes all data created by a user to avoid interference between tests.
@@ -12,9 +14,9 @@ class CleanupHelper {
   /// Deletes in order:
   /// 1. Session logs (they outlive their programs, so are deleted on their own)
   /// 2. Programs (cascades to sessions and planned exercises)
-  /// 3. Versions of the Objectif de la semaine, with their placed sessions
-  /// 4. Jokers
-  /// 5. Subscription limit monitoring events
+  /// 3. Subscription limit monitoring events
+  /// 4. Versions of the Objectif de la semaine, which outlive its sessions, and
+  ///    Jokers, with the service key: athletes cannot delete them directly
   ///
   /// - [supabase]: Supabase client instance
   /// - [userId]: UUID of the user to clean up
@@ -30,14 +32,6 @@ class CleanupHelper {
       // Delete programs (cascades to sessions and exercises)
       await supabase.from('programs').delete().eq('user_id', userId);
 
-      // The Objectif de la semaine outlives its sessions.
-      await supabase
-          .from('weekly_goal_versions')
-          .delete()
-          .eq('user_id', userId);
-
-      await supabase.from('jokers').delete().eq('user_id', userId);
-
       // Delete monitoring events
       await supabase
           .from('subscription_limit_events')
@@ -47,6 +41,9 @@ class CleanupHelper {
       // Ignore cleanup errors (may be called even if no data exists).
       debugPrint('Warning: Cleanup error for user $userId: $e');
     }
+
+    // Not ignored: a goal left behind would be judged in the next test.
+    await ServiceRoleHelper.eraseGoalsAndJokers();
   }
 
   /// Cleans up user data and signs out.

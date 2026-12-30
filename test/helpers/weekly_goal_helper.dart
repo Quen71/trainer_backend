@@ -1,3 +1,5 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide Session;
 import 'package:trainer_backend/trainer_backend.dart';
 
 import '../fixtures/test_programs.dart';
@@ -80,6 +82,13 @@ class WeeklyGoalHelper {
   /// ([offset] is negative).
   Future<void> joker(int offset, {JokerReason reason = JokerReason.work}) =>
       ServiceRoleHelper.saveJoker(day(offset), reason: reason, today: today);
+
+  /// Matches the refusal of a direct access to a table without the right to it.
+  static final Matcher isPermissionDenied = isA<PostgrestException>().having(
+    (PostgrestException e) => e.code,
+    'code',
+    '42501',
+  );
 
   /// Creates a program of [count] Classic sessions named `Session 1`,
   /// `Session 2`…, of one exercise each, and returns it as stored.
