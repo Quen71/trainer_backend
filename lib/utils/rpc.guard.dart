@@ -13,9 +13,11 @@ import 'package:trainer_backend/exceptions/exceptions.export.dart';
 ///    [TrainerBackendHistoryException]
 /// 4. [PostgrestException] refusing a read of a program →
 ///    [TrainerBackendProgramException]
-/// 5. Other [PostgrestException] → [TrainerBackendRpcException]
-/// 6. Any network-level error → [TrainerBackendNetworkException]
-/// 7. Any other error → [TrainerBackendUnknownException]
+/// 5. [PostgrestException] refusing an Objectif de la semaine →
+///    [TrainerBackendWeeklyGoalException]
+/// 6. Other [PostgrestException] → [TrainerBackendRpcException]
+/// 7. Any network-level error → [TrainerBackendNetworkException]
+/// 8. Any other error → [TrainerBackendUnknownException]
 ///
 /// Usage:
 /// ```dart
@@ -61,6 +63,12 @@ class RpcGuard {
       }
       if (TrainerBackendProgramException.isProgramError(error)) {
         throw TrainerBackendProgramException.fromPostgrestException(
+          operation: operation,
+          exception: error,
+        );
+      }
+      if (TrainerBackendWeeklyGoalException.isWeeklyGoalError(error)) {
+        throw TrainerBackendWeeklyGoalException.fromPostgrestException(
           operation: operation,
           exception: error,
         );

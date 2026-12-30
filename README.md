@@ -186,11 +186,20 @@ final Program withNewSession = await ProgramsService.addSessionToProgram(
   session: newSession,
 );
 
-// Delete a session (returns the updated program)
-final Program afterDelete = await ProgramsService.deleteSession(sessionId);
+// Delete a session (returns the updated program). It also leaves the Objectif
+// de la semaine, from the current week on. `today` is the date on the phone;
+// without it, the server takes the date in Paris
+final Program afterDelete = await ProgramsService.deleteSession(
+  sessionId,
+  today: DateTime.now(),
+);
 
-// Delete a program entirely (returns the deleted program ID)
-final int deletedId = await ProgramsService.deleteProgram(programId);
+// Delete a program entirely (returns the deleted program ID); its sessions
+// leave the Objectif de la semaine the same way
+final int deletedId = await ProgramsService.deleteProgram(
+  programId,
+  today: DateTime.now(),
+);
 
 // Favorites
 final Program faved = await ProgramsService.addProgramToFavorites(programId);
@@ -242,6 +251,40 @@ final String? recordText = switch (latest.record) {
 ```
 
 > **Errors**: `fetchSessionLogWithRecords` throws a `TrainerBackendHistoryException` with `TrainerBackendHistoryErrorCode.sessionLogNotFound` for a note that does not exist and for another athlete's note alike; `setSessionLogMeasures` throws a `TrainerBackendSessionMeasuresException` when it refuses a write.
+
+### Weekly goal (`WeeklyGoalService`)
+
+Save the athlete's Objectif de la semaine (program sessions placed on the weekdays) and read the current week, the last four finished ones, the Semaines de suite and the Prochaine séance, judged by the server:
+
+```dart
+// `today` is the date on the phone; `firstWeekday` its first day of the week,
+// from DateTime.monday (1) to DateTime.sunday (7)
+final TrainingWeekOverview overview = await WeeklyGoalService.fetchTrainingWeek(
+  today: DateTime.now(),
+  firstWeekday: DateTime.monday,
+);
+// overview.goal: null without a goal; the week then holds the sessions done
+// overview.currentWeek: seven days with their sessions, the count (doneCount of
+// targetCount), the extra sessions (extraCount), the verdict
+// overview.pastWeeks: the last finished weeks, the most recent first; four at
+// most, none before the week of the first goal
+// overview.streak: the Semaines de suite; null without a goal
+// overview.nextSessions: the Prochaine séance; those of today still to do (one
+// or two), otherwise a single one on a later day; empty without a goal
+
+// Save the whole goal, all or nothing: one or two sessions per weekday, those
+// of one weekday in the order they were placed. Returns the week up to date
+final TrainingWeekOverview updated = await WeeklyGoalService.setWeeklyGoal(
+  sessions: const <WeeklyGoalPlacement>[
+    WeeklyGoalPlacement(weekday: DateTime.monday, sessionId: 12),
+    WeeklyGoalPlacement(weekday: DateTime.thursday, sessionId: 13),
+  ],
+  today: DateTime.now(),
+  firstWeekday: DateTime.monday,
+);
+```
+
+> **Errors**: `setWeeklyGoal` throws a `TrainerBackendWeeklyGoalException` with `TrainerBackendWeeklyGoalErrorCode.sessionNotFound` when some sessions do not exist or belong to another athlete; its `sessionIds` tells which. An empty goal and more than two sessions on a weekday are `TrainerBackendRpcException`s.
 
 ### Subscriptions (`SubscriptionsService`)
 
@@ -303,6 +346,7 @@ The package includes a comprehensive set of data models to represent all backend
 - **`CreateSessionLogResponse`**: The recorded `sessionLog`, the updated session preview and its `records` (a `SessionLogRecords`).
 - **`SessionLogRecords`**: The records content of a note, computed by the backend at the date of its session: per exercise (`ExerciseRecords`) its records, its progress since the last time, its Histogramme des charges and whether it has a sheet; the AMRAP score for an AMRAP note. Each verdict carries `beatenSince` once a later session has beaten it (« de l'époque »). Each session it dates, a bar of the histogram or a `beatenSince`, has its `localDay` next to its `startedAt`: the day kept with that session.
 - **`SessionLogWithRecords`**: A note (`sessionLog`) with its `records`, as `fetchSessionLogWithRecords` returns it.
+- **`TrainingWeekOverview`**: The Objectif de la semaine (`goal`, a `WeeklyGoal`), the current week and the last four finished ones (`TrainingWeek`s), the Semaines de suite (`streak`), the Prochaine séance (`nextSessions`) and whether the athlete has a program. Each `NextSession` has its day, its session and its program; it is never one missed, already done or excused, and comes from the next week once nothing is left in this one. When its day is later than `today`, the day of today in `currentWeek` tells a rest day (`isRestDay`) from a day whose sessions are done. A week is `inProgress`, `met`, `missed`, `excused` or `noGoal`; its `streakLength` is the length of the run of weeks it belongs to, 0 when it is missed. Each `TrainingWeekDay` holds its Joker (`joker`, a `JokerReason`) and its sessions with their state, the day they are placed on, the day they were done and their note. A placed session done early or caught up is on both days: `done` on the day it was done, `doneAnotherDay` on its planned one. One placed on a day already passed is `startsNextWeek`, unless it was already done at the moment it was placed: done later, even the same day, it is an extra session or ticks another place. `TrainingWeek.startsNextWeek` tells when the whole goal is so. Not done, a placed session is `excused` on a day with a Joker, otherwise `toCatchUp` until the week ends, then `notDone`. A session done beyond the `history_days` of the offer keeps its state and its days, without its name nor its note (`isHidden`). Both are said by the server: the app deduces neither from the rest.
 - **`SubscriptionSummary`**: Active subscription with entitlement, product info, and limits.
 - **`FeatureAccess`**: Result of a feature access check (`hasAccess`, `featureKey`, `limits`).
 - **`SubscriptionLimitsWithUsage`**: Subscription limits combined with current usage counts.

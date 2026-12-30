@@ -226,7 +226,10 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
     }
 
     try {
-      final Program updatedProgram = await ProgramsService.deleteSession(session.id);
+      final Program updatedProgram = await ProgramsService.deleteSession(
+        session.id,
+        today: DateTime.now(),
+      );
       if (!mounted) return;
 
       setState(() {
@@ -274,7 +277,7 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
     }
 
     try {
-      await ProgramsService.deleteProgram(_program.id);
+      await ProgramsService.deleteProgram(_program.id, today: DateTime.now());
       if (!mounted) return;
 
       // Pop the screen and indicate success
