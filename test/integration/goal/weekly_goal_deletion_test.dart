@@ -232,6 +232,122 @@ void main() {
         expect(notDone.sessionId, isNull);
       });
 
+      test('a finished week it had made met stays met and in the Semaines de '
+          'suite, with the session and its name', () async {
+        await helper.saveInPast(<WeeklyGoalPlacement>[
+          helper.placement(placed, 0),
+        ], on: -17);
+        await helper.record(placed, -14);
+        final SessionLog note = await helper.record(placed, -7);
+        await helper.save(<WeeklyGoalPlacement>[
+          helper.placement(placed, 0),
+          helper.placement(kept, 1),
+        ]);
+
+        await deletion.run(deleted, today: helper.today);
+
+        final TrainingWeekOverview read = await helper.read();
+        expect(
+          read.pastWeeks.map((TrainingWeek w) => w.verdict),
+          <TrainingWeekVerdict>[
+            TrainingWeekVerdict.met,
+            TrainingWeekVerdict.met,
+          ],
+        );
+        expect(read.streak, 2);
+        final TrainingWeekSession done = read.pastWeeks.first
+            .on(helper.day(-7))
+            .single;
+        expect(done.state, TrainingWeekSessionState.done);
+        expect(done.sessionName, placed.name);
+        expect(done.sessionLogId, note.id);
+        expect(done.sessionId, isNull);
+      });
+
+      test('a finished week where it was not done stays missed, with its last '
+          'known name', () async {
+        await helper.saveInPast(<WeeklyGoalPlacement>[
+          helper.placement(placed, 0),
+          helper.placement(kept, 1),
+        ], on: -10);
+        await helper.record(kept, -6);
+        await SessionsService.updateFullSession(
+          placed.copyWith(name: 'Push renamed'),
+        );
+
+        await deletion.run(deleted, today: helper.today);
+
+        final TrainingWeek week = (await helper.read()).pastWeeks.single;
+        expect(week.verdict, TrainingWeekVerdict.missed);
+        expect(week.counts, (done: 1, target: 2, extra: 0));
+        final TrainingWeekSession notDone = week.on(helper.day(-7)).single;
+        expect(notDone.state, TrainingWeekSessionState.notDone);
+        expect(notDone.sessionName, 'Push renamed');
+        expect(notDone.sessionId, isNull);
+      });
+
+      test('making the current week met adds it to the Semaines de '
+          'suite', () async {
+        await helper.saveInPast(<WeeklyGoalPlacement>[
+          helper.placement(kept, 0),
+        ], on: -10);
+        await helper.record(kept, -7);
+        await helper.save(<WeeklyGoalPlacement>[
+          helper.placement(kept, 0),
+          helper.placement(placed, 1),
+        ]);
+        await helper.record(kept, 0);
+        expect((await helper.read()).streak, 1);
+
+        await deletion.run(deleted, today: helper.today);
+
+        expect((await helper.read()).streak, 2);
+      });
+
+      test('emptying the goal takes the current week, met, out of the Semaines '
+          'de suite, and none are returned', () async {
+        await helper.saveInPast(<WeeklyGoalPlacement>[
+          helper.placement(placed, 0),
+        ], on: -10);
+        await helper.record(placed, -7);
+        await helper.record(placed, 0);
+        expect((await helper.read()).streak, 2);
+
+        await deletion.run(deleted, today: helper.today);
+
+        final TrainingWeekOverview emptied = await helper.read();
+        expect(emptied.goal, isNull);
+        expect(emptied.streak, isNull);
+        expect(emptied.currentWeek.verdict, TrainingWeekVerdict.noGoal);
+        expect(emptied.pastWeeks.single.streakLength, 1);
+      });
+
+      test('emptying the goal does not interrupt the Semaines de suite: they '
+          'go on with the next goal, a week without one between', () async {
+        // Today is the first day of its week: the last one ended yesterday.
+        await helper.saveInPast(<WeeklyGoalPlacement>[
+          helper.placement(placed, 0),
+        ], on: -14);
+        await helper.record(placed, -14);
+        await deletion.run(deleted, today: helper.day(-1));
+
+        await helper.save(<WeeklyGoalPlacement>[
+          helper.placement(kept, 0),
+        ], todayAt: 0);
+        await helper.record(kept, 0);
+
+        final TrainingWeekOverview read = await helper.read(todayAt: 0);
+        expect(
+          read.pastWeeks.map((TrainingWeek w) => w.verdict),
+          <TrainingWeekVerdict>[
+            TrainingWeekVerdict.noGoal,
+            TrainingWeekVerdict.met,
+          ],
+        );
+        expect(read.currentWeek.verdict, TrainingWeekVerdict.met);
+        expect(read.streak, 2);
+      });
+
       test('without a date, as the installed app does, counts from the date in '
           'Paris', () async {
         final DateTime yesterday = helper.day(-1);
