@@ -60,7 +60,10 @@ class ProgramsService {
   /// Throws a [TrainerBackendRpcException] if the RPC call fails.
   /// Throws a [TrainerBackendNetworkException] on network failure.
   /// Throws a [TrainerBackendUnknownException] for any other error.
-  static Future<List<Program>> fetchUserPrograms({required int page, int pageSize = 5}) => RpcGuard.run(
+  static Future<List<Program>> fetchUserPrograms({
+    required int page,
+    int pageSize = 5,
+  }) => RpcGuard.run(
     operation: 'fetchUserPrograms',
     body: () async {
       final dynamic response = await _client.rpc(
@@ -70,7 +73,9 @@ class ProgramsService {
 
       if (response == null) return <Program>[];
 
-      return (response as List<dynamic>).map((dynamic p) => Program.fromJson(p as Map<String, dynamic>)).toList();
+      return (response as List<dynamic>)
+          .map((dynamic p) => Program.fromJson(p as Map<String, dynamic>))
+          .toList();
     },
   );
 
@@ -90,7 +95,9 @@ class ProgramsService {
     body: () async {
       final dynamic response = await _client.rpc('get_favorite_programs');
 
-      return (response as List<dynamic>).map((dynamic p) => Program.fromJson(p as Map<String, dynamic>)).toList();
+      return (response as List<dynamic>)
+          .map((dynamic p) => Program.fromJson(p as Map<String, dynamic>))
+          .toList();
     },
   );
 
@@ -158,12 +165,18 @@ class ProgramsService {
   /// Throws a [TrainerBackendRpcException] if the RPC call fails.
   /// Throws a [TrainerBackendNetworkException] on network failure.
   /// Throws a [TrainerBackendUnknownException] for any other error.
-  static Future<Program> addSessionToProgram({required int programId, required Session session}) => RpcGuard.run(
+  static Future<Program> addSessionToProgram({
+    required int programId,
+    required Session session,
+  }) => RpcGuard.run(
     operation: 'addSessionToProgram',
     body: () async {
       final dynamic data = await _client.rpc(
         'add_session_to_program',
-        params: <String, dynamic>{'p_program_id': programId, 'session_data': session.toJson()},
+        params: <String, dynamic>{
+          'p_program_id': programId,
+          'session_data': session.toJson(),
+        },
       );
       return Program.fromJson(data as Map<String, dynamic>);
     },
@@ -185,19 +198,21 @@ class ProgramsService {
   /// Throws a [TrainerBackendRpcException] if the RPC call fails.
   /// Throws a [TrainerBackendNetworkException] on network failure.
   /// Throws a [TrainerBackendUnknownException] for any other error.
-  static Future<Program> deleteSession(int sessionId, {DateTime? today}) => RpcGuard.run(
-    operation: 'deleteSession',
-    body: () async {
-      final dynamic data = await _client.rpc(
-        'delete_session_from_program',
-        params: <String, dynamic>{
-          'p_session_id': sessionId,
-          if (today != null) 'p_today': const CalendarDayConverter().toJson(today),
+  static Future<Program> deleteSession(int sessionId, {DateTime? today}) =>
+      RpcGuard.run(
+        operation: 'deleteSession',
+        body: () async {
+          final dynamic data = await _client.rpc(
+            'delete_session_from_program',
+            params: <String, dynamic>{
+              'p_session_id': sessionId,
+              if (today != null)
+                'p_today': const CalendarDayConverter().toJson(today),
+            },
+          );
+          return Program.fromJson(data as Map<String, dynamic>);
         },
       );
-      return Program.fromJson(data as Map<String, dynamic>);
-    },
-  );
 
   /// Deletes a program and all its associated data, and takes its sessions out
   /// of the athlete's Objectif de la semaine in the same operation: all or
@@ -214,19 +229,21 @@ class ProgramsService {
   /// Throws a [TrainerBackendRpcException] if the RPC call fails.
   /// Throws a [TrainerBackendNetworkException] on network failure.
   /// Throws a [TrainerBackendUnknownException] for any other error.
-  static Future<int> deleteProgram(int programId, {DateTime? today}) => RpcGuard.run(
-    operation: 'deleteProgram',
-    body: () async {
-      final dynamic deletedId = await _client.rpc(
-        'delete_program',
-        params: <String, dynamic>{
-          'p_program_id': programId,
-          if (today != null) 'p_today': const CalendarDayConverter().toJson(today),
+  static Future<int> deleteProgram(int programId, {DateTime? today}) =>
+      RpcGuard.run(
+        operation: 'deleteProgram',
+        body: () async {
+          final dynamic deletedId = await _client.rpc(
+            'delete_program',
+            params: <String, dynamic>{
+              'p_program_id': programId,
+              if (today != null)
+                'p_today': const CalendarDayConverter().toJson(today),
+            },
+          );
+          return deletedId as int;
         },
       );
-      return deletedId as int;
-    },
-  );
 
   /// Adds a program to the user's favorites.
   ///
@@ -257,14 +274,15 @@ class ProgramsService {
   /// Throws a [TrainerBackendRpcException] if the RPC call fails.
   /// Throws a [TrainerBackendNetworkException] on network failure.
   /// Throws a [TrainerBackendUnknownException] for any other error.
-  static Future<Program> removeProgramFromFavorites(int programId) => RpcGuard.run(
-    operation: 'removeProgramFromFavorites',
-    body: () async {
-      final dynamic data = await _client.rpc(
-        'remove_program_from_favorites',
-        params: <String, dynamic>{'p_program_id': programId},
+  static Future<Program> removeProgramFromFavorites(int programId) =>
+      RpcGuard.run(
+        operation: 'removeProgramFromFavorites',
+        body: () async {
+          final dynamic data = await _client.rpc(
+            'remove_program_from_favorites',
+            params: <String, dynamic>{'p_program_id': programId},
+          );
+          return Program.fromJson(data as Map<String, dynamic>);
+        },
       );
-      return Program.fromJson(data as Map<String, dynamic>);
-    },
-  );
 }
