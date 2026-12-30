@@ -191,7 +191,38 @@ void main() {
         read.pastWeeks.last.statesOn(helper.day(-14)),
         <TrainingWeekSessionState>[startsNextWeek],
       );
+      expect(read.pastWeeks.map((TrainingWeek w) => w.startsNextWeek), <bool>[
+        false,
+        true,
+      ]);
       expect(read.streak, 1);
+    });
+
+    test('a session placed on a day already passed counts when it was done by '
+        'then, even earlier the same day; done later that day, it is an extra '
+        'session', () async {
+      final List<ClassicSession> sessions =
+          await WeeklyGoalHelper.storedSessions(2);
+      await helper.saveInPast(<WeeklyGoalPlacement>[
+        helper.placement(sessions[0], 0),
+        helper.placement(sessions[1], 0),
+      ], on: -5);
+      await helper.record(sessions[0], -5);
+      await helper.record(
+        sessions[1],
+        -5,
+        startedAt: helper.day(-5).add(const Duration(hours: 18)),
+      );
+
+      final TrainingWeek week = (await helper.read()).pastWeeks.single;
+
+      expect(week.statesOn(helper.day(-7)), <TrainingWeekSessionState>[
+        doneAnotherDay,
+        startsNextWeek,
+      ]);
+      expect(week.counts, (done: 1, target: 1, extra: 1));
+      expect(week.verdict, met);
+      expect(week.startsNextWeek, isFalse);
     });
 
     test('no goal once it was emptied, with the sessions done', () async {
@@ -648,6 +679,7 @@ void main() {
           .single;
 
       expect(placed.state, notDone);
+      expect(placed.isHidden, isFalse);
       expect(placed.sessionName, session.name);
       expect(placed.sessionId, session.id);
     });

@@ -63,17 +63,17 @@ class ServiceRoleHelper {
   }
 
   /// Saves [sessions], in this order, as a version of the goal dated
-  /// [savedOn], every session placed on [placedOn]. Without any session, the
-  /// goal was emptied.
+  /// [savedOn], every session placed at [placedAt], a moment of a passed day.
+  /// Without any session, the goal was emptied.
   static Future<void> saveGoal(
     List<WeeklyGoalPlacement> sessions, {
     required DateTime savedOn,
-    required DateTime placedOn,
+    required DateTime placedAt,
     required DateTime today,
   }) async {
     final String userId = _userId;
     final String savedOnDay = _pastDay(savedOn, today);
-    final String placedOnDay = _pastDay(placedOn, today);
+    final String placedOnDay = _pastDay(placedAt, today);
     // Read as the athlete, who only sees their own.
     final Map<int, Map<String, dynamic>> names = <int, Map<String, dynamic>>{
       for (final Map<String, dynamic> row
@@ -102,6 +102,7 @@ class ServiceRoleHelper {
           'program_name':
               (names[s.sessionId]!['programs'] as Map<String, dynamic>)['name'],
           'placed_on': placedOnDay,
+          'placed_at': placedAt.toUtc().toIso8601String(),
         },
     ]);
   }

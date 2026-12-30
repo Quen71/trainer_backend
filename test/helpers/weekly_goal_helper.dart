@@ -62,8 +62,9 @@ class WeeklyGoalHelper {
   /// must be passed ([on] is negative). Without any, the goal was emptied.
   ///
   /// [placedOn] is the day they were placed on, [on] by default: a session
-  /// placed on a day already passed starts the next week. Save the oldest goal
-  /// first: the last one saved prevails.
+  /// placed on a day already passed starts the next week, unless it was done
+  /// by then. They were placed at noon, so after what [record] records that
+  /// day by default. Save the oldest goal first: the last one saved prevails.
   Future<void> saveInPast(
     List<WeeklyGoalPlacement> sessions, {
     required int on,
@@ -71,7 +72,7 @@ class WeeklyGoalHelper {
   }) => ServiceRoleHelper.saveGoal(
     sessions,
     savedOn: day(on),
-    placedOn: day(placedOn ?? on),
+    placedAt: day(placedOn ?? on).add(const Duration(hours: 12)),
     today: today,
   );
 
@@ -99,15 +100,19 @@ class WeeklyGoalHelper {
   /// Records [session] on the day [offset] days after [today] and returns its
   /// note. With [performed] false, its only set is skipped.
   ///
-  /// [minute] orders the sessions of one day.
+  /// It starts at 6:00, or at [startedAt], and lasts one hour. [minute] orders
+  /// the sessions of one day.
   Future<SessionLog> record(
     ClassicSession session,
     int offset, {
     bool performed = true,
     int minute = 0,
+    DateTime? startedAt,
   }) async => (await RecordsHelper.recordClassic(
     session,
-    on: day(offset).add(Duration(hours: 6, minutes: minute)),
+    // In UTC, as the app sends it: a local time would be read as UTC.
+    on: (startedAt ?? day(offset).add(Duration(hours: 6, minutes: minute)))
+        .toUtc(),
     localDay: day(offset),
     places: <List<SetLog>>[
       <SetLog>[RecordsHelper.set(50, 10, skipped: !performed)],

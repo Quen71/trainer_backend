@@ -564,12 +564,112 @@ void main() {
       expect(week.targetCount, 1);
     });
 
+    test('done on the day it was placed, but after, still starts the next '
+        'week: the session done ticks the next one to come', () async {
+      final ClassicSession session = await storedSession();
+      await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(session, -3),
+        helper.placement(session, -1),
+        helper.placement(session, 1),
+      ]);
+
+      await helper.record(session, 0, startedAt: DateTime.now());
+
+      final TrainingWeek week = (await helper.read()).currentWeek;
+      expect(week.on(helper.today).single.plannedDay, helper.day(1));
+      for (final int offset in <int>[-3, -1]) {
+        expect(week.statesOn(helper.day(offset)), <TrainingWeekSessionState>[
+          startsNextWeek,
+        ]);
+      }
+      expect(week.counts, (done: 1, target: 1, extra: 0));
+      expect(week.verdict, TrainingWeekVerdict.met);
+    });
+
+    test('alone in the goal and done on the day it was placed, but after: the '
+        'whole goal starts the next week, with an extra session', () async {
+      final ClassicSession session = await storedSession();
+      await helper.save(<WeeklyGoalPlacement>[helper.placement(session, -1)]);
+
+      await helper.record(session, 0, startedAt: DateTime.now());
+
+      final TrainingWeek week = (await helper.read()).currentWeek;
+      expect(week.on(helper.today).single.plannedDay, isNull);
+      expect(week.counts, (done: 0, target: 0, extra: 1));
+      expect(week.verdict, TrainingWeekVerdict.noGoal);
+      expect(week.startsNextWeek, isTrue);
+    });
+
+    test('counts this week when it was already done earlier the same '
+        'day', () async {
+      final ClassicSession session = await storedSession();
+      await helper.record(session, 0);
+
+      final TrainingWeek week = (await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(session, -1),
+      ])).currentWeek;
+
+      expect(week.on(helper.today).single.plannedDay, helper.day(-1));
+      expect(week.counts, (done: 1, target: 1, extra: 0));
+      expect(week.verdict, TrainingWeekVerdict.met);
+    });
+
+    test('counts this week when it was already done, even recorded '
+        'after', () async {
+      final ClassicSession session = await storedSession();
+      await helper.save(<WeeklyGoalPlacement>[helper.placement(session, -1)]);
+
+      await helper.record(
+        session,
+        0,
+        startedAt: DateTime.now().subtract(const Duration(hours: 2)),
+      );
+
+      final TrainingWeek week = (await helper.read()).currentWeek;
+      expect(week.on(helper.today).single.plannedDay, helper.day(-1));
+      expect(week.counts, (done: 1, target: 1, extra: 0));
+    });
+
+    test('counts this week when it was already recorded, even by a phone '
+        'whose clock is ahead', () async {
+      final ClassicSession session = await storedSession();
+      await helper.record(
+        session,
+        0,
+        startedAt: DateTime.now().add(const Duration(hours: 1)),
+      );
+
+      final TrainingWeek week = (await helper.save(<WeeklyGoalPlacement>[
+        helper.placement(session, -1),
+      ])).currentWeek;
+
+      expect(week.counts, (done: 1, target: 1, extra: 0));
+    });
+
+    test('done after it was placed, still starts the next week once the goal '
+        'is saved again', () async {
+      final ClassicSession session = await storedSession();
+      final WeeklyGoalPlacement placed = helper.placement(session, -1);
+      await helper.save(<WeeklyGoalPlacement>[placed]);
+      await helper.record(session, 0, startedAt: DateTime.now());
+
+      final TrainingWeek week = (await helper.save(<WeeklyGoalPlacement>[
+        placed,
+        helper.placement(await storedSession(), 1),
+      ])).currentWeek;
+
+      expect(week.statesOn(helper.day(-1)), <TrainingWeekSessionState>[
+        startsNextWeek,
+      ]);
+      expect(week.counts, (done: 0, target: 1, extra: 1));
+    });
+
     test('done on a later day than its placement, still starts the next week: '
         'it is an extra session', () async {
       final ClassicSession session = await storedSession();
-      await helper.save(<WeeklyGoalPlacement>[
+      await helper.saveInPast(<WeeklyGoalPlacement>[
         helper.placement(session, -2),
-      ], phoneDay: helper.day(-1));
+      ], on: -1);
 
       await helper.record(session, 0);
 

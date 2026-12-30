@@ -132,6 +132,23 @@ void main() {
         );
       });
 
+      test('a session left, done after it was placed on a day already passed, '
+          'still starts the next week', () async {
+        await helper.save(<WeeklyGoalPlacement>[
+          helper.placement(kept, -1),
+          helper.placement(placed, 1),
+        ]);
+        await helper.record(kept, 0, startedAt: DateTime.now());
+
+        await deletion.run(deleted, today: helper.today);
+
+        final TrainingWeek week = (await helper.read()).currentWeek;
+        expect(week.statesOn(helper.day(-1)), <TrainingWeekSessionState>[
+          TrainingWeekSessionState.startsNextWeek,
+        ]);
+        expect(week.counts, (done: 0, target: 0, extra: 1));
+      });
+
       test('already done this week, the session becomes an extra one and the '
           'target goes down', () async {
         await helper.save(<WeeklyGoalPlacement>[
