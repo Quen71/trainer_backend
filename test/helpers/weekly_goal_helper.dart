@@ -1,0 +1,102 @@
+import 'package:trainer_backend/trainer_backend.dart';
+
+import '../fixtures/test_programs.dart';
+import 'records_helper.dart';
+
+/// Goals and weeks for the signed-in athlete, on any day of the year.
+///
+/// A test never depends on the day it runs: it chooses the first weekday it
+/// sends, which places today wherever it needs in the week
+/// ([firstWeekdayWithTodayAt]), and places sessions on days counted from
+/// today ([placement]).
+class WeeklyGoalHelper {
+  /// Creates a [WeeklyGoalHelper] whose today is [today], usually
+  /// [parisToday].
+  const WeeklyGoalHelper(this.today);
+
+  /// The date the server is on.
+  final DateTime today;
+
+  /// The date in Paris, as the server knows it: the one it takes when the
+  /// phone's is too far away.
+  static Future<DateTime> parisToday() async =>
+      (await WeeklyGoalService.fetchTrainingWeek(
+        today: DateTime(2000),
+        firstWeekday: DateTime.monday,
+      )).today;
+
+  /// The day [offset] days after [today]; before it when negative.
+  DateTime day(int offset) =>
+      DateTime(today.year, today.month, today.day + offset);
+
+  /// The first weekday to send so that [today] is the day [index] of its
+  /// week, from 0 (first day) to 6 (last day).
+  int firstWeekdayWithTodayAt(int index) => day(-index).weekday;
+
+  /// [session] placed on the weekday of the day [offset] days after [today].
+  WeeklyGoalPlacement placement(Session session, int offset) =>
+      WeeklyGoalPlacement(weekday: day(offset).weekday, sessionId: session.id);
+
+  /// Saves [sessions] as the goal, today being the day [todayAt] of the week.
+  /// [phoneDay] is the date sent, [today] by default.
+  Future<TrainingWeekOverview> save(
+    List<WeeklyGoalPlacement> sessions, {
+    int todayAt = 3,
+    DateTime? phoneDay,
+  }) => WeeklyGoalService.setWeeklyGoal(
+    sessions: sessions,
+    today: phoneDay ?? today,
+    firstWeekday: firstWeekdayWithTodayAt(todayAt),
+  );
+
+  /// Reads the week, today being its day [todayAt]. [phoneDay] is the date
+  /// sent, [today] by default.
+  Future<TrainingWeekOverview> read({int todayAt = 3, DateTime? phoneDay}) =>
+      WeeklyGoalService.fetchTrainingWeek(
+        today: phoneDay ?? today,
+        firstWeekday: firstWeekdayWithTodayAt(todayAt),
+      );
+
+  /// Creates a program of [count] Classic sessions named `Session 1`,
+  /// `Session 2`…, of one exercise each, and returns them as stored.
+  ///
+  /// Cleanup is left to the caller.
+  static Future<List<ClassicSession>> storedSessions(
+    int count, {
+    String programName = 'Program for Weekly Goal',
+  }) async => (await ProgramsService.createFullProgram(
+    TestPrograms.createProgramWithMultipleSessions(
+      name: programName,
+      sessionCount: count,
+    ),
+  )).sessions.cast<ClassicSession>();
+
+  /// Records [session] on the day [offset] days after [today] and returns its
+  /// note. With [performed] false, its only set is skipped.
+  ///
+  /// [minute] orders the sessions of one day.
+  Future<SessionLog> record(
+    ClassicSession session,
+    int offset, {
+    bool performed = true,
+    int minute = 0,
+  }) async => (await RecordsHelper.recordClassic(
+    session,
+    on: day(offset).add(Duration(hours: 6, minutes: minute)),
+    localDay: day(offset),
+    places: <List<SetLog>>[
+      <SetLog>[RecordsHelper.set(50, 10, skipped: !performed)],
+    ],
+  )).sessionLog;
+}
+
+/// Reads a [TrainingWeek] by day in tests.
+extension TrainingWeekReading on TrainingWeek {
+  /// The sessions of [day].
+  List<TrainingWeekSession> on(DateTime day) =>
+      days.singleWhere((TrainingWeekDay d) => d.day == day).sessions;
+
+  /// The state of each session of [day].
+  List<TrainingWeekSessionState> statesOn(DateTime day) =>
+      on(day).map((TrainingWeekSession s) => s.state).toList();
+}

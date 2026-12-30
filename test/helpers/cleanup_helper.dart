@@ -12,7 +12,8 @@ class CleanupHelper {
   /// Deletes in order:
   /// 1. Session logs (they outlive their programs, so are deleted on their own)
   /// 2. Programs (cascades to sessions and planned exercises)
-  /// 3. Subscription limit monitoring events
+  /// 3. Versions of the Objectif de la semaine, with their placed sessions
+  /// 4. Subscription limit monitoring events
   ///
   /// - [supabase]: Supabase client instance
   /// - [userId]: UUID of the user to clean up
@@ -27,6 +28,12 @@ class CleanupHelper {
 
       // Delete programs (cascades to sessions and exercises)
       await supabase.from('programs').delete().eq('user_id', userId);
+
+      // The Objectif de la semaine outlives its sessions.
+      await supabase
+          .from('weekly_goal_versions')
+          .delete()
+          .eq('user_id', userId);
 
       // Delete monitoring events
       await supabase

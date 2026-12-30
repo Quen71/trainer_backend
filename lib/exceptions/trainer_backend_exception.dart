@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// - [TrainerBackendSessionMeasuresException] — refused session measures writes
 /// - [TrainerBackendHistoryException] — refused reads of a note of the history
 /// - [TrainerBackendProgramException] — refused reads of a program
+/// - [TrainerBackendWeeklyGoalException] — refused Objectif de la semaine
 /// - [TrainerBackendRpcException] — Supabase RPC / Postgres errors
 /// - [TrainerBackendNetworkException] — network-level failures
 /// - [TrainerBackendUnknownException] — unexpected errors

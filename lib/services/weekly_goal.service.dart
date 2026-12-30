@@ -1,0 +1,94 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:trainer_backend/clients/trainer.api.dart';
+import 'package:trainer_backend/exceptions/exceptions.export.dart';
+import 'package:trainer_backend/models/goal/training_week.dart';
+import 'package:trainer_backend/models/goal/weekly_goal.dart';
+import 'package:trainer_backend/models/history/converters/calendar_day_converter.dart';
+import 'package:trainer_backend/utils/rpc.guard.dart';
+
+/// A service class for the athlete's Objectif de la semaine and the training
+/// weeks judged on it.
+///
+/// The server judges the weeks (ADR 0005 and 0007 in the app repository): no
+/// rule is written here.
+///
+/// In every method, `today` is the date on the athlete's phone, of which only
+/// the year, month and day are sent: the server uses it when it is at most
+/// one day away from its own date, in Paris, which it takes otherwise.
+/// `firstWeekday` is the first day of the week on the phone, from
+/// [DateTime.monday] to [DateTime.sunday]; all seven are accepted.
+///
+/// All methods normalize Supabase errors into [TrainerBackendException]
+/// subclasses via [RpcGuard].
+class WeeklyGoalService {
+  /// The constructor is private to prevent instantiation of the class.
+  const WeeklyGoalService._();
+
+  /// A private getter for the Supabase client instance.
+  static SupabaseClient get _client => TrainerAPI.client;
+
+  /// Reads the Objectif de la semaine of the signed-in athlete and their
+  /// current week.
+  ///
+  /// Without an Objectif de la semaine, the week comes with the sessions done
+  /// in it and is not judged ([TrainingWeekVerdict.noGoal]): it is no error.
+  ///
+  /// Throws a [TrainerBackendRpcException] if the RPC call fails.
+  /// Throws a [TrainerBackendNetworkException] on network failure.
+  /// Throws a [TrainerBackendUnknownException] for any other error.
+  static Future<TrainingWeekOverview> fetchTrainingWeek({
+    required DateTime today,
+    required int firstWeekday,
+  }) => RpcGuard.run(
+    operation: 'fetchTrainingWeek',
+    body: () async {
+      final dynamic data = await _client.rpc(
+        'get_training_week',
+        params: <String, dynamic>{
+          'p_today': const CalendarDayConverter().toJson(today),
+          'p_first_weekday': firstWeekday,
+        },
+      );
+      return TrainingWeekOverview.fromJson(data as Map<String, dynamic>);
+    },
+  );
+
+  /// Saves the whole Objectif de la semaine of the signed-in athlete, all or
+  /// nothing.
+  ///
+  /// - [sessions]: Every session of the goal, one or two per weekday. The
+  ///   same session may be placed several times. Two sessions of one weekday
+  ///   are sent in the order they were placed.
+  ///
+  /// Returns the week as [fetchTrainingWeek] reads it, up to date.
+  ///
+  /// Throws a [TrainerBackendWeeklyGoalException] with
+  /// [TrainerBackendWeeklyGoalErrorCode.sessionNotFound] when some of the
+  /// sessions do not exist or belong to another athlete; its
+  /// [TrainerBackendWeeklyGoalException.sessionIds] tells which.
+  /// Throws a [TrainerBackendRpcException] if the RPC call fails otherwise,
+  /// for an empty goal or more than two sessions on a weekday included.
+  /// Throws a [TrainerBackendNetworkException] on network failure.
+  /// Throws a [TrainerBackendUnknownException] for any other error.
+  static Future<TrainingWeekOverview> setWeeklyGoal({
+    required List<WeeklyGoalPlacement> sessions,
+    required DateTime today,
+    required int firstWeekday,
+  }) => RpcGuard.run(
+    operation: 'setWeeklyGoal',
+    body: () async {
+      final dynamic data = await _client.rpc(
+        'set_weekly_goal',
+        params: <String, dynamic>{
+          'p_sessions': <Map<String, dynamic>>[
+            for (final WeeklyGoalPlacement session in sessions)
+              session.toJson(),
+          ],
+          'p_today': const CalendarDayConverter().toJson(today),
+          'p_first_weekday': firstWeekday,
+        },
+      );
+      return TrainingWeekOverview.fromJson(data as Map<String, dynamic>);
+    },
+  );
+}
