@@ -22,10 +22,13 @@ test/unit/
 │   ├── trainer_backend_exception_test.dart                  # TrainerBackend*Exception mapping
 │   ├── trainer_backend_history_exception_test.dart          # RpcGuard: a note missing or another athlete's → TrainerBackendHistoryException
 │   ├── trainer_backend_program_exception_test.dart          # RpcGuard: a program missing or another athlete's → TrainerBackendProgramException
-│   └── trainer_backend_session_measures_exception_test.dart # RpcGuard: refused measures writes → TrainerBackendSessionMeasuresException
+│   ├── trainer_backend_session_measures_exception_test.dart # RpcGuard: refused measures writes → TrainerBackendSessionMeasuresException
+│   └── trainer_backend_weekly_goal_exception_test.dart      # RpcGuard: a goal with sessions missing or another athlete's → TrainerBackendWeeklyGoalException, with their IDs
 ├── models/
 │   ├── api/
 │   │   └── create_session_log_response_test.dart # records content optional: built and read without it
+│   ├── goal/
+│   │   └── training_week_test.dart            # Goal and week read, with or without a goal; rest day; unknown states and verdicts left out; what is sent to place a session
 │   └── history/
 │       ├── exercise_log_test.dart             # isSkipped on sets and exercises; exercise ID and starting objective read, never written
 │       ├── latest_training_test.dart          # Last session and last record read, a record of an unknown kind left out
@@ -47,7 +50,7 @@ flutter test test/unit/
 
 Integration tests run against a real Supabase project (via the Flutter client / PostgREST). They cover:
 
-1. **`lib/services`** — CRUD flows and RPCs aligned with the app (programs, sessions, history and its records content, subscriptions).
+1. **`lib/services`** — CRUD flows and RPCs aligned with the app (programs, sessions, history and its records content, weekly goal and training week, subscriptions).
 2. **Subscription limits** (Free / Basic / Premium) — quotas enforced in the database and verified via `ProgramsService` and usage counters.
 
 **RevenueCat** methods on `SubscriptionsService` (offerings, purchases, etc.) are **not** tested here: they require a real store environment. There is no dedicated test file for `AuthService` in this folder.
@@ -65,6 +68,7 @@ test/
 ├── helpers/
 │   ├── cleanup_helper.dart      # Test data cleanup
 │   ├── session_log_helper.dart  # Stored sessions, recorded sessions, raw create_session_log, Notes list lookup, session IDs a note holds, whether it is kept as having made a record
+│   ├── weekly_goal_helper.dart  # Date in Paris, first weekday that places today where a test needs it, goals saved and weeks read around today, sessions recorded on a day
 │   └── records_helper.dart      # Sessions recorded at chosen dates with chosen sets, rounds (weights and reps), AMRAP rounds (several exercises, unfinished last round, snapshot duration), skipped elements, a planned session snapshot and a local day
 ├── integration/
 │   ├── test_setup.dart          # Supabase init + sign-in / cleanup
@@ -86,6 +90,9 @@ test/
 │   │   ├── session_log_with_records_test.dart  # A note read with its records content; « de l'époque »
 │   │   ├── starting_objective_test.dart # Exercise ID and starting objective missed on each element of a note
 │   │   └── session_measures_test.dart    # setSessionLogMeasures + measures in history
+│   ├── goal/
+│   │   ├── weekly_goal_test.dart        # Saving the Objectif de la semaine: versions, days of placement, names, refusals (ADR 0007)
+│   │   └── training_week_test.dart      # The current week: days, states, count, without a goal
 │   ├── profile/
 │   │   └── profile_service_test.dart     # ProfileService (measures consent)
 │   └── subscriptions/
@@ -115,6 +122,8 @@ test/
 | `integration/history/starting_objective_test.dart` | `HistoryService` | The note read through `get_session_log_by_id` (the `createSessionLog` response and the Notes list): `exercise_id` on each exercise, and on each element the starting objective of its place in the planned session snapshot and whether it is missed: lower weight or same weight with fewer reps (Classic sets), a heavier weight never, a skipped set never, the same exercise at two places, after the program is deleted, without a snapshot, with an unknown version; AMRAP / EMOM rounds, HIIT (weight only) |
 | `integration/history/history_kept_after_deletion_test.dart` | `ProgramsService`, `SessionsService`, `HistoryService`, `AuthService` | Deleting a program, a session or a practised exercise keeps the notes with their names, format and performances; the ID of the session is copied into the note at recording and stays there once the session or its program is deleted, while the ordinary link is emptied (ADR 0007; read from the table, no call returns it); renames leave old notes alone; deleting an account with history succeeds (throwaway account from `create_test_user`) |
 | `integration/history/session_measures_test.dart` | `HistoryService`, `AuthService` | `setSessionLogMeasures` (with / without consent, another athlete's log, partial measures, frozen once written), measures in `fetchUserSessionsLogs` and the profile's logs. Premium account, Free as the other athlete |
+| `integration/goal/weekly_goal_test.dart` | `WeeklyGoalService` | `setWeeklyGoal`, one rule per test: the goal returned whole with the week up to date and read again the same, the program of each session, a goal replaced, two sessions of a day in the order they were placed, the same session several times; versions: a week that has ended keeps its goal, the last version of the day prevails, a change holds for its whole week, a session that stays in its place keeps the day it was placed on (each time it is placed on its own); names: current after a rename, the last one known once the session is deleted; refusals: empty, more than two a day, a deleted session (named, nothing saved), another athlete's session as a missing one; deleting the account erases the goal and its versions (throwaway account from `create_test_user`). Premium account, Free as the other athlete |
+| `integration/goal/training_week_test.dart` | `WeeklyGoalService` | `fetchTrainingWeek`, one rule per test: seven days from each of the seven first weekdays, another first weekday refused; the phone's date used one day away from the date in Paris, ignored further, when reading and when saving; states: today, upcoming, to catch up, rest day, done with its note, not done without a performed element nor by another session, one session done ticks one place; without a goal: the sessions done, not judged, those of the weeks around left out; whether there is a program; never another athlete's. Premium account, Free as the other athlete |
 | `integration/profile/profile_service_test.dart` | `ProfileService` | Measures consent granted / refused with date and policy version; every answer in the consent journal; withdrawal erases the account's measures and not another athlete's. Basic account, Free as the other athlete |
 | `integration/subscriptions/subscriptions_service_test.dart` | `SubscriptionsService` | `getUserSubscriptionSummary` (Free, Basic, Premium) |
 | `integration/subscriptions/*_plan_limits_test.dart` | `ProgramsService`, `SubscriptionsService` | Per-plan caps (programs, sessions, exercises, counters); days of history in the subscription summary and in the limits of the offer: 7 in Free, the whole history (`historyDays` null) in Basic and Premium |
@@ -265,6 +274,7 @@ flutter test test/integration/
 flutter test test/integration/programs/
 flutter test test/integration/sessions/
 flutter test test/integration/history/
+flutter test test/integration/goal/
 flutter test test/integration/profile/
 flutter test test/integration/subscriptions/
 
@@ -301,6 +311,8 @@ See `test/tools/seed_store_screenshots_test.dart`. Signs in as `TEST_PREMIUM_EMA
 - **ProgramsService**: full program + session lifecycle (create, read, update, delete, favorites).
 - **SessionsService**: full session update and `SessionApiResponse` consistency (global exercise names are not updated by the RPC — tests focus on parameters).
 - **HistoryService**: log creation and history fetch for each session / log type; the records content of a note returned by `createSessionLog` (records, since the last time, AMRAP score, Histogramme des charges, starting objectives) and read again with its note by `fetchSessionLogWithRecords` (« de l'époque », the history error for a note missing or another athlete's).
+
+- **WeeklyGoalService**: the Objectif de la semaine saved and read, and the current week judged on it. A test must pass on any day: it never names a weekday, but places sessions around today and chooses the first weekday it sends (`WeeklyGoalHelper`).
 
 Shared setup lives in `integration/test_setup.dart` (Supabase client with in-memory storage suitable for tests, without platform plugins for PKCE persistence).
 

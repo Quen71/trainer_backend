@@ -243,6 +243,34 @@ final String? recordText = switch (latest.record) {
 
 > **Errors**: `fetchSessionLogWithRecords` throws a `TrainerBackendHistoryException` with `TrainerBackendHistoryErrorCode.sessionLogNotFound` for a note that does not exist and for another athlete's note alike; `setSessionLogMeasures` throws a `TrainerBackendSessionMeasuresException` when it refuses a write.
 
+### Weekly goal (`WeeklyGoalService`)
+
+Save the athlete's Objectif de la semaine (program sessions placed on the weekdays) and read the current week, judged by the server:
+
+```dart
+// `today` is the date on the phone; `firstWeekday` its first day of the week,
+// from DateTime.monday (1) to DateTime.sunday (7)
+final TrainingWeekOverview overview = await WeeklyGoalService.fetchTrainingWeek(
+  today: DateTime.now(),
+  firstWeekday: DateTime.monday,
+);
+// overview.goal: null without a goal; the week then holds the sessions done
+// overview.currentWeek: seven days with their sessions, the count, the verdict
+
+// Save the whole goal, all or nothing: one or two sessions per weekday, those
+// of one weekday in the order they were placed. Returns the week up to date
+final TrainingWeekOverview updated = await WeeklyGoalService.setWeeklyGoal(
+  sessions: const <WeeklyGoalPlacement>[
+    WeeklyGoalPlacement(weekday: DateTime.monday, sessionId: 12),
+    WeeklyGoalPlacement(weekday: DateTime.thursday, sessionId: 13),
+  ],
+  today: DateTime.now(),
+  firstWeekday: DateTime.monday,
+);
+```
+
+> **Errors**: `setWeeklyGoal` throws a `TrainerBackendWeeklyGoalException` with `TrainerBackendWeeklyGoalErrorCode.sessionNotFound` when some sessions do not exist or belong to another athlete; its `sessionIds` tells which. An empty goal and more than two sessions on a weekday are `TrainerBackendRpcException`s.
+
 ### Subscriptions (`SubscriptionsService`)
 
 Complete subscription management combining **Supabase** (limits, entitlements, usage) and **RevenueCat** (purchases, offerings, customer info).
@@ -303,6 +331,7 @@ The package includes a comprehensive set of data models to represent all backend
 - **`CreateSessionLogResponse`**: The recorded `sessionLog`, the updated session preview and its `records` (a `SessionLogRecords`).
 - **`SessionLogRecords`**: The records content of a note, computed by the backend at the date of its session: per exercise (`ExerciseRecords`) its records, its progress since the last time, its Histogramme des charges and whether it has a sheet; the AMRAP score for an AMRAP note. Each verdict carries `beatenSince` once a later session has beaten it (« de l'époque »). Each session it dates, a bar of the histogram or a `beatenSince`, has its `localDay` next to its `startedAt`: the day kept with that session.
 - **`SessionLogWithRecords`**: A note (`sessionLog`) with its `records`, as `fetchSessionLogWithRecords` returns it.
+- **`TrainingWeekOverview`**: The Objectif de la semaine (`goal`, a `WeeklyGoal`), the current week (a `TrainingWeek`) and whether the athlete has a program. Each `TrainingWeekDay` holds its sessions with their state, the day they are placed on, the day they were done and their note.
 - **`SubscriptionSummary`**: Active subscription with entitlement, product info, and limits.
 - **`FeatureAccess`**: Result of a feature access check (`hasAccess`, `featureKey`, `limits`).
 - **`SubscriptionLimitsWithUsage`**: Subscription limits combined with current usage counts.
