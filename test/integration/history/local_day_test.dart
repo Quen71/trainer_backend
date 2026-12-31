@@ -31,7 +31,7 @@ void main() {
   /// [startedAt], with [localDay] as sent by the phone.
   Future<ClassicSessionLog> sessionStarting(
     DateTime startedAt, {
-    DateTime? localDay,
+    required DateTime localDay,
   }) async {
     final ClassicSession session =
         await SessionLogHelper.storedSession<ClassicSession>(
@@ -95,26 +95,38 @@ void main() {
     );
   });
 
-  test('a session sent without a day, as the installed app does, takes the day '
-      'of its start in Paris', () async {
-    // 23:30 UTC is already the next day in Paris, in winter (UTC+1); 22:30
-    // UTC is too, in summer only (UTC+2).
-    for (final (DateTime startedAt, DateTime parisDay)
-        in <(DateTime, DateTime)>[
-          (DateTime.utc(2026, 12, 14, 23, 30), DateTime(2026, 12, 15)),
-          (DateTime.utc(2026, 12, 14, 22, 30), DateTime(2026, 12, 14)),
-          (DateTime.utc(2026, 7, 14, 22, 30), DateTime(2026, 7, 15)),
-        ]) {
-      final Map<String, dynamic> sent = (await sessionStarting(
-        startedAt,
-      )).toJson()..remove('local_day');
+  for (final (String label, Map<String, dynamic> day)
+      in <(String, Map<String, dynamic>)>[
+        ('left out', <String, dynamic>{}),
+        ('null', <String, dynamic>{'local_day': null}),
+      ]) {
+    test('a session sent with its day $label is refused, and no note is '
+        'kept', () async {
+      final Map<String, dynamic> sent = <String, dynamic>{
+        ...(await sessionStarting(
+          DateTime.utc(2026, 12, 15, 10),
+          localDay: DateTime(2026, 12, 15),
+        )).toJson()..remove('local_day'),
+        ...day,
+      };
 
-      final SessionLog recorded = (await SessionLogHelper.recordAsSent(sent))
-          .sessionLog;
+      await expectLater(
+        SessionLogHelper.recordAsSent(sent),
+        throwsA(
+          isA<PostgrestException>().having(
+            (PostgrestException e) => e.message,
+            'message',
+            'Recording a session needs its local day',
+          ),
+        ),
+      );
 
-      expect(recorded.localDay, parisDay, reason: '$startedAt');
-    }
-  });
+      expect(
+        await HistoryService.fetchUserSessionsLogs(page: 0, pageSize: 50),
+        isEmpty,
+      );
+    });
+  }
 
   group('records content', () {
     // The session that beats the note started on Sunday 13 at 23:50 in Paris

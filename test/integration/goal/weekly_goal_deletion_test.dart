@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide Session;
 import 'package:trainer_backend/trainer_backend.dart';
@@ -23,19 +25,25 @@ enum _Deletion {
     program => ProgramsService.deleteProgram(from.id, today: today),
   };
 
-  /// Deletes it as the app installed before the Objectif de la semaine does:
-  /// its ID alone.
-  Future<void> runWithoutDate(SupabaseClient supabase, Program from) =>
-      switch (this) {
-        session => supabase.rpc<dynamic>(
-          'delete_session_from_program',
-          params: <String, dynamic>{'p_session_id': from.sessions.first.id},
-        ),
-        program => supabase.rpc<dynamic>(
-          'delete_program',
-          params: <String, dynamic>{'p_program_id': from.id},
-        ),
-      };
+  /// Calls its RPC with its ID and [date] alone, for the calls the package
+  /// cannot make: without the date on the phone.
+  Future<void> runAsSent(
+    SupabaseClient supabase,
+    Program from,
+    Map<String, dynamic> date,
+  ) => switch (this) {
+    session => supabase.rpc<dynamic>(
+      'delete_session_from_program',
+      params: <String, dynamic>{
+        'p_session_id': from.sessions.first.id,
+        ...date,
+      },
+    ),
+    program => supabase.rpc<dynamic>(
+      'delete_program',
+      params: <String, dynamic>{'p_program_id': from.id, ...date},
+    ),
+  };
 }
 
 /// The Objectif de la semaine once one of its sessions, or the program of
@@ -365,28 +373,41 @@ void main() {
         expect(read.streak, 2);
       });
 
-      test('without a date, as the installed app does, counts from the date in '
-          'Paris', () async {
-        final DateTime yesterday = helper.day(-1);
-        await helper.save(<WeeklyGoalPlacement>[
-          helper.placement(kept, -1),
-          helper.placement(placed, -1),
-        ], phoneDay: yesterday);
+      for (final (String label, Map<String, dynamic> date)
+          in <(String, Map<String, dynamic>)>[
+            ('left out', <String, dynamic>{}),
+            ('null', <String, dynamic>{'p_today': null}),
+          ]) {
+        test('with the date on the phone $label is refused, and nothing is '
+            'written', () async {
+          final TrainingWeekOverview before = await helper.save(
+            <WeeklyGoalPlacement>[
+              helper.placement(placed, 0),
+              helper.placement(kept, 1),
+            ],
+          );
+          final String stored = jsonEncode(
+            await ProgramsService.fetchProgram(deleted.id),
+          );
 
-        await deletion.runWithoutDate(supabase, deleted);
+          await expectLater(
+            deletion.runAsSent(supabase, deleted, date),
+            throwsA(
+              isA<PostgrestException>().having(
+                (PostgrestException e) => e.message,
+                'message',
+                'Deleting a ${deletion.name} needs the date on the phone',
+              ),
+            ),
+          );
 
-        // Today is the last day of its week, then the first.
-        final TrainingWeek current = (await helper.read(todayAt: 6))
-            .currentWeek;
-        expect(current.targetCount, 1);
-        expect(current.on(yesterday).single.sessionId, kept.id);
-        final TrainingWeek ended = (await helper.read(
-          todayAt: 0,
-          phoneDay: yesterday,
-        )).currentWeek;
-        expect(ended.targetCount, 2);
-        expect(ended.on(yesterday).last.sessionName, placed.name);
-      });
+          expect(
+            jsonEncode(await ProgramsService.fetchProgram(deleted.id)),
+            stored,
+          );
+          expect((await helper.read()).toJson(), before.toJson());
+        });
+      }
 
       test('with a date too far, counts from the date in Paris', () async {
         await helper.save(<WeeklyGoalPlacement>[

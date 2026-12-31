@@ -8,6 +8,7 @@ import '../../fixtures/test_programs.dart';
 import '../../fixtures/test_session_logs.dart';
 import '../../helpers/records_helper.dart';
 import '../../helpers/session_log_helper.dart';
+import '../../helpers/weekly_goal_helper.dart';
 import '../test_setup.dart';
 
 /// The last session and the last record (« Dernièrement » on the You
@@ -18,8 +19,8 @@ import '../test_setup.dart';
 void main() {
   late SupabaseClient supabase;
 
-  /// The date in Paris, as the server knows it: the day it gives to a session
-  /// sent without one.
+  /// The date in Paris, as the server knows it: the one it takes when the
+  /// phone's is too far away.
   late DateTime parisToday;
 
   Future<ClassicSession> storedClassic({int exerciseCount = 1}) =>
@@ -54,17 +55,7 @@ void main() {
   setUpAll(() async {
     supabase = await TestSetup.initializeSupabase();
     await TestSetup.signInAndCleanup(supabase, TestAccounts.premiumUser);
-    final ClassicSession session = await storedClassic();
-    final CreateSessionLogResponse recorded =
-        await SessionLogHelper.recordAsSent(
-          TestSessionLogs.createClassicSessionLog(
-              sessionId: session.id,
-              sessionExerciseId: session.exercises.first.id,
-            ).copyWith(startedAt: DateTime.now().toUtc()).toJson()
-            ..remove('local_day'),
-        );
-    parisToday = recorded.sessionLog.localDay!;
-    await TestSetup.signInAndCleanup(supabase, TestAccounts.premiumUser);
+    parisToday = await WeeklyGoalHelper.parisToday();
   });
 
   group('last session', () {
