@@ -409,6 +409,29 @@ void main() {
         });
       }
 
+      test('with a date too far in the past, the week that has ended keeps its '
+          'goal', () async {
+        final DateTime yesterday = helper.day(-1);
+        await helper.save(<WeeklyGoalPlacement>[
+          helper.placement(kept, -1),
+          helper.placement(placed, -1),
+        ], phoneDay: yesterday);
+
+        await deletion.run(deleted, today: helper.day(-400));
+
+        // Today is the last day of its week, then the first.
+        final TrainingWeek current = (await helper.read(todayAt: 6))
+            .currentWeek;
+        expect(current.targetCount, 1);
+        expect(current.on(yesterday).single.sessionId, kept.id);
+        final TrainingWeek ended = (await helper.read(
+          todayAt: 0,
+          phoneDay: yesterday,
+        )).currentWeek;
+        expect(ended.targetCount, 2);
+        expect(ended.on(yesterday).last.sessionName, placed.name);
+      });
+
       test('with a date too far, counts from the date in Paris', () async {
         await helper.save(<WeeklyGoalPlacement>[
           helper.placement(placed, 0),
