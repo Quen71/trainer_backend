@@ -458,6 +458,26 @@ void main() {
   });
 
   group('week whose goal is met', () {
+    test('with several sessions on one day, only once all are done', () async {
+      final List<ClassicSession> sessions =
+          await WeeklyGoalHelper.storedSessions(4);
+      await helper.save(<WeeklyGoalPlacement>[
+        for (final ClassicSession session in sessions)
+          helper.placement(session, 0),
+      ]);
+
+      for (final (int i, ClassicSession session) in sessions.indexed) {
+        await helper.record(session, 0, minute: i * 90);
+        final TrainingWeek week = (await helper.read()).currentWeek;
+
+        expect(week.counts, (done: i + 1, target: 4, extra: 0));
+        expect(
+          week.verdict,
+          i == 3 ? TrainingWeekVerdict.met : TrainingWeekVerdict.inProgress,
+        );
+      }
+    });
+
     test('as soon as every placed session is done, on its day or not, before '
         'the week ends', () async {
       final List<ClassicSession> sessions =

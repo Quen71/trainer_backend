@@ -47,7 +47,7 @@ class TrainingWeekOverview {
   /// neither done nor excused by a Joker; if need be, one of the next week.
   /// Empty without an Objectif de la semaine.
   ///
-  /// Those of [today] still to do, one or two, in the order they were placed.
+  /// Those of [today] still to do, in the order they were placed.
   /// Otherwise a single one, on a later [NextSession.day]: what [today] holds
   /// in [currentWeek] then tells a Jour de repos
   /// ([TrainingWeekDay.isRestDay]) from a day whose sessions are done.

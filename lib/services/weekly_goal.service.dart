@@ -61,9 +61,9 @@ class WeeklyGoalService {
   /// Saves the whole Objectif de la semaine of the signed-in athlete, all or
   /// nothing.
   ///
-  /// - [sessions]: Every session of the goal, one or two per weekday. The
-  ///   same session may be placed several times. Two sessions of one weekday
-  ///   are sent in the order they were placed.
+  /// - [sessions]: Every session of the goal, up to ten per weekday. The same
+  ///   session may be placed several times. Those of one weekday are sent in
+  ///   the order they were placed.
   ///
   /// Returns the week as [fetchTrainingWeek] reads it, up to date.
   ///
@@ -72,7 +72,7 @@ class WeeklyGoalService {
   /// sessions do not exist or belong to another athlete; its
   /// [TrainerBackendWeeklyGoalException.sessionIds] tells which.
   /// Throws a [TrainerBackendRpcException] if the RPC call fails otherwise,
-  /// for an empty goal or more than two sessions on a weekday included.
+  /// for an empty goal or more than ten sessions on a weekday included.
   /// Throws a [TrainerBackendNetworkException] on network failure.
   /// Throws a [TrainerBackendUnknownException] for any other error.
   static Future<TrainingWeekOverview> setWeeklyGoal({
