@@ -60,6 +60,21 @@ class WeeklyGoalHelper {
         firstWeekday: firstWeekdayWithTodayAt(todayAt),
       );
 
+  /// Puts a Joker with [reason] on the days [offsets] days after [today], or
+  /// removes theirs without a reason, today being the day [todayAt] of the
+  /// week. [phoneDay] is the date sent, [today] by default.
+  Future<TrainingWeekOverview> setJokers(
+    List<int> offsets,
+    JokerReason? reason, {
+    int todayAt = 3,
+    DateTime? phoneDay,
+  }) => WeeklyGoalService.setJokers(
+    days: offsets.map(day).toList(),
+    reason: reason,
+    today: phoneDay ?? today,
+    firstWeekday: firstWeekdayWithTodayAt(todayAt),
+  );
+
   /// Saves [sessions] as the goal on the day [on] days after [today], which
   /// must be passed ([on] is negative). Without any, the goal was emptied.
   ///
