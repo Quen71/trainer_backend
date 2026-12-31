@@ -361,7 +361,7 @@ The package includes a comprehensive set of data models to represent all backend
 - **`Program`**: A collection of `Session` objects.
 - **`Session`**: A single workout day, composed of `Exercise` objects. Exists as a sealed class (`ClassicSession`, `AmrapSession`, etc.).
 - **`Exercise`**: A specific exercise within a session, with `templateParameters` and optional `objectiveParameters` for progression.
-- **`SessionLog`**: A record of a completed workout, containing `RoundLog` and `ExerciseLog` data. Its `localDay` is the date on the phone when the session really started, pauses included: the app sends it, the server keeps it as sent (without one, the day of `startedAt` in Paris).
+- **`SessionLog`**: A record of a completed workout, containing `RoundLog` and `ExerciseLog` data. Its `localDay` is the date on the phone when the session really started, pauses included: the app sends it, the server keeps it as sent, and refuses a session without one.
 - **`CreateSessionLogResponse`**: The recorded `sessionLog`, the updated session preview and its `records` (a `SessionLogRecords`).
 - **`SessionLogRecords`**: The records content of a note, computed by the backend at the date of its session: per exercise (`ExerciseRecords`) its records, its progress since the last time, its Histogramme des charges and whether it has a sheet; the AMRAP score for an AMRAP note. Each verdict carries `beatenSince` once a later session has beaten it (« de l'époque »). Each session it dates, a bar of the histogram or a `beatenSince`, has its `localDay` next to its `startedAt`: the day kept with that session.
 - **`SessionLogWithRecords`**: A note (`sessionLog`) with its `records`, as `fetchSessionLogWithRecords` returns it.

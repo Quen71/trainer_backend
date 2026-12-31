@@ -352,6 +352,7 @@ ClassicSessionLog _classicLog(
   name: session.name,
   startedAt: startedAt,
   endedAt: endedAt,
+  localDay: startedAt,
   rounds: <RoundLog<ClassicExerciseLog>>[
     RoundLog<ClassicExerciseLog>.forCreation(
       roundNumber: 1,
@@ -387,6 +388,7 @@ AmrapSessionLog _amrapLog(
     name: session.name,
     startedAt: startedAt,
     endedAt: endedAt,
+    localDay: startedAt,
     rounds: List<RoundLog<AmrapExerciseLog>>.generate(
       rounds,
       (int roundIndex) => RoundLog<AmrapExerciseLog>.forCreation(
@@ -428,6 +430,7 @@ EmomSessionLog _emomLog(
   name: session.name,
   startedAt: startedAt,
   endedAt: endedAt,
+  localDay: startedAt,
   rounds: List<RoundLog<EmomExerciseLog>>.generate(
     session.roundNumber,
     (int roundIndex) => RoundLog<EmomExerciseLog>.forCreation(
@@ -455,6 +458,7 @@ HiitSessionLog _hiitLog(
   name: session.name,
   startedAt: startedAt,
   endedAt: endedAt,
+  localDay: startedAt,
   rounds: List<RoundLog<HiitExerciseLog>>.generate(
     session.roundNumber,
     (int roundIndex) => RoundLog<HiitExerciseLog>.forCreation(

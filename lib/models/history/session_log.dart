@@ -29,7 +29,7 @@ sealed class SessionLog {
     required this.programName,
     required this.startedAt,
     required this.endedAt,
-    this.localDay,
+    required this.localDay,
     this.measures,
   });
 
@@ -80,12 +80,10 @@ sealed class SessionLog {
   /// midnight.
   ///
   /// It can differ from the day of [startedAt], which is the end minus the
-  /// active time. The server keeps it as sent and never derives it again.
-  ///
-  /// `null` only in a log built without it: the server then keeps the day of
-  /// [startedAt] in Paris, and always returns one.
+  /// active time. The server keeps it as sent and never derives it again; it
+  /// refuses a session sent without one.
   @CalendarDayConverter()
-  final DateTime? localDay;
+  final DateTime localDay;
 
   /// The session measures kept with this session, completed after the fact.
   ///
@@ -117,7 +115,7 @@ class ClassicSessionLog extends SessionLog {
     required super.programName,
     required super.startedAt,
     required super.endedAt,
-    super.localDay,
+    required super.localDay,
     required this.rounds,
     super.measures,
     this.plannedSessionSnapshot,
@@ -131,7 +129,7 @@ class ClassicSessionLog extends SessionLog {
     required String name,
     required DateTime startedAt,
     required DateTime endedAt,
-    DateTime? localDay,
+    required DateTime localDay,
     required List<RoundLog<ClassicExerciseLog>> rounds,
     PlannedSessionSnapshot<ClassicExerciseParameters>? plannedSessionSnapshot,
   }) => ClassicSessionLog(
@@ -177,7 +175,7 @@ class AmrapSessionLog extends SessionLog {
     required super.programName,
     required super.startedAt,
     required super.endedAt,
-    super.localDay,
+    required super.localDay,
     required this.rounds,
     super.measures,
     this.plannedSessionSnapshot,
@@ -191,7 +189,7 @@ class AmrapSessionLog extends SessionLog {
     required String name,
     required DateTime startedAt,
     required DateTime endedAt,
-    DateTime? localDay,
+    required DateTime localDay,
     required List<RoundLog<AmrapExerciseLog>> rounds,
     PlannedSessionSnapshot<AmrapExerciseParameters>? plannedSessionSnapshot,
   }) => AmrapSessionLog(
@@ -233,7 +231,7 @@ class EmomSessionLog extends SessionLog {
     required super.programName,
     required super.startedAt,
     required super.endedAt,
-    super.localDay,
+    required super.localDay,
     required this.rounds,
     super.measures,
     this.plannedSessionSnapshot,
@@ -247,7 +245,7 @@ class EmomSessionLog extends SessionLog {
     required String name,
     required DateTime startedAt,
     required DateTime endedAt,
-    DateTime? localDay,
+    required DateTime localDay,
     required List<RoundLog<EmomExerciseLog>> rounds,
     PlannedSessionSnapshot<EmomExerciseParameters>? plannedSessionSnapshot,
   }) => EmomSessionLog(
@@ -289,7 +287,7 @@ class HiitSessionLog extends SessionLog {
     required super.programName,
     required super.startedAt,
     required super.endedAt,
-    super.localDay,
+    required super.localDay,
     required this.rounds,
     super.measures,
     this.plannedSessionSnapshot,
@@ -303,7 +301,7 @@ class HiitSessionLog extends SessionLog {
     required String name,
     required DateTime startedAt,
     required DateTime endedAt,
-    DateTime? localDay,
+    required DateTime localDay,
     required List<RoundLog<HiitExerciseLog>> rounds,
     PlannedSessionSnapshot<HiitExerciseParameters>? plannedSessionSnapshot,
   }) => HiitSessionLog(
