@@ -25,6 +25,7 @@ class TestSessionLogs {
     name: 'Test Classic Session Log',
     startedAt: DateTime.now().subtract(const Duration(hours: 1)),
     endedAt: DateTime.now(),
+    localDay: DateTime.now().subtract(const Duration(hours: 1)),
     rounds: <RoundLog<ClassicExerciseLog>>[
       RoundLog<ClassicExerciseLog>.forCreation(
         roundNumber: 1,
@@ -64,6 +65,7 @@ class TestSessionLogs {
     name: 'Test AMRAP Session Log',
     startedAt: DateTime.now().subtract(const Duration(hours: 1)),
     endedAt: DateTime.now(),
+    localDay: DateTime.now().subtract(const Duration(hours: 1)),
     rounds: List<RoundLog<AmrapExerciseLog>>.generate(
       roundCount,
       (int roundIndex) => RoundLog<AmrapExerciseLog>.forCreation(
@@ -95,6 +97,7 @@ class TestSessionLogs {
     name: 'Test EMOM Session Log',
     startedAt: DateTime.now().subtract(const Duration(hours: 1)),
     endedAt: DateTime.now(),
+    localDay: DateTime.now().subtract(const Duration(hours: 1)),
     rounds: List<RoundLog<EmomExerciseLog>>.generate(
       roundCount,
       (int roundIndex) => RoundLog<EmomExerciseLog>.forCreation(
@@ -126,6 +129,7 @@ class TestSessionLogs {
     name: 'Test HIIT Session Log',
     startedAt: DateTime.now().subtract(const Duration(hours: 1)),
     endedAt: DateTime.now(),
+    localDay: DateTime.now().subtract(const Duration(hours: 1)),
     rounds: List<RoundLog<HiitExerciseLog>>.generate(
       roundCount,
       (int roundIndex) => RoundLog<HiitExerciseLog>.forCreation(

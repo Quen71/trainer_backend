@@ -3,7 +3,7 @@ import 'package:trainer_backend/trainer_backend.dart';
 
 void main() {
   /// One log per format, recorded on [localDay].
-  List<SessionLog> logsOn(DateTime? localDay) {
+  List<SessionLog> logsOn(DateTime localDay) {
     final DateTime startedAt = DateTime.utc(2026, 12, 20, 23, 5);
     final DateTime endedAt = DateTime.utc(2026, 12, 20, 23, 45);
     return <SessionLog>[
@@ -62,12 +62,6 @@ void main() {
         };
 
         expect(SessionLog.fromJson(json).localDay, DateTime(2026, 2));
-      }
-    });
-
-    test('left out, is sent as null for the server to fill', () {
-      for (final SessionLog log in logsOn(null)) {
-        expect(log.toJson()['local_day'], isNull, reason: '$log');
       }
     });
   });

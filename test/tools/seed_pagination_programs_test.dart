@@ -154,7 +154,7 @@ Future<void> _deleteSeedProgramsOnly() async {
       .toList();
 
   for (final Program program in seedPrograms) {
-    await ProgramsService.deleteProgram(program.id);
+    await ProgramsService.deleteProgram(program.id, today: DateTime.now());
     await Future<void>.delayed(const Duration(milliseconds: 120));
   }
 

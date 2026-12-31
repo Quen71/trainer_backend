@@ -46,7 +46,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createSimpleProgram(name: 'Program for Session Update'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
       final ClassicSession session = created.sessions.first as ClassicSession;
 
       final SessionApiResponse response =
@@ -61,7 +64,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createSimpleProgram(name: 'Program for Name Update'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
       final ClassicSession session = created.sessions.first as ClassicSession;
 
       final SessionApiResponse response =
@@ -82,7 +88,10 @@ void main() {
             exerciseCount: 2,
           ),
         );
-        addTearDown(() async => ProgramsService.deleteProgram(created.id));
+        addTearDown(
+          () async =>
+              ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+        );
         final ClassicSession session = created.sessions.first as ClassicSession;
 
         // Update all sets of every exercise to a distinctive weight
@@ -120,7 +129,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createSimpleProgram(name: 'Program for Exercise Rename'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
       final ClassicSession session = created.sessions.first as ClassicSession;
       final ClassicExercise original = session.exercises.first;
 
@@ -158,7 +170,10 @@ void main() {
           ],
         ),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(base.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(base.id, today: DateTime.now()),
+      );
       final AmrapSession session = base.sessions
           .whereType<AmrapSession>()
           .first;
@@ -188,7 +203,10 @@ void main() {
             ],
           ),
         );
-        addTearDown(() async => ProgramsService.deleteProgram(base.id));
+        addTearDown(
+          () async =>
+              ProgramsService.deleteProgram(base.id, today: DateTime.now()),
+        );
         final AmrapSession session = base.sessions
             .whereType<AmrapSession>()
             .first;
@@ -232,7 +250,10 @@ void main() {
           ],
         ),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(base.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(base.id, today: DateTime.now()),
+      );
       final AmrapSession session = base.sessions
           .whereType<AmrapSession>()
           .first;
@@ -272,7 +293,10 @@ void main() {
           ],
         ),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(base.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(base.id, today: DateTime.now()),
+      );
       final EmomSession session = base.sessions.whereType<EmomSession>().first;
 
       final SessionApiResponse response =
@@ -300,7 +324,10 @@ void main() {
             ],
           ),
         );
-        addTearDown(() async => ProgramsService.deleteProgram(base.id));
+        addTearDown(
+          () async =>
+              ProgramsService.deleteProgram(base.id, today: DateTime.now()),
+        );
         final EmomSession session = base.sessions
             .whereType<EmomSession>()
             .first;
@@ -344,7 +371,10 @@ void main() {
           ],
         ),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(base.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(base.id, today: DateTime.now()),
+      );
       final EmomSession session = base.sessions.whereType<EmomSession>().first;
       final EmomExercise original = session.exercises.first;
 
@@ -382,7 +412,10 @@ void main() {
           ],
         ),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(base.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(base.id, today: DateTime.now()),
+      );
       final HiitSession session = base.sessions.whereType<HiitSession>().first;
 
       final SessionApiResponse response =
@@ -410,7 +443,10 @@ void main() {
             ],
           ),
         );
-        addTearDown(() async => ProgramsService.deleteProgram(base.id));
+        addTearDown(
+          () async =>
+              ProgramsService.deleteProgram(base.id, today: DateTime.now()),
+        );
         final HiitSession session = base.sessions
             .whereType<HiitSession>()
             .first;
@@ -456,7 +492,10 @@ void main() {
           ],
         ),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(base.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(base.id, today: DateTime.now()),
+      );
       final HiitSession session = base.sessions.whereType<HiitSession>().first;
       final HiitExercise original = session.exercises.first;
 

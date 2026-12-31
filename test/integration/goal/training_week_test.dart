@@ -788,7 +788,7 @@ void main() {
       ]);
       final SessionLog note = await helper.record(sessions[0], 0);
 
-      await ProgramsService.deleteSession(sessions[0].id);
+      await ProgramsService.deleteSession(sessions[0].id, today: helper.today);
 
       final TrainingWeekSession shown = (await helper.read()).currentWeek
           .on(helper.today)

@@ -195,7 +195,7 @@ void main() {
             ),
           );
 
-      await ProgramsService.deleteProgram(program.id);
+      await ProgramsService.deleteProgram(program.id, today: DateTime.now());
 
       final List<ClassicExerciseLog> places = (await SessionLogHelper.listed(
         response.sessionLog.id,
@@ -246,6 +246,7 @@ void main() {
           name: session.name,
           startedAt: RecordsHelper.daysAgo(1),
           endedAt: RecordsHelper.daysAgo(1).add(const Duration(hours: 1)),
+          localDay: RecordsHelper.daysAgo(1),
           rounds: <RoundLog<ClassicExerciseLog>>[
             RoundLog<ClassicExerciseLog>.forCreation(
               roundNumber: 1,

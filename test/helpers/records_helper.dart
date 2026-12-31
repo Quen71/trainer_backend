@@ -70,7 +70,7 @@ class RecordsHelper {
   /// Records [session] on [on], with [places][i] as the sets performed at the
   /// session's i-th planned exercise. A place left out, or `null`, is not
   /// recorded. [snapshot] is the planned session snapshot sent with it, and
-  /// [localDay] its local day; without one, the server takes the day of [on].
+  /// [localDay] its local day, the date of [on] by default.
   static Future<CreateSessionLogResponse> recordClassic(
     ClassicSession session, {
     required DateTime on,
@@ -83,7 +83,7 @@ class RecordsHelper {
       name: session.name,
       startedAt: on,
       endedAt: on.add(const Duration(hours: 1)),
-      localDay: localDay,
+      localDay: localDay ?? on,
       rounds: <RoundLog<ClassicExerciseLog>>[
         RoundLog<ClassicExerciseLog>.forCreation(
           roundNumber: 1,
@@ -108,7 +108,7 @@ class RecordsHelper {
   /// heavy last target ([skippedTarget]) that must never count. [reps] gives
   /// the repetitions of each round (AMRAP and EMOM); by default 15 in AMRAP
   /// and 12 in EMOM. [snapshot] is the planned session snapshot sent with
-  /// it, of the session's format.
+  /// it, of the session's format. Its local day is the date of [on].
   static Future<CreateSessionLogResponse> recordRounds(
     Session session, {
     required DateTime on,
@@ -128,6 +128,7 @@ class RecordsHelper {
         name: session.name,
         startedAt: on,
         endedAt: endedAt,
+        localDay: on,
         rounds: <RoundLog<AmrapExerciseLog>>[
           for (int i = 0; i < weights.length; i++)
             round(
@@ -148,6 +149,7 @@ class RecordsHelper {
         name: session.name,
         startedAt: on,
         endedAt: endedAt,
+        localDay: on,
         rounds: <RoundLog<EmomExerciseLog>>[
           for (int i = 0; i < weights.length; i++)
             round(
@@ -169,6 +171,7 @@ class RecordsHelper {
         name: session.name,
         startedAt: on,
         endedAt: endedAt,
+        localDay: on,
         rounds: <RoundLog<HiitExerciseLog>>[
           for (int i = 0; i < weights.length; i++)
             round(
@@ -202,7 +205,7 @@ class RecordsHelper {
   /// The planned session snapshot sent with it has the AMRAP [duration] and
   /// the planned exercises the rounds reach, each with an objective of 15
   /// repetitions at 20 kg; a `null` [duration] sends no snapshot. [localDay]
-  /// is its local day; without one, the server takes the day of [on].
+  /// is its local day, the date of [on] by default.
   static AmrapSessionLog amrapLog(
     AmrapSession session, {
     required DateTime on,
@@ -221,7 +224,7 @@ class RecordsHelper {
       name: session.name,
       startedAt: on,
       endedAt: on.add(amrapDuration),
-      localDay: localDay,
+      localDay: localDay ?? on,
       rounds: <RoundLog<AmrapExerciseLog>>[
         for (int i = 0; i < rounds.length; i++)
           RoundLog<AmrapExerciseLog>.forCreation(

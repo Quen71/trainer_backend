@@ -46,6 +46,7 @@ void main() {
                 (Program p) => p.name == 'Program Deleted With History',
               )
               .id,
+          today: DateTime.now(),
         );
 
         final SessionLog note = await SessionLogHelper.listed(recorded.id);
@@ -80,7 +81,7 @@ void main() {
             ),
           );
 
-      await ProgramsService.deleteSession(session.id);
+      await ProgramsService.deleteSession(session.id, today: DateTime.now());
 
       final SessionLog note = await SessionLogHelper.listed(
         recorded.sessionLog.id,
@@ -135,7 +136,10 @@ void main() {
           )).sessionLog.id,
       ];
 
-      await ProgramsService.deleteSession(sessions.first.id);
+      await ProgramsService.deleteSession(
+        sessions.first.id,
+        today: DateTime.now(),
+      );
 
       expect(await SessionLogHelper.sessionIdsOf(notes.first), (
         live: null,
@@ -146,7 +150,7 @@ void main() {
         atRecording: sessions.last.id,
       ));
 
-      await ProgramsService.deleteProgram(program.id);
+      await ProgramsService.deleteProgram(program.id, today: DateTime.now());
 
       for (final (int i, int note) in notes.indexed) {
         expect(await SessionLogHelper.sessionIdsOf(note), (

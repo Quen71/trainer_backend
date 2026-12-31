@@ -190,29 +190,30 @@ class ProgramsService {
   ///
   /// - [sessionId]: The ID of the session to delete.
   /// - [today]: The date on the athlete's phone, which tells the current week.
-  ///   Without it, or more than one day away from the date in Paris, the
-  ///   server takes the latter.
+  ///   Only its year, month and day are sent. The server uses it when it is at
+  ///   most one day away from its own date, in Paris, which it takes otherwise.
   ///
   /// Returns a [Future] with the updated [Program] object after session deletion.
   ///
   /// Throws a [TrainerBackendRpcException] if the RPC call fails.
   /// Throws a [TrainerBackendNetworkException] on network failure.
   /// Throws a [TrainerBackendUnknownException] for any other error.
-  static Future<Program> deleteSession(int sessionId, {DateTime? today}) =>
-      RpcGuard.run(
-        operation: 'deleteSession',
-        body: () async {
-          final dynamic data = await _client.rpc(
-            'delete_session_from_program',
-            params: <String, dynamic>{
-              'p_session_id': sessionId,
-              if (today != null)
-                'p_today': const CalendarDayConverter().toJson(today),
-            },
-          );
-          return Program.fromJson(data as Map<String, dynamic>);
+  static Future<Program> deleteSession(
+    int sessionId, {
+    required DateTime today,
+  }) => RpcGuard.run(
+    operation: 'deleteSession',
+    body: () async {
+      final dynamic data = await _client.rpc(
+        'delete_session_from_program',
+        params: <String, dynamic>{
+          'p_session_id': sessionId,
+          'p_today': const CalendarDayConverter().toJson(today),
         },
       );
+      return Program.fromJson(data as Map<String, dynamic>);
+    },
+  );
 
   /// Deletes a program and all its associated data, and takes its sessions out
   /// of the athlete's Objectif de la semaine in the same operation: all or
@@ -229,7 +230,7 @@ class ProgramsService {
   /// Throws a [TrainerBackendRpcException] if the RPC call fails.
   /// Throws a [TrainerBackendNetworkException] on network failure.
   /// Throws a [TrainerBackendUnknownException] for any other error.
-  static Future<int> deleteProgram(int programId, {DateTime? today}) =>
+  static Future<int> deleteProgram(int programId, {required DateTime today}) =>
       RpcGuard.run(
         operation: 'deleteProgram',
         body: () async {
@@ -237,8 +238,7 @@ class ProgramsService {
             'delete_program',
             params: <String, dynamic>{
               'p_program_id': programId,
-              if (today != null)
-                'p_today': const CalendarDayConverter().toJson(today),
+              'p_today': const CalendarDayConverter().toJson(today),
             },
           );
           return deletedId as int;

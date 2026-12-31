@@ -18,6 +18,7 @@ Map<String, dynamic> _logJson({
   'program_name': 'Hero WODs',
   'started_at': '2026-12-20T10:00:00.000Z',
   'ended_at': '2026-12-20T10:20:00.000Z',
+  'local_day': '2026-12-20',
   'type': type,
   'measures': null,
   'rounds': <Object>[],
@@ -37,6 +38,7 @@ void main() {
         name: 'Push',
         startedAt: DateTime.utc(2026, 12, 20, 10),
         endedAt: DateTime.utc(2026, 12, 20, 11),
+        localDay: DateTime(2026, 12, 20),
         rounds: <RoundLog<ClassicExerciseLog>>[],
         plannedSessionSnapshot:
             const PlannedSessionSnapshot<ClassicExerciseParameters>(
@@ -123,6 +125,7 @@ void main() {
         name: 'Tabata',
         startedAt: DateTime.utc(2026, 12, 20, 10),
         endedAt: DateTime.utc(2026, 12, 20, 11),
+        localDay: DateTime(2026, 12, 20),
         rounds: <RoundLog<HiitExerciseLog>>[],
       );
 
@@ -169,6 +172,7 @@ void main() {
           name: 'EMOM 10',
           startedAt: DateTime.utc(2026, 12, 20, 10),
           endedAt: DateTime.utc(2026, 12, 20, 10, 10),
+          localDay: DateTime(2026, 12, 20),
           rounds: <RoundLog<EmomExerciseLog>>[],
           plannedSessionSnapshot:
               const PlannedSessionSnapshot<EmomExerciseParameters>(
@@ -229,6 +233,7 @@ void main() {
         name: 'Tabata',
         startedAt: DateTime.utc(2026, 12, 20, 10),
         endedAt: DateTime.utc(2026, 12, 20, 10, 4),
+        localDay: DateTime(2026, 12, 20),
         rounds: <RoundLog<HiitExerciseLog>>[],
         plannedSessionSnapshot:
             const PlannedSessionSnapshot<HiitExerciseParameters>(

@@ -11,6 +11,7 @@ void main() {
           name: 'Push',
           startedAt: DateTime.utc(2026, 12, 20, 10),
           endedAt: DateTime.utc(2026, 12, 20, 11),
+          localDay: DateTime(2026, 12, 20),
           rounds: <RoundLog<ClassicExerciseLog>>[],
         ),
         updatedSessionPreview: const ClassicSession(
@@ -36,6 +37,7 @@ void main() {
               'program_name': 'Push Pull',
               'started_at': '2026-12-20T10:00:00.000Z',
               'ended_at': '2026-12-20T11:00:00.000Z',
+              'local_day': '2026-12-20',
               'type': 'CLASSIC',
               'measures': null,
               'rounds': <Object>[],

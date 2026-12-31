@@ -19,7 +19,7 @@ abstract class _$ClassicSessionLogCWProxy {
 
   ClassicSessionLog endedAt(DateTime endedAt);
 
-  ClassicSessionLog localDay(DateTime? localDay);
+  ClassicSessionLog localDay(DateTime localDay);
 
   ClassicSessionLog rounds(List<RoundLog<ClassicExerciseLog>> rounds);
 
@@ -44,7 +44,7 @@ abstract class _$ClassicSessionLogCWProxy {
     String programName,
     DateTime startedAt,
     DateTime endedAt,
-    DateTime? localDay,
+    DateTime localDay,
     List<RoundLog<ClassicExerciseLog>> rounds,
     SessionMeasures? measures,
     PlannedSessionSnapshot<ClassicExerciseParameters>? plannedSessionSnapshot,
@@ -78,7 +78,7 @@ class _$ClassicSessionLogCWProxyImpl implements _$ClassicSessionLogCWProxy {
   ClassicSessionLog endedAt(DateTime endedAt) => call(endedAt: endedAt);
 
   @override
-  ClassicSessionLog localDay(DateTime? localDay) => call(localDay: localDay);
+  ClassicSessionLog localDay(DateTime localDay) => call(localDay: localDay);
 
   @override
   ClassicSessionLog rounds(List<RoundLog<ClassicExerciseLog>> rounds) =>
@@ -140,10 +140,10 @@ class _$ClassicSessionLogCWProxyImpl implements _$ClassicSessionLogCWProxy {
           ? _value.endedAt
           // ignore: cast_nullable_to_non_nullable
           : endedAt as DateTime,
-      localDay: localDay == const $CopyWithPlaceholder()
+      localDay: localDay == const $CopyWithPlaceholder() || localDay == null
           ? _value.localDay
           // ignore: cast_nullable_to_non_nullable
-          : localDay as DateTime?,
+          : localDay as DateTime,
       rounds: rounds == const $CopyWithPlaceholder() || rounds == null
           ? _value.rounds
           // ignore: cast_nullable_to_non_nullable
@@ -183,7 +183,7 @@ abstract class _$AmrapSessionLogCWProxy {
 
   AmrapSessionLog endedAt(DateTime endedAt);
 
-  AmrapSessionLog localDay(DateTime? localDay);
+  AmrapSessionLog localDay(DateTime localDay);
 
   AmrapSessionLog rounds(List<RoundLog<AmrapExerciseLog>> rounds);
 
@@ -208,7 +208,7 @@ abstract class _$AmrapSessionLogCWProxy {
     String programName,
     DateTime startedAt,
     DateTime endedAt,
-    DateTime? localDay,
+    DateTime localDay,
     List<RoundLog<AmrapExerciseLog>> rounds,
     SessionMeasures? measures,
     PlannedSessionSnapshot<AmrapExerciseParameters>? plannedSessionSnapshot,
@@ -242,7 +242,7 @@ class _$AmrapSessionLogCWProxyImpl implements _$AmrapSessionLogCWProxy {
   AmrapSessionLog endedAt(DateTime endedAt) => call(endedAt: endedAt);
 
   @override
-  AmrapSessionLog localDay(DateTime? localDay) => call(localDay: localDay);
+  AmrapSessionLog localDay(DateTime localDay) => call(localDay: localDay);
 
   @override
   AmrapSessionLog rounds(List<RoundLog<AmrapExerciseLog>> rounds) =>
@@ -304,10 +304,10 @@ class _$AmrapSessionLogCWProxyImpl implements _$AmrapSessionLogCWProxy {
           ? _value.endedAt
           // ignore: cast_nullable_to_non_nullable
           : endedAt as DateTime,
-      localDay: localDay == const $CopyWithPlaceholder()
+      localDay: localDay == const $CopyWithPlaceholder() || localDay == null
           ? _value.localDay
           // ignore: cast_nullable_to_non_nullable
-          : localDay as DateTime?,
+          : localDay as DateTime,
       rounds: rounds == const $CopyWithPlaceholder() || rounds == null
           ? _value.rounds
           // ignore: cast_nullable_to_non_nullable
@@ -346,7 +346,7 @@ abstract class _$EmomSessionLogCWProxy {
 
   EmomSessionLog endedAt(DateTime endedAt);
 
-  EmomSessionLog localDay(DateTime? localDay);
+  EmomSessionLog localDay(DateTime localDay);
 
   EmomSessionLog rounds(List<RoundLog<EmomExerciseLog>> rounds);
 
@@ -371,7 +371,7 @@ abstract class _$EmomSessionLogCWProxy {
     String programName,
     DateTime startedAt,
     DateTime endedAt,
-    DateTime? localDay,
+    DateTime localDay,
     List<RoundLog<EmomExerciseLog>> rounds,
     SessionMeasures? measures,
     PlannedSessionSnapshot<EmomExerciseParameters>? plannedSessionSnapshot,
@@ -405,7 +405,7 @@ class _$EmomSessionLogCWProxyImpl implements _$EmomSessionLogCWProxy {
   EmomSessionLog endedAt(DateTime endedAt) => call(endedAt: endedAt);
 
   @override
-  EmomSessionLog localDay(DateTime? localDay) => call(localDay: localDay);
+  EmomSessionLog localDay(DateTime localDay) => call(localDay: localDay);
 
   @override
   EmomSessionLog rounds(List<RoundLog<EmomExerciseLog>> rounds) =>
@@ -467,10 +467,10 @@ class _$EmomSessionLogCWProxyImpl implements _$EmomSessionLogCWProxy {
           ? _value.endedAt
           // ignore: cast_nullable_to_non_nullable
           : endedAt as DateTime,
-      localDay: localDay == const $CopyWithPlaceholder()
+      localDay: localDay == const $CopyWithPlaceholder() || localDay == null
           ? _value.localDay
           // ignore: cast_nullable_to_non_nullable
-          : localDay as DateTime?,
+          : localDay as DateTime,
       rounds: rounds == const $CopyWithPlaceholder() || rounds == null
           ? _value.rounds
           // ignore: cast_nullable_to_non_nullable
@@ -509,7 +509,7 @@ abstract class _$HiitSessionLogCWProxy {
 
   HiitSessionLog endedAt(DateTime endedAt);
 
-  HiitSessionLog localDay(DateTime? localDay);
+  HiitSessionLog localDay(DateTime localDay);
 
   HiitSessionLog rounds(List<RoundLog<HiitExerciseLog>> rounds);
 
@@ -534,7 +534,7 @@ abstract class _$HiitSessionLogCWProxy {
     String programName,
     DateTime startedAt,
     DateTime endedAt,
-    DateTime? localDay,
+    DateTime localDay,
     List<RoundLog<HiitExerciseLog>> rounds,
     SessionMeasures? measures,
     PlannedSessionSnapshot<HiitExerciseParameters>? plannedSessionSnapshot,
@@ -568,7 +568,7 @@ class _$HiitSessionLogCWProxyImpl implements _$HiitSessionLogCWProxy {
   HiitSessionLog endedAt(DateTime endedAt) => call(endedAt: endedAt);
 
   @override
-  HiitSessionLog localDay(DateTime? localDay) => call(localDay: localDay);
+  HiitSessionLog localDay(DateTime localDay) => call(localDay: localDay);
 
   @override
   HiitSessionLog rounds(List<RoundLog<HiitExerciseLog>> rounds) =>
@@ -630,10 +630,10 @@ class _$HiitSessionLogCWProxyImpl implements _$HiitSessionLogCWProxy {
           ? _value.endedAt
           // ignore: cast_nullable_to_non_nullable
           : endedAt as DateTime,
-      localDay: localDay == const $CopyWithPlaceholder()
+      localDay: localDay == const $CopyWithPlaceholder() || localDay == null
           ? _value.localDay
           // ignore: cast_nullable_to_non_nullable
-          : localDay as DateTime?,
+          : localDay as DateTime,
       rounds: rounds == const $CopyWithPlaceholder() || rounds == null
           ? _value.rounds
           // ignore: cast_nullable_to_non_nullable
@@ -671,9 +671,8 @@ ClassicSessionLog _$ClassicSessionLogFromJson(Map<String, dynamic> json) =>
       programName: json['program_name'] as String,
       startedAt: DateTime.parse(json['started_at'] as String),
       endedAt: DateTime.parse(json['ended_at'] as String),
-      localDay: _$JsonConverterFromJson<String, DateTime>(
-        json['local_day'],
-        const CalendarDayConverter().fromJson,
+      localDay: const CalendarDayConverter().fromJson(
+        json['local_day'] as String,
       ),
       rounds: (json['rounds'] as List<dynamic>)
           .map(
@@ -700,10 +699,7 @@ Map<String, dynamic> _$ClassicSessionLogToJson(ClassicSessionLog instance) =>
       'program_name': instance.programName,
       'started_at': instance.startedAt.toIso8601String(),
       'ended_at': instance.endedAt.toIso8601String(),
-      'local_day': _$JsonConverterToJson<String, DateTime>(
-        instance.localDay,
-        const CalendarDayConverter().toJson,
-      ),
+      'local_day': const CalendarDayConverter().toJson(instance.localDay),
       'measures': instance.measures?.toJson(),
       'rounds': instance.rounds
           .map((e) => e.toJson((value) => value.toJson()))
@@ -713,16 +709,6 @@ Map<String, dynamic> _$ClassicSessionLogToJson(ClassicSessionLog instance) =>
       ),
     };
 
-Value? _$JsonConverterFromJson<Json, Value>(
-  Object? json,
-  Value? Function(Json json) fromJson,
-) => json == null ? null : fromJson(json as Json);
-
-Json? _$JsonConverterToJson<Json, Value>(
-  Value? value,
-  Json? Function(Value value) toJson,
-) => value == null ? null : toJson(value);
-
 AmrapSessionLog _$AmrapSessionLogFromJson(Map<String, dynamic> json) =>
     AmrapSessionLog(
       id: (json['id'] as num).toInt(),
@@ -731,9 +717,8 @@ AmrapSessionLog _$AmrapSessionLogFromJson(Map<String, dynamic> json) =>
       programName: json['program_name'] as String,
       startedAt: DateTime.parse(json['started_at'] as String),
       endedAt: DateTime.parse(json['ended_at'] as String),
-      localDay: _$JsonConverterFromJson<String, DateTime>(
-        json['local_day'],
-        const CalendarDayConverter().fromJson,
+      localDay: const CalendarDayConverter().fromJson(
+        json['local_day'] as String,
       ),
       rounds: (json['rounds'] as List<dynamic>)
           .map(
@@ -760,10 +745,7 @@ Map<String, dynamic> _$AmrapSessionLogToJson(AmrapSessionLog instance) =>
       'program_name': instance.programName,
       'started_at': instance.startedAt.toIso8601String(),
       'ended_at': instance.endedAt.toIso8601String(),
-      'local_day': _$JsonConverterToJson<String, DateTime>(
-        instance.localDay,
-        const CalendarDayConverter().toJson,
-      ),
+      'local_day': const CalendarDayConverter().toJson(instance.localDay),
       'measures': instance.measures?.toJson(),
       'rounds': instance.rounds
           .map((e) => e.toJson((value) => value.toJson()))
@@ -781,9 +763,8 @@ EmomSessionLog _$EmomSessionLogFromJson(Map<String, dynamic> json) =>
       programName: json['program_name'] as String,
       startedAt: DateTime.parse(json['started_at'] as String),
       endedAt: DateTime.parse(json['ended_at'] as String),
-      localDay: _$JsonConverterFromJson<String, DateTime>(
-        json['local_day'],
-        const CalendarDayConverter().fromJson,
+      localDay: const CalendarDayConverter().fromJson(
+        json['local_day'] as String,
       ),
       rounds: (json['rounds'] as List<dynamic>)
           .map(
@@ -810,10 +791,7 @@ Map<String, dynamic> _$EmomSessionLogToJson(EmomSessionLog instance) =>
       'program_name': instance.programName,
       'started_at': instance.startedAt.toIso8601String(),
       'ended_at': instance.endedAt.toIso8601String(),
-      'local_day': _$JsonConverterToJson<String, DateTime>(
-        instance.localDay,
-        const CalendarDayConverter().toJson,
-      ),
+      'local_day': const CalendarDayConverter().toJson(instance.localDay),
       'measures': instance.measures?.toJson(),
       'rounds': instance.rounds
           .map((e) => e.toJson((value) => value.toJson()))
@@ -831,9 +809,8 @@ HiitSessionLog _$HiitSessionLogFromJson(Map<String, dynamic> json) =>
       programName: json['program_name'] as String,
       startedAt: DateTime.parse(json['started_at'] as String),
       endedAt: DateTime.parse(json['ended_at'] as String),
-      localDay: _$JsonConverterFromJson<String, DateTime>(
-        json['local_day'],
-        const CalendarDayConverter().fromJson,
+      localDay: const CalendarDayConverter().fromJson(
+        json['local_day'] as String,
       ),
       rounds: (json['rounds'] as List<dynamic>)
           .map(
@@ -860,10 +837,7 @@ Map<String, dynamic> _$HiitSessionLogToJson(HiitSessionLog instance) =>
       'program_name': instance.programName,
       'started_at': instance.startedAt.toIso8601String(),
       'ended_at': instance.endedAt.toIso8601String(),
-      'local_day': _$JsonConverterToJson<String, DateTime>(
-        instance.localDay,
-        const CalendarDayConverter().toJson,
-      ),
+      'local_day': const CalendarDayConverter().toJson(instance.localDay),
       'measures': instance.measures?.toJson(),
       'rounds': instance.rounds
           .map((e) => e.toJson((value) => value.toJson()))

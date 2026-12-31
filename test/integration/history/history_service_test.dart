@@ -40,7 +40,7 @@ void main() {
     if (userId != null) {
       await supabase.from('session_logs').delete().eq('user_id', userId);
     }
-    await ProgramsService.deleteProgram(programId);
+    await ProgramsService.deleteProgram(programId, today: DateTime.now());
   }
 
   setUpAll(() async {
@@ -437,6 +437,7 @@ void main() {
               name: 'Skipped Set Log',
               startedAt: startedAt,
               endedAt: endedAt,
+              localDay: startedAt,
               rounds: <RoundLog<ClassicExerciseLog>>[
                 RoundLog<ClassicExerciseLog>.forCreation(
                   roundNumber: 1,
@@ -508,6 +509,7 @@ void main() {
                 name: 'Skipped AMRAP Log',
                 startedAt: startedAt,
                 endedAt: endedAt,
+                localDay: startedAt,
                 rounds: <RoundLog<AmrapExerciseLog>>[
                   RoundLog<AmrapExerciseLog>.forCreation(
                     roundNumber: 1,
@@ -559,6 +561,7 @@ void main() {
                 name: 'Skipped EMOM Log',
                 startedAt: startedAt,
                 endedAt: endedAt,
+                localDay: startedAt,
                 rounds: <RoundLog<EmomExerciseLog>>[
                   RoundLog<EmomExerciseLog>.forCreation(
                     roundNumber: 1,
@@ -614,6 +617,7 @@ void main() {
                 name: 'Skipped HIIT Log',
                 startedAt: startedAt,
                 endedAt: endedAt,
+                localDay: startedAt,
                 rounds: <RoundLog<HiitExerciseLog>>[
                   RoundLog<HiitExerciseLog>.forCreation(
                     roundNumber: 1,

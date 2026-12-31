@@ -500,7 +500,7 @@ void main() {
       );
       expect(recorded.records!.amrapScore!.record, isNotNull);
 
-      await ProgramsService.deleteProgram(program.id);
+      await ProgramsService.deleteProgram(program.id, today: DateTime.now());
 
       final AmrapScore score = (await HistoryService.fetchSessionLogWithRecords(
         recorded.sessionLog.id,
