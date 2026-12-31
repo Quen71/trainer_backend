@@ -4,6 +4,7 @@ export 'auth/enums/user_role.dart';
 export 'auth/profile.dart';
 export 'auth/session_measures_consent.dart';
 export 'auth/state/app_auth_state.dart';
+export 'goal/past_training_weeks.dart';
 export 'goal/training_week.dart';
 export 'goal/weekly_goal.dart';
 export 'history/converters/calendar_day_converter.dart';
