@@ -6,8 +6,9 @@ import 'package:trainer_backend/trainer_backend.dart';
 
 /// Test screen demonstrating [WeeklyGoalService] capabilities.
 ///
-/// It reads the training week, saves an Objectif de la semaine made of the
-/// sessions of the most recent program, and shows what the server refuses.
+/// It reads the training week and the older ones page by page, saves an
+/// Objectif de la semaine made of the sessions of the most recent program, puts
+/// and removes a Joker, and shows what the server refuses.
 class WeeklyGoalTestScreen extends StatefulWidget {
   const WeeklyGoalTestScreen({super.key});
 
@@ -20,6 +21,9 @@ class WeeklyGoalTestScreen extends StatefulWidget {
 
 class _WeeklyGoalTestScreenState extends State<WeeklyGoalTestScreen> {
   TrainingWeekOverview? _overview;
+
+  /// The pages of older weeks read so far, the first one first.
+  List<PastTrainingWeeks> _olderPages = const <PastTrainingWeeks>[];
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -36,6 +40,17 @@ class _WeeklyGoalTestScreenState extends State<WeeklyGoalTestScreen> {
           firstWeekday: _firstWeekday,
         ),
       );
+
+  /// Reads the next page of the weeks older than those of the overview.
+  Future<void> _testFetchPastWeeks() => _guarded(() async {
+        final PastTrainingWeeks page = await WeeklyGoalService.fetchPastWeeks(
+          page: _olderPages.length,
+          today: DateTime.now(),
+          firstWeekday: _firstWeekday,
+        );
+        if (!mounted) return;
+        setState(() => _olderPages = <PastTrainingWeeks>[..._olderPages, page]);
+      });
 
   /// Places the first three sessions of the most recent program on yesterday,
   /// today and tomorrow: that of yesterday only starts the next week, unless
@@ -67,18 +82,40 @@ class _WeeklyGoalTestScreenState extends State<WeeklyGoalTestScreen> {
         ),
       );
 
-  Future<void> _run(Future<TrainingWeekOverview> Function() apiCall) async {
+  /// Puts a Joker with [reason] on the day [offset] days after today, or
+  /// removes it without a reason.
+  Future<void> _testSetJoker(JokerReason? reason, {int offset = 0}) => _run(() {
+        final DateTime today = DateTime.now();
+        return WeeklyGoalService.setJokers(
+          days: <DateTime>[DateTime(today.year, today.month, today.day + offset)],
+          reason: reason,
+          today: today,
+          firstWeekday: _firstWeekday,
+        );
+      });
+
+  Future<void> _run(Future<TrainingWeekOverview> Function() apiCall) => _guarded(() async {
+        final TrainingWeekOverview overview = await apiCall();
+        if (!mounted) return;
+        // The older weeks are to be read again: their runs may have changed.
+        setState(() {
+          _overview = overview;
+          _olderPages = const <PastTrainingWeeks>[];
+        });
+      });
+
+  Future<void> _guarded(Future<void> Function() body) async {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
     try {
-      final TrainingWeekOverview overview = await apiCall();
-      if (!mounted) return;
-      setState(() => _overview = overview);
+      await body();
     } on TrainerBackendWeeklyGoalException catch (e) {
       _showError('${e.code.name}: sessions ${e.sessionIds}');
+    } on TrainerBackendJokerException catch (e) {
+      _showError('${e.code.name}: days ${e.days.map(_dayFormat.format).join(', ')}');
     } catch (e) {
       _showError('$e');
     } finally {
@@ -103,6 +140,11 @@ class _WeeklyGoalTestScreenState extends State<WeeklyGoalTestScreen> {
             ),
             const SizedBox(height: 10),
             ElevatedButton(
+              onPressed: _isLoading || (_olderPages.lastOrNull?.isLastPage ?? false) ? null : _testFetchPastWeeks,
+              child: Text('Fetch Older Weeks (page ${_olderPages.length})'),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton(
               onPressed: _isLoading ? null : _testSetWeeklyGoal,
               child: const Text('Set Weekly Goal (replaces the current one)'),
             ),
@@ -111,6 +153,22 @@ class _WeeklyGoalTestScreenState extends State<WeeklyGoalTestScreen> {
               onPressed: _isLoading ? null : _testSetMissingSession,
               style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
               child: const Text('Set a Missing Session (should fail)'),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton(
+              onPressed: _isLoading ? null : () => _testSetJoker(JokerReason.vacation),
+              child: const Text('Put a Joker on Today'),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton(
+              onPressed: _isLoading ? null : () => _testSetJoker(null),
+              child: const Text("Remove Today's Joker"),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton(
+              onPressed: _isLoading ? null : () => _testSetJoker(JokerReason.vacation, offset: -60),
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
+              child: const Text('Put a Joker 60 Days Ago (should fail)'),
             ),
             if (_isLoading)
               const Padding(
@@ -134,6 +192,8 @@ class _WeeklyGoalTestScreenState extends State<WeeklyGoalTestScreen> {
               _WeekCard(title: 'Current week', week: overview.currentWeek),
               for (final TrainingWeek week in overview.pastWeeks) _WeekCard(title: 'Past week', week: week),
             ],
+            for (final PastTrainingWeeks page in _olderPages)
+              for (final TrainingWeek week in page.weeks) _WeekCard(title: 'Older week', week: week),
           ],
         ),
       );

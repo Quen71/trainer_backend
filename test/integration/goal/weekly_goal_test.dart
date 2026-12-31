@@ -404,7 +404,7 @@ void main() {
   });
 
   group('deleting the account', () {
-    test('erases the goal and its versions', () async {
+    test('erases the goal, its versions and the Jokers', () async {
       final int stamp = DateTime.now().millisecondsSinceEpoch;
       final String email = 'weekly-goal-$stamp@trainer.test';
       const String password = 'Weekly-goal-1';
@@ -432,12 +432,17 @@ void main() {
       Future<int> versionCount() async =>
           (await supabase.from('weekly_goal_versions').select('id')).length;
       expect(await versionCount(), 2);
+      await helper.setJokers(<int>[0, 1], JokerReason.vacation);
+      Future<int> jokerCount() async =>
+          (await supabase.from('jokers').select('day')).length;
+      expect(await jokerCount(), 2);
 
       await AuthService.deleteAccount();
       isDeleted = true;
 
       // The access token outlives the account: its rows would still be read.
       expect(await versionCount(), 0);
+      expect(await jokerCount(), 0);
       expect((await helper.read()).goal, isNull);
       await supabase.auth.signOut();
     });
