@@ -75,6 +75,19 @@ class WeeklyGoalHelper {
     firstWeekday: firstWeekdayWithTodayAt(todayAt),
   );
 
+  /// Reads the page [page] of the weeks older than those of [read], today
+  /// being the day [todayAt] of its week. [phoneDay] is the date sent, [today]
+  /// by default.
+  Future<PastTrainingWeeks> readPastWeeks({
+    required int page,
+    int todayAt = 3,
+    DateTime? phoneDay,
+  }) => WeeklyGoalService.fetchPastWeeks(
+    page: page,
+    today: phoneDay ?? today,
+    firstWeekday: firstWeekdayWithTodayAt(todayAt),
+  );
+
   /// Saves [sessions] as the goal on the day [on] days after [today], which
   /// must be passed ([on] is negative). Without any, the goal was emptied.
   ///

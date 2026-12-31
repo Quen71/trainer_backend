@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trainer_backend/clients/trainer.api.dart';
 import 'package:trainer_backend/exceptions/exceptions.export.dart';
+import 'package:trainer_backend/models/goal/past_training_weeks.dart';
 import 'package:trainer_backend/models/goal/training_week.dart';
 import 'package:trainer_backend/models/goal/weekly_goal.dart';
 import 'package:trainer_backend/models/history/converters/calendar_day_converter.dart';
@@ -55,6 +56,39 @@ class WeeklyGoalService {
         },
       );
       return TrainingWeekOverview.fromJson(data as Map<String, dynamic>);
+    },
+  );
+
+  /// Reads the finished weeks older than those of [fetchTrainingWeek], ten per
+  /// page, down to the week of the first Objectif de la semaine.
+  ///
+  /// - [page]: The page to read, from 0: the first one starts just before the
+  ///   last week of [TrainingWeekOverview.pastWeeks].
+  ///
+  /// The weeks are judged and limited by the offer of the athlete as in
+  /// [fetchTrainingWeek]. Beyond the last page, and without any older week,
+  /// the page is empty: it is no error.
+  ///
+  /// Throws a [TrainerBackendRpcException] if the RPC call fails, for a
+  /// negative [page] included.
+  /// Throws a [TrainerBackendNetworkException] on network failure.
+  /// Throws a [TrainerBackendUnknownException] for any other error.
+  static Future<PastTrainingWeeks> fetchPastWeeks({
+    required int page,
+    required DateTime today,
+    required int firstWeekday,
+  }) => RpcGuard.run(
+    operation: 'fetchPastWeeks',
+    body: () async {
+      final dynamic data = await _client.rpc(
+        'get_past_weeks',
+        params: <String, dynamic>{
+          'p_page_number': page,
+          'p_today': const CalendarDayConverter().toJson(today),
+          'p_first_weekday': firstWeekday,
+        },
+      );
+      return PastTrainingWeeks.fromJson(data as Map<String, dynamic>);
     },
   );
 

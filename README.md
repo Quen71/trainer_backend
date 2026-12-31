@@ -254,7 +254,7 @@ final String? recordText = switch (latest.record) {
 
 ### Weekly goal (`WeeklyGoalService`)
 
-Save the athlete's Objectif de la semaine (program sessions placed on the weekdays) excuse days with Jokers, and read the current week, the last four finished ones, the Semaines de suite and the Prochaine séance, judged by the server:
+Save the athlete's Objectif de la semaine (program sessions placed on the weekdays), excuse days with Jokers, and read the current week, the last four finished ones, the older ones by pages, the Semaines de suite and the Prochaine séance, judged by the server:
 
 ```dart
 // `today` is the date on the phone; `firstWeekday` its first day of the week,
@@ -271,6 +271,16 @@ final TrainingWeekOverview overview = await WeeklyGoalService.fetchTrainingWeek(
 // overview.streak: the Semaines de suite; null without a goal
 // overview.nextSessions: the Prochaine séance; those of today still to do (one
 // or two), otherwise a single one on a later day; empty without a goal
+
+// Read the older weeks, ten per page, from the one before overview.pastWeeks
+// down to that of the first goal; streakLength is that of the whole run, even
+// over two pages
+final PastTrainingWeeks older = await WeeklyGoalService.fetchPastWeeks(
+  page: 0,
+  today: DateTime.now(),
+  firstWeekday: DateTime.monday,
+);
+// older.weeks: the most recent first; older.isLastPage: no older week follows
 
 // Save the whole goal, all or nothing: one or two sessions per weekday, those
 // of one weekday in the order they were placed. Returns the week up to date
@@ -356,6 +366,7 @@ The package includes a comprehensive set of data models to represent all backend
 - **`SessionLogRecords`**: The records content of a note, computed by the backend at the date of its session: per exercise (`ExerciseRecords`) its records, its progress since the last time, its Histogramme des charges and whether it has a sheet; the AMRAP score for an AMRAP note. Each verdict carries `beatenSince` once a later session has beaten it (« de l'époque »). Each session it dates, a bar of the histogram or a `beatenSince`, has its `localDay` next to its `startedAt`: the day kept with that session.
 - **`SessionLogWithRecords`**: A note (`sessionLog`) with its `records`, as `fetchSessionLogWithRecords` returns it.
 - **`TrainingWeekOverview`**: The Objectif de la semaine (`goal`, a `WeeklyGoal`), the current week and the last four finished ones (`TrainingWeek`s), the Semaines de suite (`streak`), the Prochaine séance (`nextSessions`) and whether the athlete has a program. Each `NextSession` has its day, its session and its program; it is never one missed, already done or excused, and comes from the next week once nothing is left in this one. When its day is later than `today`, the day of today in `currentWeek` tells a rest day (`isRestDay`) from a day whose sessions are done. A week is `inProgress`, `met`, `missed`, `excused` or `noGoal`; its `streakLength` is the length of the run of weeks it belongs to, 0 when it is missed. Each `TrainingWeekDay` holds its Joker (`joker`, a `JokerReason`) and its sessions with their state, the day they are placed on, the day they were done and their note. A placed session done early or caught up is on both days: `done` on the day it was done, `doneAnotherDay` on its planned one. One placed on a day already passed is `startsNextWeek`, unless it was already done at the moment it was placed: done later, even the same day, it is an extra session or ticks another place. `TrainingWeek.startsNextWeek` tells when the whole goal is so. Not done, a placed session is `excused` on a day with a Joker, otherwise `toCatchUp` until the week ends, then `notDone`. A session done beyond the `history_days` of the offer keeps its state and its days, without its name nor its note (`isHidden`). Both are said by the server: the app deduces neither from the rest.
+- **`PastTrainingWeeks`**: A page of the finished weeks older than those of the overview (`weeks`, `TrainingWeek`s in the same format, the most recent first, ten at most), and whether it is the last one (`isLastPage`).
 - **`SubscriptionSummary`**: Active subscription with entitlement, product info, and limits.
 - **`FeatureAccess`**: Result of a feature access check (`hasAccess`, `featureKey`, `limits`).
 - **`SubscriptionLimitsWithUsage`**: Subscription limits combined with current usage counts.
