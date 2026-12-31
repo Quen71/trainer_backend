@@ -450,7 +450,7 @@ void main() {
       }
       expect((await latest()).record, isA<LatestAmrapRecord>());
 
-      await ProgramsService.deleteProgram(program.id);
+      await ProgramsService.deleteProgram(program.id, today: DateTime.now());
 
       final LatestTraining training = await latest();
       expect(training.session!.sessionLogId, last!.id);

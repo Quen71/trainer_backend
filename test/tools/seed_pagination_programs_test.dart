@@ -38,19 +38,17 @@ const int kDefaultExercisesPerSession = 25;
 const int kFetchPageSize = 10;
 
 void main() {
-  test(
-    'seed premium account for programs, sessions, and exercises',
-    () async {
+  test('seed premium account for programs, sessions, and exercises', () async {
     final SupabaseClient supabase = await TestSetup.initializeSupabase();
     final TestAccount account = TestAccounts.premiumUser;
-    final int programCount = _envInt('SEED_PAGINATION_PROGRAM_COUNT') ??
-        kDefaultSeedProgramCount;
+    final int programCount =
+        _envInt('SEED_PAGINATION_PROGRAM_COUNT') ?? kDefaultSeedProgramCount;
     final int sessionsPerProgram =
         _envInt('SEED_PAGINATION_SESSIONS_PER_PROGRAM') ??
-            kDefaultSessionsPerProgram;
+        kDefaultSessionsPerProgram;
     final int exercisesPerSession =
         _envInt('SEED_PAGINATION_EXERCISES_PER_SESSION') ??
-            kDefaultExercisesPerSession;
+        kDefaultExercisesPerSession;
 
     await _signInWithoutCleanup(supabase, account);
 
@@ -81,8 +79,9 @@ void main() {
       '(includes non-seed programs).',
     );
     if (sampleProgram != null) {
-      final ClassicSession firstSession =
-          sampleProgram.sessions.whereType<ClassicSession>().first;
+      final ClassicSession firstSession = sampleProgram.sessions
+          .whereType<ClassicSession>()
+          .first;
       debugPrint(
         'Sample: program "${sampleProgram.name}" (id ${sampleProgram.id}) — '
         '${sampleProgram.sessions.length} sessions, '
@@ -95,9 +94,7 @@ void main() {
     }
 
     expect(totalAfterSeed, greaterThanOrEqualTo(programCount));
-    },
-    timeout: const Timeout(Duration(minutes: 15)),
-  );
+  }, timeout: const Timeout(Duration(minutes: 15)));
 }
 
 int? _envInt(String key) {
@@ -154,7 +151,7 @@ Future<void> _deleteSeedProgramsOnly() async {
       .toList();
 
   for (final Program program in seedPrograms) {
-    await ProgramsService.deleteProgram(program.id);
+    await ProgramsService.deleteProgram(program.id, today: DateTime.now());
     await Future<void>.delayed(const Duration(milliseconds: 120));
   }
 

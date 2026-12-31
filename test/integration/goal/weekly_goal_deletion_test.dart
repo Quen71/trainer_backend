@@ -17,7 +17,7 @@ enum _Deletion {
   program;
 
   /// Deletes it, [from] being the program. [today] is the date on the phone.
-  Future<void> run(Program from, {DateTime? today}) => switch (this) {
+  Future<void> run(Program from, {required DateTime today}) => switch (this) {
     session => ProgramsService.deleteSession(
       from.sessions.first.id,
       today: today,

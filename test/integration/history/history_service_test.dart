@@ -40,7 +40,7 @@ void main() {
     if (userId != null) {
       await supabase.from('session_logs').delete().eq('user_id', userId);
     }
-    await ProgramsService.deleteProgram(programId);
+    await ProgramsService.deleteProgram(programId, today: DateTime.now());
   }
 
   setUpAll(() async {

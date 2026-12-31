@@ -1032,7 +1032,7 @@ void main() {
           );
       expect(sinceLastTimeOf(recorded.records!), isNotNull);
 
-      await ProgramsService.deleteProgram(program.id);
+      await ProgramsService.deleteProgram(program.id, today: DateTime.now());
 
       final SessionLogRecords records =
           (await HistoryService.fetchSessionLogWithRecords(
@@ -1103,10 +1103,10 @@ void main() {
         bar['is_same_session'] = bar['session_log_id'] == noteId;
       }
 
-      await ProgramsService.deleteSession(session.id);
+      await ProgramsService.deleteSession(session.id, today: DateTime.now());
       expect(await readNote(), expected, reason: 'session deleted');
 
-      await ProgramsService.deleteProgram(program.id);
+      await ProgramsService.deleteProgram(program.id, today: DateTime.now());
       expect(await readNote(), expected, reason: 'then program deleted');
     });
 

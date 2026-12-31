@@ -188,7 +188,7 @@ final Program withNewSession = await ProgramsService.addSessionToProgram(
 
 // Delete a session (returns the updated program). It also leaves the Objectif
 // de la semaine, from the current week on. `today` is the date on the phone;
-// without it, the server takes the date in Paris
+// the server takes the date in Paris when the two are more than one day apart
 final Program afterDelete = await ProgramsService.deleteSession(
   sessionId,
   today: DateTime.now(),

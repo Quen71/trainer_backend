@@ -195,7 +195,7 @@ void main() {
             ),
           );
 
-      await ProgramsService.deleteProgram(program.id);
+      await ProgramsService.deleteProgram(program.id, today: DateTime.now());
 
       final List<ClassicExerciseLog> places = (await SessionLogHelper.listed(
         response.sessionLog.id,

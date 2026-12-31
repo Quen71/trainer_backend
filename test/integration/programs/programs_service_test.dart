@@ -51,7 +51,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createSimpleProgram(name: 'Classic Program'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
 
       expect(created.id, greaterThan(0));
       expect(created.sessions.length, equals(1));
@@ -74,7 +77,10 @@ void main() {
           ],
         ),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
 
       expect(created.id, greaterThan(0));
       expect(created.sessions.length, equals(1));
@@ -97,7 +103,10 @@ void main() {
           ],
         ),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
 
       expect(created.id, greaterThan(0));
       expect(created.sessions.length, equals(1));
@@ -121,7 +130,10 @@ void main() {
           ],
         ),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
 
       expect(created.id, greaterThan(0));
       expect(created.sessions.length, equals(1));
@@ -137,7 +149,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createMixedTypeProgram(),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
 
       expect(created.id, greaterThan(0));
       expect(created.sessions.length, equals(4));
@@ -169,8 +184,8 @@ void main() {
         TestPrograms.createSimpleProgram(name: 'Program B'),
       );
       addTearDown(() async {
-        await ProgramsService.deleteProgram(a.id);
-        await ProgramsService.deleteProgram(b.id);
+        await ProgramsService.deleteProgram(a.id, today: DateTime.now());
+        await ProgramsService.deleteProgram(b.id, today: DateTime.now());
       });
 
       final List<Program> programs = await ProgramsService.fetchUserPrograms(
@@ -190,7 +205,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createMixedTypeProgram(name: 'Fetch Mixed Program'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
 
       final List<Program> programs = await ProgramsService.fetchUserPrograms(
         page: 0,
@@ -209,7 +227,9 @@ void main() {
       final Program p = await ProgramsService.createFullProgram(
         TestPrograms.createSimpleProgram(name: 'Program A'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(p.id));
+      addTearDown(
+        () async => ProgramsService.deleteProgram(p.id, today: DateTime.now()),
+      );
 
       final List<Program> programs = await ProgramsService.fetchUserPrograms(
         page: 1,
@@ -228,7 +248,7 @@ void main() {
       }
       addTearDown(() async {
         for (final Program p in created) {
-          await ProgramsService.deleteProgram(p.id);
+          await ProgramsService.deleteProgram(p.id, today: DateTime.now());
         }
       });
 
@@ -259,7 +279,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createSimpleProgram(name: 'Original Name'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
 
       final Program updated = await ProgramsService.updateFullProgram(
         created.copyWith(name: 'Updated Name'),
@@ -273,7 +296,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createSimpleProgram(name: 'My Program'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
 
       final Program updated = await ProgramsService.updateFullProgram(
         created.copyWith(description: 'A brand new description'),
@@ -289,7 +315,10 @@ void main() {
           sessionCount: 2,
         ),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
 
       final Session session0 = created.sessions[0];
       final Session session1 = created.sessions[1];
@@ -316,7 +345,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createMixedTypeProgram(name: 'Mixed Order Program'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
 
       // Reverse the order of all 4 sessions
       final List<Session> reversed = created.sessions
@@ -352,7 +384,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createSimpleProgram(name: 'Base Program'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
       final int initialCount = created.sessions.length;
 
       final Program updated = await ProgramsService.addSessionToProgram(
@@ -374,7 +409,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createSimpleProgram(name: 'Base Program'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
 
       final Program updated = await ProgramsService.addSessionToProgram(
         programId: created.id,
@@ -394,7 +432,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createSimpleProgram(name: 'Base Program'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
 
       final Program updated = await ProgramsService.addSessionToProgram(
         programId: created.id,
@@ -415,7 +456,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createSimpleProgram(name: 'Base Program'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
 
       final Program updated = await ProgramsService.addSessionToProgram(
         programId: created.id,
@@ -436,7 +480,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createSimpleProgram(name: 'Base Program'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
 
       Program current = created;
       for (int i = 0; i < 3; i++) {
@@ -467,11 +514,15 @@ void main() {
             sessionCount: 2,
           ),
         );
-        addTearDown(() async => ProgramsService.deleteProgram(created.id));
+        addTearDown(
+          () async =>
+              ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+        );
         final int sessionToDeleteId = created.sessions.first.id;
 
         final Program updated = await ProgramsService.deleteSession(
           sessionToDeleteId,
+          today: DateTime.now(),
         );
 
         expect(updated.id, equals(created.id));
@@ -501,13 +552,17 @@ void main() {
             ],
           ),
         );
-        addTearDown(() async => ProgramsService.deleteProgram(created.id));
+        addTearDown(
+          () async =>
+              ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+        );
         final AmrapSession toDelete = created.sessions
             .whereType<AmrapSession>()
             .first;
 
         final Program updated = await ProgramsService.deleteSession(
           toDelete.id,
+          today: DateTime.now(),
         );
 
         expect(updated.sessions.length, equals(1));
@@ -534,13 +589,17 @@ void main() {
             ],
           ),
         );
-        addTearDown(() async => ProgramsService.deleteProgram(created.id));
+        addTearDown(
+          () async =>
+              ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+        );
         final EmomSession toDelete = created.sessions
             .whereType<EmomSession>()
             .first;
 
         final Program updated = await ProgramsService.deleteSession(
           toDelete.id,
+          today: DateTime.now(),
         );
 
         expect(updated.sessions.length, equals(1));
@@ -566,13 +625,17 @@ void main() {
             ],
           ),
         );
-        addTearDown(() async => ProgramsService.deleteProgram(created.id));
+        addTearDown(
+          () async =>
+              ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+        );
         final HiitSession toDelete = created.sessions
             .whereType<HiitSession>()
             .first;
 
         final Program updated = await ProgramsService.deleteSession(
           toDelete.id,
+          today: DateTime.now(),
         );
 
         expect(updated.sessions.length, equals(1));
@@ -591,7 +654,10 @@ void main() {
         TestPrograms.createSimpleProgram(name: 'Program to Delete'),
       );
 
-      final int deletedId = await ProgramsService.deleteProgram(created.id);
+      final int deletedId = await ProgramsService.deleteProgram(
+        created.id,
+        today: DateTime.now(),
+      );
 
       expect(deletedId, equals(created.id));
       final List<Program> programs = await ProgramsService.fetchUserPrograms(
@@ -608,7 +674,7 @@ void main() {
         ),
       );
 
-      await ProgramsService.deleteProgram(created.id);
+      await ProgramsService.deleteProgram(created.id, today: DateTime.now());
 
       final List<Program> programs = await ProgramsService.fetchUserPrograms(
         page: 0,
@@ -621,7 +687,10 @@ void main() {
         TestPrograms.createMixedTypeProgram(name: 'Mixed Program to Delete'),
       );
 
-      final int deletedId = await ProgramsService.deleteProgram(created.id);
+      final int deletedId = await ProgramsService.deleteProgram(
+        created.id,
+        today: DateTime.now(),
+      );
 
       expect(deletedId, equals(created.id));
       final List<Program> programs = await ProgramsService.fetchUserPrograms(
@@ -640,7 +709,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createSimpleProgram(name: 'Program to Favorite'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
       expect(created.isFavorite, isFalse);
 
       final Program favorited = await ProgramsService.addProgramToFavorites(
@@ -657,7 +729,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createSimpleProgram(name: 'Program to Unfavorite'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
       await ProgramsService.addProgramToFavorites(created.id);
 
       final Program unfavorited =
@@ -671,7 +746,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createSimpleProgram(name: 'Toggle Favorite Program'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
 
       final Program afterAdd = await ProgramsService.addProgramToFavorites(
         created.id,
@@ -694,7 +772,10 @@ void main() {
       final List<Program> created = <Program>[];
       addTearDown(() async {
         for (final Program program in created) {
-          await ProgramsService.deleteProgram(program.id);
+          await ProgramsService.deleteProgram(
+            program.id,
+            today: DateTime.now(),
+          );
         }
       });
       for (int i = 0; i < 12; i++) {
@@ -724,7 +805,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createMixedTypeProgram(name: 'Whole Favorite'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
       await ProgramsService.addProgramToFavorites(created.id);
 
       final Program favorite =
@@ -741,7 +825,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createSimpleProgram(name: 'Not a Favorite'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
 
       expect(await ProgramsService.fetchFavoritePrograms(), isEmpty);
     });
@@ -752,7 +839,7 @@ void main() {
       );
       addTearDown(() async {
         await TestSetup.signIn(supabase, TestAccounts.premiumUser);
-        await ProgramsService.deleteProgram(created.id);
+        await ProgramsService.deleteProgram(created.id, today: DateTime.now());
       });
       await ProgramsService.addProgramToFavorites(created.id);
       await TestSetup.signInAndCleanup(supabase, TestAccounts.freeUser);
@@ -781,7 +868,10 @@ void main() {
       final Program created = await ProgramsService.createFullProgram(
         TestPrograms.createMixedTypeProgram(name: 'Program by ID'),
       );
-      addTearDown(() async => ProgramsService.deleteProgram(created.id));
+      addTearDown(
+        () async =>
+            ProgramsService.deleteProgram(created.id, today: DateTime.now()),
+      );
 
       final Program fetched = await ProgramsService.fetchProgram(created.id);
 
@@ -800,7 +890,10 @@ void main() {
         );
         addTearDown(() async {
           await TestSetup.signIn(supabase, TestAccounts.premiumUser);
-          await ProgramsService.deleteProgram(created.id);
+          await ProgramsService.deleteProgram(
+            created.id,
+            today: DateTime.now(),
+          );
         });
         await TestSetup.signIn(supabase, TestAccounts.freeUser);
 

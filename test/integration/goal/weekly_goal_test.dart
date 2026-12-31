@@ -298,7 +298,7 @@ void main() {
         sessions[0].copyWith(name: 'Push renamed'),
       );
 
-      await ProgramsService.deleteSession(sessions[0].id);
+      await ProgramsService.deleteSession(sessions[0].id, today: helper.today);
 
       // Today is the first day of the week: yesterday's has just ended.
       final TrainingWeekSession placed = (await helper.read(
@@ -350,7 +350,7 @@ void main() {
       final TrainingWeekOverview before = await helper.save(
         <WeeklyGoalPlacement>[helper.placement(sessions[0], 0)],
       );
-      await ProgramsService.deleteSession(sessions[1].id);
+      await ProgramsService.deleteSession(sessions[1].id, today: helper.today);
 
       await expectLater(
         helper.save(<WeeklyGoalPlacement>[
