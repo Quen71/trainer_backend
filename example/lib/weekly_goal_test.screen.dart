@@ -7,7 +7,8 @@ import 'package:trainer_backend/trainer_backend.dart';
 /// Test screen demonstrating [WeeklyGoalService] capabilities.
 ///
 /// It reads the training week, saves an Objectif de la semaine made of the
-/// sessions of the most recent program, and shows what the server refuses.
+/// sessions of the most recent program, puts and removes a Joker, and shows
+/// what the server refuses.
 class WeeklyGoalTestScreen extends StatefulWidget {
   const WeeklyGoalTestScreen({super.key});
 
@@ -67,6 +68,18 @@ class _WeeklyGoalTestScreenState extends State<WeeklyGoalTestScreen> {
         ),
       );
 
+  /// Puts a Joker with [reason] on the day [offset] days after today, or
+  /// removes it without a reason.
+  Future<void> _testSetJoker(JokerReason? reason, {int offset = 0}) => _run(() {
+        final DateTime today = DateTime.now();
+        return WeeklyGoalService.setJokers(
+          days: <DateTime>[DateTime(today.year, today.month, today.day + offset)],
+          reason: reason,
+          today: today,
+          firstWeekday: _firstWeekday,
+        );
+      });
+
   Future<void> _run(Future<TrainingWeekOverview> Function() apiCall) async {
     setState(() {
       _isLoading = true;
@@ -79,6 +92,8 @@ class _WeeklyGoalTestScreenState extends State<WeeklyGoalTestScreen> {
       setState(() => _overview = overview);
     } on TrainerBackendWeeklyGoalException catch (e) {
       _showError('${e.code.name}: sessions ${e.sessionIds}');
+    } on TrainerBackendJokerException catch (e) {
+      _showError('${e.code.name}: days ${e.days.map(_dayFormat.format).join(', ')}');
     } catch (e) {
       _showError('$e');
     } finally {
@@ -111,6 +126,22 @@ class _WeeklyGoalTestScreenState extends State<WeeklyGoalTestScreen> {
               onPressed: _isLoading ? null : _testSetMissingSession,
               style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
               child: const Text('Set a Missing Session (should fail)'),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton(
+              onPressed: _isLoading ? null : () => _testSetJoker(JokerReason.vacation),
+              child: const Text('Put a Joker on Today'),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton(
+              onPressed: _isLoading ? null : () => _testSetJoker(null),
+              child: const Text("Remove Today's Joker"),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton(
+              onPressed: _isLoading ? null : () => _testSetJoker(JokerReason.vacation, offset: -60),
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
+              child: const Text('Put a Joker 60 Days Ago (should fail)'),
             ),
             if (_isLoading)
               const Padding(

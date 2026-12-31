@@ -254,7 +254,7 @@ final String? recordText = switch (latest.record) {
 
 ### Weekly goal (`WeeklyGoalService`)
 
-Save the athlete's Objectif de la semaine (program sessions placed on the weekdays) and read the current week, the last four finished ones, the Semaines de suite and the Prochaine séance, judged by the server:
+Save the athlete's Objectif de la semaine (program sessions placed on the weekdays) excuse days with Jokers, and read the current week, the last four finished ones, the Semaines de suite and the Prochaine séance, judged by the server:
 
 ```dart
 // `today` is the date on the phone; `firstWeekday` its first day of the week,
@@ -282,9 +282,18 @@ final TrainingWeekOverview updated = await WeeklyGoalService.setWeeklyGoal(
   today: DateTime.now(),
   firstWeekday: DateTime.monday,
 );
+
+// Put a Joker on one or several days, all or nothing; another reason replaces
+// that of a day that has one. Returns the week up to date
+final TrainingWeekOverview excused = await WeeklyGoalService.setJokers(
+  days: <DateTime>[DateTime(2026, 12, 31), DateTime(2027, 1, 1)],
+  reason: JokerReason.vacation, // null removes the Jokers of these days
+  today: DateTime.now(),
+  firstWeekday: DateTime.monday,
+);
 ```
 
-> **Errors**: `setWeeklyGoal` throws a `TrainerBackendWeeklyGoalException` with `TrainerBackendWeeklyGoalErrorCode.sessionNotFound` when some sessions do not exist or belong to another athlete; its `sessionIds` tells which. An empty goal and more than two sessions on a weekday are `TrainerBackendRpcException`s.
+> **Errors**: `setWeeklyGoal` throws a `TrainerBackendWeeklyGoalException` with `TrainerBackendWeeklyGoalErrorCode.sessionNotFound` when some sessions do not exist or belong to another athlete; its `sessionIds` tells which. An empty goal and more than two sessions on a weekday are `TrainerBackendRpcException`s. `setJokers` throws a `TrainerBackendJokerException` with `TrainerBackendJokerErrorCode.dayNotAllowed` when some days are neither in the current week nor in the last four finished ones; its `days` tells which, and nothing changes. An empty list of days is a `TrainerBackendRpcException`.
 
 ### Subscriptions (`SubscriptionsService`)
 
