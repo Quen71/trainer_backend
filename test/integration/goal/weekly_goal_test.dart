@@ -143,6 +143,30 @@ void main() {
       expect(saved.currentWeek.targetCount, 3);
       expect(saved.currentWeek.on(helper.day(1)), hasLength(2));
     });
+
+    test('holds up to ten sessions on one day, the same one several times '
+        'included, in the order they were placed', () async {
+      final List<ClassicSession> sessions =
+          await WeeklyGoalHelper.storedSessions(3);
+      final List<ClassicSession> placed = <ClassicSession>[
+        for (int i = 0; i < 10; i++) sessions[(i * 2) % 3],
+      ];
+
+      final TrainingWeekOverview saved = await helper.save(
+        <WeeklyGoalPlacement>[
+          for (final ClassicSession session in placed)
+            helper.placement(session, 1),
+        ],
+      );
+
+      expect(saved.currentWeek.targetCount, 10);
+      expect(
+        saved.currentWeek
+            .on(helper.day(1))
+            .map((TrainingWeekSession s) => s.sessionId),
+        placed.map((ClassicSession s) => s.id),
+      );
+    });
   });
 
   group('versions', () {
@@ -301,19 +325,19 @@ void main() {
       );
     });
 
-    test('more than two sessions on one day', () async {
+    test('more than ten sessions on one day', () async {
       final ClassicSession session = (await WeeklyGoalHelper.storedSessions(1))
           .single;
 
       await expectLater(
         helper.save(<WeeklyGoalPlacement>[
-          for (int i = 0; i < 3; i++) helper.placement(session, 1),
+          for (int i = 0; i < 11; i++) helper.placement(session, 1),
         ]),
         throwsA(
           isA<TrainerBackendRpcException>().having(
             (TrainerBackendRpcException e) => e.message,
             'message',
-            contains('at most two sessions'),
+            contains('at most ten sessions'),
           ),
         ),
       );
