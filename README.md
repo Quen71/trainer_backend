@@ -269,10 +269,10 @@ final TrainingWeekOverview overview = await WeeklyGoalService.fetchTrainingWeek(
 // overview.pastWeeks: the last finished weeks, the most recent first; four at
 // most, none before the week of the first goal
 // overview.streak: the Semaines de suite; null without a goal
-// overview.nextSessions: the Prochaine séance; those of today still to do (one
-// or two), otherwise a single one on a later day; empty without a goal
+// overview.nextSessions: the Prochaine séance; those of today still to do,
+// otherwise a single one on a later day; empty without a goal
 
-// Save the whole goal, all or nothing: one or two sessions per weekday, those
+// Save the whole goal, all or nothing: up to ten sessions per weekday, those
 // of one weekday in the order they were placed. Returns the week up to date
 final TrainingWeekOverview updated = await WeeklyGoalService.setWeeklyGoal(
   sessions: const <WeeklyGoalPlacement>[
@@ -284,7 +284,7 @@ final TrainingWeekOverview updated = await WeeklyGoalService.setWeeklyGoal(
 );
 ```
 
-> **Errors**: `setWeeklyGoal` throws a `TrainerBackendWeeklyGoalException` with `TrainerBackendWeeklyGoalErrorCode.sessionNotFound` when some sessions do not exist or belong to another athlete; its `sessionIds` tells which. An empty goal and more than two sessions on a weekday are `TrainerBackendRpcException`s.
+> **Errors**: `setWeeklyGoal` throws a `TrainerBackendWeeklyGoalException` with `TrainerBackendWeeklyGoalErrorCode.sessionNotFound` when some sessions do not exist or belong to another athlete; its `sessionIds` tells which. An empty goal and more than ten sessions on a weekday are `TrainerBackendRpcException`s.
 
 ### Subscriptions (`SubscriptionsService`)
 

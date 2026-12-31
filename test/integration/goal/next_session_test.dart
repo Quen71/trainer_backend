@@ -72,6 +72,21 @@ void main() {
       ]);
     });
 
+    test('all those left when it has more than two, in the order they were '
+        'placed', () async {
+      final List<ClassicSession> sessions =
+          await WeeklyGoalHelper.storedSessions(4);
+      await helper.save(<WeeklyGoalPlacement>[
+        for (final int i in <int>[2, 0, 3, 1]) helper.placement(sessions[i], 0),
+      ]);
+
+      await helper.record(sessions[0], 0);
+
+      expect(nextOf(await helper.read()), <(DateTime, int)>[
+        for (final int i in <int>[2, 3, 1]) on(0, sessions[i]),
+      ]);
+    });
+
     test('the one left once the other is done', () async {
       final List<ClassicSession> sessions =
           await WeeklyGoalHelper.storedSessions(2);
